@@ -116,9 +116,110 @@ def test_glossary_and_strict():
           res2.segments[0].text)
 
 
+def test_empty_content_fails_loudly():
+    """空 content 必须**抛错**，不能静默回退原文。
+
+    背景（2026-11-25 实测踩坑）：DeepSeek flash 是推理模型，max_tokens 给小时
+    推理 token 吃满配额 → finish_reason=length、content 为空字符串。
+    旧代码把 13 段全部「回退原文」，成片里播中文原文，日志只剩一行
+    「未解析到译文」—— 静默的质量倒退比直接报错糟得多。
+    """
+    print("[5] 空响应 / 截断 → 必须报错，不许静默回退原文")
+    cfg = TranslateConfig(provider="offline")
+
+    p = fake_provider(cfg, "deepseek", "")
+    p._post = lambda payload: {
+        "choices": [{"message": {"content": "", "reasoning_content": "在想..."},
+                     "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 512, "total_tokens": 522},
+    }
+    try:
+        p.translate(make_segments(), "en", "zh")
+        check("空 content 抛错", False, "没有抛异常")
+    except ProviderError as e:
+        check("空 content 抛错", True)
+        check("错误信息提到未产出译文", "未产出译文" in str(e), str(e))
+        check("空响应不重试（确定性失败）", e.retryable is False, str(e.retryable))
+
+    p2 = fake_provider(cfg, "deepseek", "")
+    p2._post = lambda payload: {
+        "choices": [{"message": {"content": "0\t只有一半",
+                                 "reasoning_content": "x" * 100},
+                     "finish_reason": "length"}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 512, "total_tokens": 522},
+    }
+    try:
+        p2.translate(make_segments(), "en", "zh")
+        check("截断响应抛错", False, "没有抛异常")
+    except ProviderError as e:
+        check("截断响应抛错", True)
+        check("错误信息提到截断", "截断" in str(e), str(e))
+
+
+def test_thinking_toggle_and_budget():
+    print("[6] 推理开关与 token 预算")
+    cfg = TranslateConfig(provider="offline")
+    cfg.thinking = "off"
+    seen = {}
+
+    p = fake_provider(cfg, "deepseek", "0\t好\n1\t行")
+
+    def cap(payload):
+        seen.update(payload)
+        return {"choices": [{"message": {"content": "0\t好\n1\t行"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20}}
+    p._post = cap
+    p.translate(make_segments(), "en", "zh")
+    check("thinking=off 时带上关闭推理字段",
+          seen.get("thinking") == {"type": "disabled"}, str(seen.get("thinking")))
+    check("max_tokens 走配置（不小于 4096）",
+          seen.get("max_tokens", 0) >= 4096, str(seen.get("max_tokens")))
+
+    cfg2 = TranslateConfig(provider="offline")
+    cfg2.thinking = "auto"
+    p2 = fake_provider(cfg2, "deepseek", "0\t好\n1\t行")
+    seen2 = {}
+
+    def cap2(payload):
+        seen2.update(payload)
+        return {"choices": [{"message": {"content": "0\t好\n1\t行"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20}}
+    p2._post = cap2
+    p2.translate(make_segments(), "en", "zh")
+    check("thinking=auto 时不带该字段", "thinking" not in seen2, str(seen2.get("thinking")))
+
+    # 端点不认 thinking 时应自动去掉再发一次，而不是整个失败
+    cfg3 = TranslateConfig(provider="offline")
+    cfg3.thinking = "off"
+    p3 = fake_provider(cfg3, "deepseek", "0\t好\n1\t行")
+    calls = []
+
+    def picky(payload):
+        calls.append(payload)
+        if "thinking" in payload:
+            raise ProviderError("HTTP 422: unknown field `thinking`", retryable=False)
+        return {"choices": [{"message": {"content": "0\t好\n1\t行"}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20}}
+    p3._post = picky
+    res3 = p3.translate(make_segments(), "en", "zh")
+    check("端点不支持 thinking 时自动降级重发",
+          len(calls) == 2 and "thinking" not in calls[1], str(len(calls)))
+    check("降级重发后仍拿到译文", res3.segments[0].text == "好", res3.segments[0].text)
+
+
+def test_partial_parse_marked_degraded():
+    print("[7] 部分解析 → 标 degraded + 摘要告警")
+    cfg = TranslateConfig(provider="offline")
+    p = fake_provider(cfg, "deepseek", "0\t只有第一行有译文")
+    res = p.translate(make_segments(), "en", "zh")
+    check("标记 degraded", res.stat.degraded is True, str(res.stat.degraded))
+    check("摘要告警在最前", res.warnings and "1/2" in res.warnings[0], str(res.warnings))
+
+
 if __name__ == "__main__":
     for fn in (test_parsing, test_missing_line, test_fallback_chain,
-               test_glossary_and_strict):
+               test_glossary_and_strict, test_empty_content_fails_loudly,
+               test_thinking_toggle_and_budget, test_partial_parse_marked_degraded):
         fn()
     print()
     if FAILURES:

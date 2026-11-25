@@ -11,6 +11,10 @@
     OPENAI_MODEL              端点上的模型名
     TRANSLATE_TIMEOUT         单次请求超时秒数（默认 30）
     TRANSLATE_MAX_RETRIES     失败重试次数（默认 2）
+    TRANSLATE_MAX_TOKENS      单次请求 max_tokens（默认 4096）。必须够推理模型用：
+                              DeepSeek flash 默认开推理，推理 token 与输出 token 共用同一配额，
+                              配额给小 → content 空 + finish_reason=length（2026-11-25 实测）
+    TRANSLATE_THINKING        off（默认，关推理：省 token 也省延迟）| on（开推理）| auto（不带该字段）
     TRANSLATE_GLOSSARY        术语表 JSON 路径（离线降级与 prompt 注入都用）
     TRANSLATE_OFFLINE_STRICT  设为 1 时离线降级只做术语替换，不透传原句
 """
@@ -92,6 +96,8 @@ class TranslateConfig:
     openai_model: str = field(default_factory=lambda: _env("OPENAI_MODEL"))
     timeout: int = field(default_factory=lambda: _env_int("TRANSLATE_TIMEOUT", 30))
     max_retries: int = field(default_factory=lambda: _env_int("TRANSLATE_MAX_RETRIES", 2))
+    max_tokens: int = field(default_factory=lambda: _env_int("TRANSLATE_MAX_TOKENS", 4096))
+    thinking: str = field(default_factory=lambda: _env("TRANSLATE_THINKING", "off"))
     glossary_path: str = field(default_factory=lambda: _env("TRANSLATE_GLOSSARY"))
     offline_strict: bool = field(
         default_factory=lambda: _env("TRANSLATE_OFFLINE_STRICT") == "1")
@@ -119,6 +125,8 @@ class TranslateConfig:
                                   "model": self.openai_model},
             "timeout": self.timeout,
             "max_retries": self.max_retries,
+            "max_tokens": self.max_tokens,
+            "thinking": self.thinking,
             "glossary_terms": len(self.glossary()),
             "offline_strict": self.offline_strict,
         }
@@ -136,6 +144,8 @@ class ASRConfig:
         ASR_LANGUAGE     源语种，auto 表示自动检测
         ASR_VAD          是否启用 VAD 过滤静音/音乐段，1=开
         ASR_INITIAL_PROMPT  给模型的提示（领域词可显著降低幻觉）
+        ASR_NORMALIZE       是否做 ASR 后处理（纠错表 + 标点归一），默认 1
+        ASR_CORRECTIONS     纠错规则表路径，默认 assets/asr_corrections.json
     """
     model: str = field(default_factory=lambda: _env("ASR_MODEL", "small"))
     compute_type: str = field(default_factory=lambda: _env("ASR_COMPUTE", "int8"))
@@ -144,12 +154,17 @@ class ASRConfig:
     language: str = field(default_factory=lambda: _env("ASR_LANGUAGE", "auto"))
     vad: bool = field(default_factory=lambda: _env("ASR_VAD", "1") != "0")
     initial_prompt: str = field(default_factory=lambda: _env("ASR_INITIAL_PROMPT"))
+    normalize: bool = field(default_factory=lambda: _env("ASR_NORMALIZE", "1") != "0")
+    corrections: str = field(default_factory=lambda: _env(
+        "ASR_CORRECTIONS", str(ROOT / "assets" / "asr_corrections.json")))
 
     def describe(self) -> dict:
         return {"model": self.model, "compute_type": self.compute_type,
                 "device": self.device, "beam_size": self.beam_size,
                 "language": self.language, "vad": self.vad,
-                "initial_prompt": bool(self.initial_prompt)}
+                "initial_prompt": bool(self.initial_prompt),
+                "normalize": self.normalize,
+                "corrections": self.corrections}
 
 
 @dataclass

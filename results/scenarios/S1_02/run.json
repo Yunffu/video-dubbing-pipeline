@@ -7,15 +7,7 @@
     {
       "name": "erase",
       "engine": "opencv_telea",
-      "frames": 1000,
-      "fps": 25.0,
-      "elapsed_ms": 42746,
-      "rect": [
-        0,
-        404,
-        854,
-        460
-      ],
+      "reused": true,
       "output": "results/scenarios/S1_02/erased.mp4"
     },
     {
@@ -23,10 +15,10 @@
       "provider": "faster_whisper",
       "language": "zh",
       "segments": 13,
-      "elapsed_ms": 4504,
+      "elapsed_ms": 12704,
       "degraded": false,
       "extra": {
-        "model_load_ms": 43639,
+        "model_load_ms": 46747,
         "detect_language": "zh",
         "language_probability": 1.0,
         "audio_duration": 40.0,
@@ -34,16 +26,75 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.113,
-        "attempts": []
+        "realtime_factor": 0.318,
+        "attempts": [],
+        "normalize": {
+          "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
+          "rules_loaded": 12,
+          "corrections_applied": 5,
+          "punct_changed": 3,
+          "spaces_removed": 0,
+          "hits": [
+            {
+              "id": "drama_title_du_ting_hao_hant",
+              "pattern": "都聽好(?=在表演)",
+              "replace": "都挺好",
+              "count": 1,
+              "reason": "剧名《都挺好》（倪大红饰苏大强，S1_02 原句「当晚《都挺好》在表演奖方面收获颇丰」）。裸替换会误伤「你们都听好了」，故必须带上下文。",
+              "segment": 2,
+              "before": "當晚,都聽好在表演內講像方面收穫破風",
+              "after": "當晚，都挺好在表演內獎方面收穫頗豐"
+            },
+            {
+              "id": "jiangxiang_hant",
+              "pattern": "講像(?=方面)",
+              "replace": "獎",
+              "count": 1,
+              "reason": "「表演獎方面」被听成「表演講像方面」（jiang→xiang 同音）。",
+              "segment": 2,
+              "before": "當晚,都聽好在表演內講像方面收穫破風",
+              "after": "當晚，都挺好在表演內獎方面收穫頗豐"
+            },
+            {
+              "id": "po_feng_hant",
+              "pattern": "收穫破風",
+              "replace": "收穫頗豐",
+              "count": 1,
+              "reason": "「收穫頗豐」被听成「收穫破風」（po feng 同音）。这条直接导致英文成品把「收获颇丰」译成 swept the board。",
+              "segment": 2,
+              "before": "當晚,都聽好在表演內講像方面收穫破風",
+              "after": "當晚，都挺好在表演內獎方面收穫頗豐"
+            },
+            {
+              "id": "fu_qin_hant",
+              "pattern": "夫親",
+              "replace": "父親",
+              "count": 1,
+              "reason": "「這一父親形象」被听成「這一夫親形象」。「夫親」不是汉语词，可全局替换。",
+              "segment": 5,
+              "before": "蘇大強這一夫親形象與以往的都不太一樣",
+              "after": "蘇大強這一父親形象與以往的都不太一樣"
+            },
+            {
+              "id": "fu_qin_hant",
+              "pattern": "夫親",
+              "replace": "父親",
+              "count": 1,
+              "reason": "「這一父親形象」被听成「這一夫親形象」。「夫親」不是汉语词，可全局替换。",
+              "segment": 6,
+              "before": "這個夫親太真實了",
+              "after": "這個父親太真實了"
+            }
+          ]
+        }
       }
     },
     {
       "name": "translate",
       "provider": "deepseek",
-      "model": "deepseek-chat",
+      "model": "deepseek-flash",
       "segments": 13,
-      "elapsed_ms": 1563,
+      "elapsed_ms": 1249,
       "degraded": false,
       "warnings": [],
       "cost": 430
@@ -53,7 +104,7 @@
       "provider": "edge_tts",
       "voice": "en-US-AriaNeural",
       "segments": 13,
-      "elapsed_ms": 41674,
+      "elapsed_ms": 51451,
       "degraded": false
     },
     {
@@ -63,7 +114,7 @@
       "stats": {
         "segments": 13,
         "stretched": 13,
-        "overshoot": 9,
+        "overshoot": 10,
         "max_required_tempo": 4.25,
         "min_required_tempo": 0.519,
         "max_applied_tempo": 1.25,
@@ -72,7 +123,7 @@
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.2385
+        "mean_abs_stretch": 0.2353
       }
     },
     {
@@ -96,22 +147,22 @@
       "index": 1,
       "start": 0.0,
       "end": 4.32,
-      "src": "正陽門外小女人也獲得了五項提名,競爭相當激烈",
-      "tgt": "The little woman outside Zhengyangmen also got five nominations, competition was fierce"
+      "src": "正陽門外小女人也獲得了五項提名，競爭相當激烈",
+      "tgt": "The little woman from Zhengyangmen also got five nominations, and the competition was fierce"
     },
     {
       "index": 2,
       "start": 4.32,
       "end": 8.2,
-      "src": "當晚,都聽好在表演內講像方面收穫破風",
-      "tgt": "That night, the awards for performance and likeness swept the board"
+      "src": "當晚，都挺好在表演內獎方面收穫頗豐",
+      "tgt": "That night, All Is Well did very well in the performance awards"
     },
     {
       "index": 3,
       "start": 8.2,
       "end": 13.56,
       "src": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
-      "tgt": "The Ni Dahong and Guo Jinfei handled by the Su family won Best Actor and Best Supporting Actor"
+      "tgt": "The show's Su family members Ni Dahong and Guo Jingfei won Best Actor and Best Supporting Actor respectively"
     },
     {
       "index": 4,
@@ -124,21 +175,21 @@
       "index": 5,
       "start": 15.84,
       "end": 19.0,
-      "src": "蘇大強這一夫親形象與以往的都不太一樣",
-      "tgt": "Su Daqiang as a father figure is different from the ones before"
+      "src": "蘇大強這一父親形象與以往的都不太一樣",
+      "tgt": "The father figure Su Daqiang is quite different from those in the past"
     },
     {
       "index": 6,
       "start": 19.0,
       "end": 21.0,
-      "src": "這個夫親太真實了",
+      "src": "這個父親太真實了",
       "tgt": "This father is too real"
     },
     {
       "index": 7,
       "start": 21.0,
       "end": 25.72,
-      "src": "他真實,太真實",
+      "src": "他真實，太真實",
       "tgt": "He's real, too real"
     },
     {
@@ -167,14 +218,14 @@
       "start": 31.04,
       "end": 32.6,
       "src": "我從這樣的機率開始",
-      "tgt": "I start from this kind of probability"
+      "tgt": "I start from this probability"
     },
     {
       "index": 12,
       "start": 32.6,
       "end": 35.36,
       "src": "當我在表演的時候呢",
-      "tgt": "When I'm performing"
+      "tgt": "When I was performing"
     },
     {
       "index": 13,
@@ -213,5 +264,5 @@
       ]
     }
   },
-  "contact_sheet": "results/scenarios/S1_02/contact_sheet.png"
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_02\\contact_sheet.png"
 }

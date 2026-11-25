@@ -32,10 +32,14 @@ def _atempo_chain(tempo: float) -> str:
 
 def build_audio_track(tts_segments: list, out_path: Path,
                       total_duration: float | None = None,
-                      tempo_min: float = 0.8, tempo_max: float = 1.25) -> dict:
+                      tempo_min: float = 0.8, tempo_max: float = 1.25,
+                      ffmpeg_timeout: int = 600) -> dict:
     """按原时间轴把逐段 TTS 音频拼成一条整轨。
 
     返回 {ok, error, segments:[{index, slot, tts_dur, tempo, overshoot}], stats}
+
+    `ffmpeg_timeout`：ffmpeg 子进程硬超时。译制流水线必须「能失败」而不是「能挂住」——
+    滤镜链一旦不收敛（见 apad 那段注释），没有超时就是整条流水线永久卡死。
     """
     usable = [s for s in tts_segments if s.get("path") and float(s.get("duration") or 0) > 0]
     if not usable:
@@ -70,14 +74,24 @@ def build_audio_track(tts_segments: list, out_path: Path,
                       "overshoot": bool(overshoot)})
 
     mix_in = "".join(f"[a{i}]" for i in range(len(usable)))
-    tail = "apad" + (f",atrim=0:{total_duration:.3f}" if total_duration else "")
+    # `apad` 不带 whole_dur 是**无限**补静音，会让整条滤镜链永不 EOF
+    # （2026-11-25 实测：ffmpeg 空转 19 分钟、CPU 1100 秒才被 kill）。
+    # 这里补静音一律给 whole_dur 上限，再加 atrim 兜底，两头都封死。
+    tail = ""
+    if total_duration:
+        tail = f"apad=whole_dur={total_duration:.3f},atrim=0:{total_duration:.3f}"
     filters.append(f"{mix_in}amix=inputs={len(usable)}:duration=longest:normalize=0,"
                    f"{tail}[aout]")
 
     cmd += ["-filter_complex", ";".join(filters), "-map", "[aout]",
             "-ar", "48000", "-ac", "2", str(out_path)]
-    r = subprocess.run(cmd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           timeout=ffmpeg_timeout)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"ffmpeg 合成超时（>{ffmpeg_timeout}s），已中止",
+                "segments": infos, "stats": {}}
     if r.returncode != 0:
         return {"ok": False, "error": (r.stderr or "mix failed")[:400],
                 "segments": infos, "stats": {}}
@@ -102,7 +116,8 @@ def build_audio_track(tts_segments: list, out_path: Path,
     return {"ok": True, "error": "", "segments": infos, "stats": stats}
 
 
-def mux(video: Path, audio: Path, out_path: Path, shortest: bool = True) -> tuple[bool, str]:
+def mux(video: Path, audio: Path, out_path: Path, shortest: bool = True,
+        ffmpeg_timeout: int = 600) -> tuple[bool, str]:
     """视频流 copy（不重编码）+ 新音轨 → 成片。
 
     视频不重编码是刻意的：译制流水线里画面通常不需要改，copy 能省掉一次有损重编码。
@@ -116,8 +131,12 @@ def mux(video: Path, audio: Path, out_path: Path, shortest: bool = True) -> tupl
     if shortest:
         cmd.append("-shortest")
     cmd.append(str(out_path))
-    r = subprocess.run(cmd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           timeout=ffmpeg_timeout)
+    except subprocess.TimeoutExpired:
+        return False, f"ffmpeg 封装超时（>{ffmpeg_timeout}s），已中止"
     if r.returncode != 0:
         return False, (r.stderr or "mux failed")[:400]
     return True, ""
