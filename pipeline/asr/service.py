@@ -10,6 +10,7 @@ import time
 from ..config import ASRConfig
 from ..contracts import ASRResult, StageStat
 from .faster_whisper_asr import FasterWhisperProvider
+from .normalize import load_corrections, normalize_text
 
 
 class OpenAIWhisperProvider:
@@ -81,6 +82,7 @@ class ASRService:
                 if attempts:
                     res.stat.extra["degraded_from"] = [a.get("provider") for a in attempts]
                     res.stat.degraded = True
+                self._postprocess(res, language)
                 return res
             except Exception as e:
                 attempts.append({"provider": p.name, "error": str(e)[:200]})
@@ -90,3 +92,35 @@ class ASRService:
                          error="所有 ASR 后端均失败")
         stat.extra = {"attempts": attempts}
         return ASRResult(language="unknown", segments=[], stat=stat)
+
+    def _postprocess(self, res: ASRResult, language=None) -> None:
+        """ASR 后处理：同音错字纠错 + 标点归一 + 去汉字间空格。
+
+        为什么放在服务层而不是 provider 里：两个 provider 都过这一道，
+        且降级到 openai-whisper 时也走同一套口径 —— 错字不会因为换了后端就消失。
+        改了多少处写进 extra，可复查（见 assets/asr_corrections.json）。
+        """
+        if not self.cfg.normalize or not res.segments:
+            return
+        lang = language or res.language or self.cfg.language
+        rules = load_corrections(self.cfg.corrections)
+        hits, punct_changed, spaces_removed = [], 0, 0
+        for seg in res.segments:
+            new_text, info = normalize_text(seg.text, lang=lang, rules=rules)
+            if new_text != seg.text:
+                for rid, pat, rep, cnt, reason in info["corrections"]:
+                    hits.append({"id": rid, "pattern": pat, "replace": rep,
+                                 "count": cnt, "reason": reason,
+                                 "segment": seg.index, "before": seg.text, "after": new_text})
+            punct_changed += info["punct_changed"]
+            spaces_removed += info["spaces_removed"]
+            seg.text = new_text
+        res.stat.extra = dict(res.stat.extra or {})
+        res.stat.extra["normalize"] = {
+            "rules_file": self.cfg.corrections,
+            "rules_loaded": len(rules),
+            "corrections_applied": len(hits),
+            "punct_changed": punct_changed,
+            "spaces_removed": spaces_removed,
+            "hits": hits,
+        }

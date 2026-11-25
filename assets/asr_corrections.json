@@ -1,0 +1,89 @@
+{
+  "note": "ASR 同音错字纠错规则表。每条都是端到端实跑里真实观察到的 badcase。pattern 带上下文以免误伤正确文本；繁简写成两条独立规则（不混用字符类），因为 ASR 输出的字形本身不稳定（同一素材里简繁混排），混着写会把简繁两种文本改成第三种。命中数会写进 stat.extra.normalize.hits，可复查。",
+  "rules": [
+    {
+      "id": "drama_title_du_ting_hao_hant",
+      "pattern": "都聽好(?=在表演)",
+      "replace": "都挺好",
+      "reason": "剧名《都挺好》（倪大红饰苏大强，S1_02 原句「当晚《都挺好》在表演奖方面收获颇丰」）。裸替换会误伤「你们都听好了」，故必须带上下文。"
+    },
+    {
+      "id": "drama_title_du_ting_hao_hans",
+      "pattern": "都听好(?=在表演)",
+      "replace": "都挺好",
+      "reason": "同上（简体写法）。"
+    },
+    {
+      "id": "jiangxiang_hant",
+      "pattern": "講像(?=方面)",
+      "replace": "獎",
+      "reason": "「表演獎方面」被听成「表演講像方面」（jiang→xiang 同音）。"
+    },
+    {
+      "id": "jiangxiang_hans",
+      "pattern": "讲像(?=方面)",
+      "replace": "奖",
+      "reason": "同上（简体写法）。"
+    },
+    {
+      "id": "po_feng_hant",
+      "pattern": "收穫破風",
+      "replace": "收穫頗豐",
+      "reason": "「收穫頗豐」被听成「收穫破風」（po feng 同音）。这条直接导致英文成品把「收获颇丰」译成 swept the board。"
+    },
+    {
+      "id": "po_feng_hans",
+      "pattern": "收获破风",
+      "replace": "收获颇丰",
+      "reason": "同上（简体写法）。"
+    },
+    {
+      "id": "fu_qin_hant",
+      "pattern": "夫親",
+      "replace": "父親",
+      "reason": "「這一父親形象」被听成「這一夫親形象」。「夫親」不是汉语词，可全局替换。"
+    },
+    {
+      "id": "fu_qin_hans",
+      "pattern": "夫亲",
+      "replace": "父亲",
+      "reason": "同上（简体写法）。"
+    },
+    {
+      "id": "chen_du_xiu_hant",
+      "pattern": "陳督秀",
+      "replace": "陳獨秀",
+      "reason": "人名「陈独秀」（《觉醒年代》主演，S1_03）被听成「陈督秀」。"
+    },
+    {
+      "id": "chen_du_xiu_hans",
+      "pattern": "陈督秀",
+      "replace": "陈独秀",
+      "reason": "同上（简体写法）。"
+    },
+    {
+      "id": "xing_xiang_hant",
+      "pattern": "年僅(?=真實)",
+      "replace": "形象",
+      "reason": "「它形象真實地講述歷史」被听成「它年僅真實的講述歷史」。裸替换会误伤「年仅 20 岁」，故带上下文。"
+    },
+    {
+      "id": "xing_xiang_hans",
+      "pattern": "年仅(?=真实)",
+      "replace": "形象",
+      "reason": "同上（简体写法）。"
+    }
+  ],
+  "open_badcases": [
+    {
+      "text": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
+      "issue": "「試驗蘇家」疑为剧名/片名误听，但**没有可核实的正确写法**，故不写规则 —— 猜一个改上去比留错更糟",
+      "status": "待人评确认后再补"
+    },
+    {
+      "text": "在香港的文獻中心中心 / 綜合的一段台中心",
+      "issue": "S1_03 尾部 6 秒，ASR 输出近乎乱码。片源本身是港媒短讯，语速与音质都差",
+      "status": "属素材质量问题，不是可规则化的错字"
+    }
+  ]
+}
