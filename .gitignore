@@ -32,3 +32,10 @@ results/human_review/items/*.mp4
 # 证据链是每个场景的 run.json + subtitles.srt/ass + 对比表，入库）
 results/scenarios/**/*.mp4
 results/scenarios/**/*.wav
+
+# 训练对导出的帧图（合计 ~180 MB，可由 scripts/export_train_pairs.py 确定性重建；
+# 证据链是 dataset.json（划分/面积分布/使用限制）与各 case 的 meta.json，入库）
+results/train_pairs/*/gt/
+results/train_pairs/*/masked/
+results/train_pairs/*/mask/
+results/train_pairs/*/mask_dilated/

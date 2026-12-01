@@ -1,0 +1,28 @@
+{
+  "case_id": "M1_02__hard_sub_face",
+  "master": "assets/raw/M1_02.mp4",
+  "master_id": "M1_02",
+  "derived": "assets/derived/M1_02_hard_sub_face.mp4",
+  "license": "CC BY-SA 4.0",
+  "gt_master_sha256": "b81d97dc70af60d6842afb525a4ef228b2f2f11027cb027944476df39a7edcb2",
+  "difficulty_type": "hard_sub_face",
+  "n_frames": 8,
+  "frame_indices": [
+    0,
+    89,
+    178,
+    267,
+    356,
+    445,
+    534,
+    624
+  ],
+  "mask_area_ratio": {
+    "mean": 0.00728,
+    "min": 0.00679,
+    "max": 0.00749
+  },
+  "mask_thr": 60,
+  "mask_dilate_px": 5,
+  "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）"
+}

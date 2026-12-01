@@ -1,0 +1,28 @@
+{
+  "case_id": "M1_04__hard_sub_face",
+  "master": "assets/raw/M1_04.mp4",
+  "master_id": "M1_04",
+  "derived": "assets/derived/M1_04_hard_sub_face.mp4",
+  "license": "Public domain (NASA)",
+  "gt_master_sha256": "283c0c36cd6d0a7ad897176c6e2e07c2b4b7592fae158ff379210c373451c336",
+  "difficulty_type": "hard_sub_face",
+  "n_frames": 8,
+  "frame_indices": [
+    0,
+    89,
+    178,
+    267,
+    356,
+    445,
+    534,
+    624
+  ],
+  "mask_area_ratio": {
+    "mean": 0.00944,
+    "min": 0.00625,
+    "max": 0.00993
+  },
+  "mask_thr": 60,
+  "mask_dilate_px": 5,
+  "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）"
+}

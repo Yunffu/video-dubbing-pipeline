@@ -1,0 +1,282 @@
+{
+  "version": "v1.0",
+  "created_at": "2026-12-01T00:47:36",
+  "root": "results\\train_pairs",
+  "construction": "合成 GT 法：母版 = GT，母版 + 烧录字幕 = 退化片，两者相减 = 像素级精确 mask",
+  "layout": {
+    "gt": "GT 帧（母版）",
+    "masked": "挖洞后的输入帧",
+    "mask": "精确掩膜（255=洞）",
+    "mask_dilated": "确定性膨胀版掩膜"
+  },
+  "mask_thr": 60,
+  "mask_dilate_px": 5,
+  "n_cases": 8,
+  "n_frames_total": 64,
+  "split_rule": "**按母版划分**（同一母版的派生 case 同侧），避免同源画面跨 split 泄漏",
+  "splits": {
+    "train": [
+      "M1_01__hard_sub_bottom",
+      "M1_01__hard_sub_face",
+      "M1_02__hard_sub_bottom",
+      "M1_02__hard_sub_face",
+      "M1_04__hard_sub_bottom",
+      "M1_04__hard_sub_face"
+    ],
+    "val": [
+      "M3_01__hard_sub_bottom",
+      "M3_01__hard_sub_face"
+    ]
+  },
+  "master_split": {
+    "M1_01": "train",
+    "M1_02": "train",
+    "M1_04": "train",
+    "M3_01": "val"
+  },
+  "mask_area_ratio": {
+    "mean": 0.0515,
+    "min": 0.00521,
+    "max": 0.12109
+  },
+  "cases": [
+    {
+      "case_id": "M1_01__hard_sub_bottom",
+      "master": "assets/raw/M1_01.mp4",
+      "master_id": "M1_01",
+      "derived": "assets/derived/M1_01_hard_sub_bottom.mp4",
+      "license": "CC BY 3.0",
+      "gt_master_sha256": "a9ced6fba2c762f4263cc2f7cd70edd8a7e31c956e5b27545e059e4eb2162998",
+      "difficulty_type": "hard_sub_bottom",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        357,
+        446,
+        535,
+        625
+      ],
+      "mask_area_ratio": {
+        "mean": 0.05848,
+        "min": 0.03191,
+        "max": 0.06285
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M1_01__hard_sub_face",
+      "master": "assets/raw/M1_01.mp4",
+      "master_id": "M1_01",
+      "derived": "assets/derived/M1_01_hard_sub_face.mp4",
+      "license": "CC BY 3.0",
+      "gt_master_sha256": "a9ced6fba2c762f4263cc2f7cd70edd8a7e31c956e5b27545e059e4eb2162998",
+      "difficulty_type": "hard_sub_face",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        357,
+        446,
+        535,
+        625
+      ],
+      "mask_area_ratio": {
+        "mean": 0.00521,
+        "min": 0.00351,
+        "max": 0.00554
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M1_02__hard_sub_bottom",
+      "master": "assets/raw/M1_02.mp4",
+      "master_id": "M1_02",
+      "derived": "assets/derived/M1_02_hard_sub_bottom.mp4",
+      "license": "CC BY-SA 4.0",
+      "gt_master_sha256": "b81d97dc70af60d6842afb525a4ef228b2f2f11027cb027944476df39a7edcb2",
+      "difficulty_type": "hard_sub_bottom",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.12109,
+        "min": 0.11968,
+        "max": 0.12229
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M1_02__hard_sub_face",
+      "master": "assets/raw/M1_02.mp4",
+      "master_id": "M1_02",
+      "derived": "assets/derived/M1_02_hard_sub_face.mp4",
+      "license": "CC BY-SA 4.0",
+      "gt_master_sha256": "b81d97dc70af60d6842afb525a4ef228b2f2f11027cb027944476df39a7edcb2",
+      "difficulty_type": "hard_sub_face",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.00728,
+        "min": 0.00679,
+        "max": 0.00749
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M1_04__hard_sub_bottom",
+      "master": "assets/raw/M1_04.mp4",
+      "master_id": "M1_04",
+      "derived": "assets/derived/M1_04_hard_sub_bottom.mp4",
+      "license": "Public domain (NASA)",
+      "gt_master_sha256": "283c0c36cd6d0a7ad897176c6e2e07c2b4b7592fae158ff379210c373451c336",
+      "difficulty_type": "hard_sub_bottom",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.05494,
+        "min": 0.03324,
+        "max": 0.05813
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M1_04__hard_sub_face",
+      "master": "assets/raw/M1_04.mp4",
+      "master_id": "M1_04",
+      "derived": "assets/derived/M1_04_hard_sub_face.mp4",
+      "license": "Public domain (NASA)",
+      "gt_master_sha256": "283c0c36cd6d0a7ad897176c6e2e07c2b4b7592fae158ff379210c373451c336",
+      "difficulty_type": "hard_sub_face",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.00944,
+        "min": 0.00625,
+        "max": 0.00993
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "train"
+    },
+    {
+      "case_id": "M3_01__hard_sub_bottom",
+      "master": "assets/raw/M3_01.mp4",
+      "master_id": "M3_01",
+      "derived": "assets/derived/M3_01_hard_sub_bottom.mp4",
+      "license": "Public domain (US Government work, NSA)",
+      "gt_master_sha256": "49305ca9a6b1ce0f52f63572ab695c3a1e3cb4fe2ce14aa0c3576ebcbaf26abe",
+      "difficulty_type": "hard_sub_bottom",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.11378,
+        "min": 0.11134,
+        "max": 0.11546
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "val"
+    },
+    {
+      "case_id": "M3_01__hard_sub_face",
+      "master": "assets/raw/M3_01.mp4",
+      "master_id": "M3_01",
+      "derived": "assets/derived/M3_01_hard_sub_face.mp4",
+      "license": "Public domain (US Government work, NSA)",
+      "gt_master_sha256": "49305ca9a6b1ce0f52f63572ab695c3a1e3cb4fe2ce14aa0c3576ebcbaf26abe",
+      "difficulty_type": "hard_sub_face",
+      "n_frames": 8,
+      "frame_indices": [
+        0,
+        89,
+        178,
+        267,
+        356,
+        445,
+        534,
+        624
+      ],
+      "mask_area_ratio": {
+        "mean": 0.04177,
+        "min": 0.04159,
+        "max": 0.04191
+      },
+      "mask_thr": 60,
+      "mask_dilate_px": 5,
+      "notes": "mask 为母版与派生件相减得到的像素级精确掩膜；mask_dilated 为确定性膨胀版（真实场景 mask 更粗）",
+      "split": "val"
+    }
+  ],
+  "usage_limits": [
+    "素材来自 Wikimedia Commons，许可见各 case 的 license 字段；再分发须遵守原许可",
+    "mask 是像素级精确的，真实场景 mask 更粗 → 训练时用 mask_dilated 或叠加随机抖动",
+    "只有硬字幕难例；没有自然遮挡/水印/运动物体遮挡的样本",
+    "帧数少（每条 8 帧）→ 只能做 patch 级训练，不能直接训长视频时序模型"
+  ]
+}
