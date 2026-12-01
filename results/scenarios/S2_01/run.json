@@ -9,12 +9,20 @@
       "engine": "opencv_telea",
       "frames": 751,
       "fps": 25.0,
-      "elapsed_ms": 47834,
+      "elapsed_ms": 68398,
       "rect": [
         0,
         572,
         1280,
         688
+      ],
+      "rects": [
+        [
+          0,
+          572,
+          1280,
+          688
+        ]
       ],
       "output": "results/scenarios/S2_01/erased.mp4",
       "mask_mode": "text",
@@ -23,7 +31,7 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.0635,
+      "mask_area_ratio": 0.0943,
       "mask_area_ratio_rect": 0.1611
     },
     {
@@ -31,10 +39,10 @@
       "provider": "faster_whisper",
       "language": "en",
       "segments": 5,
-      "elapsed_ms": 3402,
+      "elapsed_ms": 2930,
       "degraded": false,
       "extra": {
-        "model_load_ms": 43538,
+        "model_load_ms": 49393,
         "detect_language": "en",
         "language_probability": 1.0,
         "audio_duration": 30.02,
@@ -42,26 +50,34 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.113,
-        "attempts": []
+        "realtime_factor": 0.098,
+        "attempts": [],
+        "normalize": {
+          "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
+          "rules_loaded": 12,
+          "corrections_applied": 0,
+          "punct_changed": 0,
+          "spaces_removed": 0,
+          "hits": []
+        }
       }
     },
     {
       "name": "translate",
       "provider": "deepseek",
-      "model": "deepseek-chat",
+      "model": "deepseek-flash",
       "segments": 5,
-      "elapsed_ms": 1046,
+      "elapsed_ms": 1933,
       "degraded": false,
       "warnings": [],
-      "cost": 252
+      "cost": 572
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "zh-CN-XiaoxiaoNeural",
       "segments": 5,
-      "elapsed_ms": 14592,
+      "elapsed_ms": 9844,
       "degraded": false
     },
     {
@@ -70,26 +86,26 @@
       "error": "",
       "stats": {
         "segments": 5,
-        "stretched": 5,
+        "stretched": 4,
         "overshoot": 4,
-        "max_required_tempo": 0.972,
-        "min_required_tempo": 0.456,
-        "max_applied_tempo": 0.972,
+        "overshoot_long": 0,
+        "overshoot_short": 4,
+        "max_required_tempo": 0.984,
+        "min_required_tempo": 0.462,
+        "max_applied_tempo": 0.984,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.1656
+        "mean_abs_stretch": 0.1632,
+        "max_shift": 0.0,
+        "total_shift": 0.0,
+        "shifted_segments": 0
       }
     },
     {
       "name": "mux",
-      "ok": true,
-      "error": ""
-    },
-    {
-      "name": "burn_subs_only",
       "ok": true,
       "error": ""
     },
@@ -100,6 +116,11 @@
       "source": "results/scenarios/S2_01/dub.mp4",
       "margin_v": 65,
       "font_size": 42
+    },
+    {
+      "name": "burn_subs_only",
+      "ok": true,
+      "error": ""
     }
   ],
   "erased": "results/scenarios/S2_01/erased.mp4",
@@ -112,35 +133,35 @@
       "start": 0.0,
       "end": 6.0,
       "src": "the Faculty of Engineering and soon after the Graduate School of Engineering.",
-      "tgt": "工学部，以及随后的工学研究科。"
+      "tgt": "工学部，随后是工学研究科。"
     },
     {
       "index": 2,
       "start": 6.0,
       "end": 14.0,
       "src": "In the year 2000, the institute's name was changed to Sojo University.",
-      "tgt": "2000年，该校更名为崇城大学。"
+      "tgt": "2000年，学校更名为崇城大学。"
     },
     {
       "index": 3,
       "start": 14.0,
       "end": 18.0,
       "src": "With it, the Faculty of Art was established.",
-      "tgt": "随之设立了艺术学部。"
+      "tgt": "同时设立了艺术学部。"
     },
     {
       "index": 4,
       "start": 18.0,
       "end": 28.0,
       "src": "Since 2004, Sojo University has expanded to include the Faculty of Computer and Information Sciences,",
-      "tgt": "自2004年起，崇城大学相继增设了计算机与信息科学学部、"
+      "tgt": "2004年起，崇城大学扩展出计算机与信息科学学部、"
     },
     {
       "index": 5,
       "start": 28.0,
       "end": 30.0,
       "src": "the Faculty of Biotechnology.",
-      "tgt": "生物技术学部。"
+      "tgt": "生物工程学部"
     }
   ],
   "asset": {
@@ -174,19 +195,9 @@
         572,
         688
       ]
-    }
+    },
+    "extras": []
   },
-  "subs_only": "results/scenarios/S2_01/subs_only_zh.mp4",
-  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S2_01\\contact_sheet.png",
-  "rebuild": {
-    "script": "scripts/rebuild_scenarios.py",
-    "note": "只重跑画面侧（擦除/回贴/烧录），译文与音轨沿用上一轮",
-    "rect": [
-      0,
-      572,
-      1280,
-      688
-    ],
-    "detection": "bottom_band"
-  }
+  "subs_only": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S2_01\\subs_only_zh.mp4",
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S2_01\\contact_sheet.png"
 }

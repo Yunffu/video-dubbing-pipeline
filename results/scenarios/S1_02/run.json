@@ -9,12 +9,20 @@
       "engine": "opencv_telea",
       "frames": 1000,
       "fps": 25.0,
-      "elapsed_ms": 11519,
+      "elapsed_ms": 15612,
       "rect": [
         0,
         404,
         854,
         460
+      ],
+      "rects": [
+        [
+          0,
+          404,
+          854,
+          460
+        ]
       ],
       "output": "results/scenarios/S1_02/erased.mp4",
       "mask_mode": "text",
@@ -23,7 +31,7 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.0163,
+      "mask_area_ratio": 0.0236,
       "mask_area_ratio_rect": 0.1167
     },
     {
@@ -31,10 +39,10 @@
       "provider": "faster_whisper",
       "language": "zh",
       "segments": 13,
-      "elapsed_ms": 12704,
+      "elapsed_ms": 4655,
       "degraded": false,
       "extra": {
-        "model_load_ms": 46747,
+        "model_load_ms": 49518,
         "detect_language": "zh",
         "language_probability": 1.0,
         "audio_duration": 40.0,
@@ -42,7 +50,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.318,
+        "realtime_factor": 0.116,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -109,18 +117,20 @@
       "name": "translate",
       "provider": "deepseek",
       "model": "deepseek-flash",
-      "segments": 13,
-      "elapsed_ms": 1249,
+      "segments": 12,
+      "elapsed_ms": 4450,
       "degraded": false,
-      "warnings": [],
-      "cost": 430
+      "warnings": [
+        "合并了 1 组过短的字幕段（时长装不下最小配音）：[{'merged_index': 10, 'sources': [10, 11]}]"
+      ],
+      "cost": 760
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "en-US-AriaNeural",
-      "segments": 13,
-      "elapsed_ms": 51451,
+      "segments": 12,
+      "elapsed_ms": 19667,
       "degraded": false
     },
     {
@@ -128,18 +138,21 @@
       "ok": true,
       "error": "",
       "stats": {
-        "segments": 13,
-        "stretched": 13,
-        "overshoot": 10,
-        "max_required_tempo": 4.25,
-        "min_required_tempo": 0.519,
-        "max_applied_tempo": 1.25,
+        "segments": 12,
+        "stretched": 12,
+        "overshoot": 3,
+        "max_required_tempo": 1.21,
+        "min_required_tempo": 0.514,
+        "max_applied_tempo": 1.21,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.2353
+        "mean_abs_stretch": 0.1311,
+        "max_shift": 0.0,
+        "total_shift": 0.0,
+        "shifted_segments": 0
       }
     },
     {
@@ -166,91 +179,84 @@
       "start": 0.0,
       "end": 4.32,
       "src": "正陽門外小女人也獲得了五項提名，競爭相當激烈",
-      "tgt": "The little woman from Zhengyangmen also got five nominations, and the competition was fierce"
+      "tgt": "Five nods for Little Woman, tough field"
     },
     {
       "index": 2,
       "start": 4.32,
       "end": 8.2,
       "src": "當晚，都挺好在表演內獎方面收穫頗豐",
-      "tgt": "That night, All Is Well did very well in the performance awards"
+      "tgt": "That night, All Is Well swept awards"
     },
     {
       "index": 3,
       "start": 8.2,
       "end": 13.56,
       "src": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
-      "tgt": "The show's Su family members Ni Dahong and Guo Jingfei won Best Actor and Best Supporting Actor respectively"
+      "tgt": "Su family's Ni Dahong, Guo Jinfei took top acting honors"
     },
     {
       "index": 4,
       "start": 13.56,
       "end": 15.84,
       "src": "尼大紅在接受採訪時表示",
-      "tgt": "Ni Dahong said in an interview"
+      "tgt": "Ni Dahong told us"
     },
     {
       "index": 5,
       "start": 15.84,
       "end": 19.0,
       "src": "蘇大強這一父親形象與以往的都不太一樣",
-      "tgt": "The father figure Su Daqiang is quite different from those in the past"
+      "tgt": "Su Daqiang: a dad like no other"
     },
     {
       "index": 6,
       "start": 19.0,
       "end": 21.0,
       "src": "這個父親太真實了",
-      "tgt": "This father is too real"
+      "tgt": "So real a dad"
     },
     {
       "index": 7,
       "start": 21.0,
       "end": 25.72,
       "src": "他真實，太真實",
-      "tgt": "He's real, too real"
+      "tgt": "He's real, so real"
     },
     {
       "index": 8,
       "start": 25.72,
       "end": 28.12,
       "src": "大部分百分之九十多的人都說",
-      "tgt": "Most people, over ninety percent, say"
+      "tgt": "Over 90% of people say"
     },
     {
       "index": 9,
       "start": 28.12,
       "end": 30.56,
       "src": "我們家也有這種情況",
-      "tgt": "Our family has this situation too"
+      "tgt": "We've got one too"
     },
     {
       "index": 10,
       "start": 30.56,
-      "end": 31.04,
-      "src": "就是說",
-      "tgt": "That is to say"
-    },
-    {
-      "index": 11,
-      "start": 31.04,
       "end": 32.6,
-      "src": "我從這樣的機率開始",
-      "tgt": "I start from this probability"
+      "src": "就是說 我從這樣的機率開始",
+      "tgt": "That's my start"
     },
     {
       "index": 12,
       "start": 32.6,
       "end": 35.36,
       "src": "當我在表演的時候呢",
-      "tgt": "When I was performing"
+      "tgt": "When I'm performing"
     },
     {
       "index": 13,
       "start": 35.36,
       "end": 37.76,
       "src": "我就沒想刻意的去演什麼",
-      "tgt": "I didn't think about deliberately acting anything"
+      "tgt": "I don't act"
     }
   ],
   "asset": {
@@ -280,18 +286,8 @@
         404,
         460
       ]
-    }
+    },
+    "extras": []
   },
-  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_02\\contact_sheet.png",
-  "rebuild": {
-    "script": "scripts/rebuild_scenarios.py",
-    "note": "只重跑画面侧（擦除/回贴/烧录），译文与音轨沿用上一轮",
-    "rect": [
-      0,
-      404,
-      854,
-      460
-    ],
-    "detection": "bottom_band"
-  }
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_02\\contact_sheet.png"
 }

@@ -38,12 +38,16 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 
 ## P1 · 下一轮（我可以直接干，等用户点头）
 
-### ☐ 4. 译文长度控制（**当前最大的未解问题**）
+### ☑ 4. 译文长度控制（2026-12-01 第二轮人评后闭合）
 
 - 现象：中→英译文天然更长，靠 atempo 变速硬拉，上限 1.25×；
   S1_02 最大需求变速 **4.25×**、13 段里 9 段超长。
-- 补法：翻译 Prompt 里约束长度 + 长句分句（不是变速，是改写）。
+- 补法：`pipeline/translate/timing.py` 用**实测**的 TTS 语速模型
+  （英文 ≈ 1.1s + 字符数/17.4）算每条槽位的字符上限；
+  装不下最小配音的段先合并再翻译；提示里上限单列一块 +「尽量写满」；
+  超预算的条目分批返工（一次 4 条、最多 2 轮）。
 - **验收判据**：重跑 S1_02，`run.json` 的 `max_required_tempo` ≤ 1.25、overshoot 段数 ≤ 2。
+  实测：`max_required_tempo` 4.25 → **1.21**，overshoot **2**，漂移 7.75s → **0**。
 
 ### ☐ 5. 动画字幕检测分支（S2_02 卡在这）
 
@@ -83,6 +87,30 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   `run.json`/`final.mp4`/`dub.mp4`（21:39）仍是**中文降级版**。重跑成功并自洽后才重打包。
 - **已复核**：从 GitHub Release 下载 `S1_02_2_final.mp4` 跑 faster-whisper → `lang=en, prob=0.99`，
   **已发布的样片是真英文，没翻车**（这条结论记在 `学习计划书.md` §八 晚间增量）。
+
+### ☐ 12. 人评再打一轮（新片段的新分数）
+
+- 现象：12-01 这轮改了**擦除掩膜、翻译长度、断句**三处，
+  旧分数按片段指纹已判 stale（`results/human_review/reviews.stale.json`）——
+  结论有效，数字不能再用。
+- 补法：`python eval/human_review/make_items.py --cases all` 重生成条目 → 人评 → summarize。
+- **验收判据**：`results/human_review/reviews.json` 里 4 条场景分数均为**新指纹**，
+  且 `thresholds.json` 的阈值带 `source=human`。
+
+### ☐ 13. 术语一致性硬校验（人评「会晤」拼接感）
+
+- 现象：术语表在提示里给了，但模型前后用词不一致（人评：「同一个词前后不一样」）。
+- 补法：`eval/auto_label.py` 里加一条「同一术语在全文出现多个译法」的检查项，
+  命中就报出来（先统计，不直接 FAIL）。
+- **验收判据**：`results/auto_label/` 里能列出术语不一致的段号与两种译法。
+
+### ☐ 14. 翻译腔的可量化口径（人评两次都提到）
+
+- 现象：「翻译腔明显」被提了两次（S2_01、S2_03），但现在只有人评能说。
+- 补法：先做**可测的代理指标**（被动语态占比、直译连接词占比、
+  机构化名词密度），先用 4 条场景跑出基线，再决定要不要进 QA 门禁。
+- **验收判据**：`results/` 下有一份基线表 + `docs/notes/05-业务标准与阈值.md` 里
+  写清「这是代理指标，不等于人评」。
 
 ### ☐ 10. 翻译保真度守门（**目前无人做，等他提交后我来**）
 

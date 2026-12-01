@@ -11,12 +11,12 @@ Style: Main,Microsoft YaHei,42,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.43,0:00:02.03,Main,,0,0,0,,But I'd like to ask you
-Dialogue: 0,0:00:02.03,0:00:05.43,Main,,0,0,0,,Constitutional monarchy wouldn't shed blood
-Dialogue: 0,0:00:05.43,0:00:08.43,Main,,0,0,0,,The Awakening Age is an excellent work
-Dialogue: 0,0:00:08.43,0:00:11.43,Main,,0,0,0,,It tells history truly and vividly
-Dialogue: 0,0:00:11.43,0:00:14.43,Main,,0,0,0,,It's an honor to play the Communist Party of China
-Dialogue: 0,0:00:14.43,0:00:17.43,Main,,0,0,0,,one of the main founders, Mr. Chen Duxiu
-Dialogue: 0,0:00:17.43,0:00:21.84,Main,,0,0,0,,Please support and watch The Awakening Age
-Dialogue: 0,0:00:21.84,0:00:23.84,Main,,0,0,0,,At the Documentation Center in Hong Kong
-Dialogue: 0,0:00:23.84,0:00:25.84,Main,,0,0,0,,A comprehensive segment at the center
+Dialogue: 0,0:00:00.43,0:00:02.03,Main,,0,0,0,,I must ask
+Dialogue: 0,0:00:02.03,0:00:05.43,Main,,0,0,0,,Constitutional monarchy avoids bloodshed
+Dialogue: 0,0:00:05.43,0:00:08.43,Main,,0,0,0,,Awakening Age is a great show
+Dialogue: 0,0:00:08.43,0:00:11.43,Main,,0,0,0,,It tells history vividly, truly
+Dialogue: 0,0:00:11.43,0:00:14.43,Main,,0,0,0,,I'm honored to be Chen Duxiu
+Dialogue: 0,0:00:14.43,0:00:17.43,Main,,0,0,0,,Communist Party founder
+Dialogue: 0,0:00:17.43,0:00:20.76,Main,,0,0,0,,Please watch Awakening Age
+Dialogue: 0,0:00:21.84,0:00:23.84,Main,,0,0,0,,at HK center
+Dialogue: 0,0:00:23.84,0:00:25.84,Main,,0,0,0,,the center

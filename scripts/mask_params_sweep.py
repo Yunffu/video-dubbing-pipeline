@@ -45,15 +45,20 @@ from pipeline.face_sub import oracle_mask  # noqa: E402
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-# 扫描臂：(名称, thr, ds, dil)  —— ds/dil=None = 按文字块高度自适应（生产口径）
+# 扫描臂：(名称, thr, ds, dil, weak, grow)
+#   ds/dil/weak/grow=None = 按文字块高度自适应（生产口径）
+#   grow=0 = 关闭「把字的边并进来」的滞回生长（对照组）
 ARMS = [
-    ("adaptive(thr40)  ← 生产口径", 40, None, None),
-    ("adaptive(thr30)", 30, None, None),
-    ("adaptive(thr25)", 25, None, None),
-    ("fixed ds8  thr40", 40, 8, None),
-    ("fixed ds16 thr40", 40, 16, None),
-    ("fixed ds24 thr40", 40, 24, None),
-    ("fixed ds16 thr30", 30, 16, None),
+    ("adaptive(thr40)  ← 生产口径", 40, None, None, se.TEXT_DIFF_WEAK, None),
+    ("adaptive(thr40) 无滞回(对照)", 40, None, None, None, 0),
+    ("adaptive(thr40) 弱阈值16", 40, None, None, 16, None),
+    ("adaptive(thr40) 弱阈值4", 40, None, None, 4, None),
+    ("adaptive(thr30)", 30, None, None, se.TEXT_DIFF_WEAK, None),
+    ("adaptive(thr25)", 25, None, None, se.TEXT_DIFF_WEAK, None),
+    ("fixed ds8  thr40", 40, 8, None, se.TEXT_DIFF_WEAK, None),
+    ("fixed ds16 thr40", 40, 16, None, se.TEXT_DIFF_WEAK, None),
+    ("fixed ds24 thr40", 40, 24, None, se.TEXT_DIFF_WEAK, None),
+    ("fixed ds16 thr30", 30, 16, None, se.TEXT_DIFF_WEAK, None),
 ]
 
 
@@ -77,7 +82,7 @@ def detect_rect(derived: Path, w: int):
 
 
 def evaluate(derived: Path, master: Path, rect, thr: int, ds, dil,
-             n_frames: int = 9) -> dict:
+             weak=None, grow=None, n_frames: int = 9) -> dict:
     """跑一条 case 的一个参数组合，返回面积 / 残留 / 区内 PSNR / 字幕召回。"""
     cd = cv2.VideoCapture(str(derived))
     cm = cv2.VideoCapture(str(master))
@@ -94,7 +99,8 @@ def evaluate(derived: Path, master: Path, rect, thr: int, ds, dil,
             continue
         if float(np.mean(ma)) < 8.0:          # 近黑帧剔除（与 metrics.py 同口径）
             continue
-        mask = se.text_pixel_mask(fr, rect, thr=thr, ds=ds, dil=dil)
+        mask = se.text_pixel_mask(fr, rect, thr=thr, ds=ds, dil=dil,
+                                  weak=weak, grow=grow)
         if not (mask > 0).any():
             continue
         out = cv2.inpaint(fr, mask, 4, cv2.INPAINT_TELEA)
@@ -156,12 +162,16 @@ def main():
             "thr": se.TEXT_DIFF_THR,
             "ds_rule": f"max({se.TEXT_BG_DS_MIN}, 文字块高/{se.TEXT_BG_DS_DIV})",
             "dil_rule": f"max({se.TEXT_DIL_MIN}, 文字块高/{se.TEXT_DIL_DIV})",
+            "weak": se.TEXT_DIFF_WEAK,
+            "grow_rule": f"max({se.TEXT_GROW_MIN}, 文字块高/{se.TEXT_GROW_DIV})",
         },
         "metrics": {
             "area": "掩膜像素占全画幅比例",
             "residue": "修完后比母版亮的像素数（字幕残留，越小越好）",
             "psnr": "字幕区内对母版的 PSNR 中位数（dB）",
             "recall": "掩膜盖住 oracle 字幕像素的比例",
+            "note": "「无滞回(对照)」= 关掉把字的边并进来的生长，"
+                    "对应人评 S1_03「能隐约看到被擦除的中文字幕」那一版",
         },
         "cases": {},
     }
@@ -186,9 +196,10 @@ def main():
         block_h = rect[3] - rect[1]
         print(f"\n== {cid}  {w}x{h}  {kind}  rect={rect}  文字块高={block_h}")
         rec = {"rect": list(rect), "kind": kind, "block_h": block_h, "arms": {}}
-        for name, thr, ds, dil in ARMS:
+        for name, thr, ds, dil, weak, grow in ARMS:
             t0 = time.time()
-            m = evaluate(derived, master, rect, thr, ds, dil, n_frames=args.frames)
+            m = evaluate(derived, master, rect, thr, ds, dil, weak, grow,
+                         n_frames=args.frames)
             m["sec"] = round(time.time() - t0, 1)
             rec["arms"][name] = m
             print(f"   {name:30s} area={m['area']}  residue={m['residue']}  "

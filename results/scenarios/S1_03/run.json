@@ -9,12 +9,20 @@
       "engine": "opencv_telea",
       "frames": 700,
       "fps": 25.0,
-      "elapsed_ms": 22202,
+      "elapsed_ms": 29940,
       "rect": [
         0,
         332,
         854,
         436
+      ],
+      "rects": [
+        [
+          0,
+          332,
+          854,
+          436
+        ]
       ],
       "output": "results/scenarios/S1_03/erased.mp4",
       "mask_mode": "text",
@@ -24,7 +32,7 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 61,
-      "mask_area_ratio": 0.0743,
+      "mask_area_ratio": 0.1004,
       "mask_area_ratio_rect": 0.2167
     },
     {
@@ -32,10 +40,10 @@
       "provider": "faster_whisper",
       "language": "zh",
       "segments": 9,
-      "elapsed_ms": 2351,
+      "elapsed_ms": 2523,
       "degraded": false,
       "extra": {
-        "model_load_ms": 43405,
+        "model_load_ms": 42922,
         "detect_language": "zh",
         "language_probability": 1.0,
         "audio_duration": 28.01,
@@ -43,26 +51,57 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.084,
-        "attempts": []
+        "realtime_factor": 0.09,
+        "attempts": [],
+        "normalize": {
+          "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
+          "rules_loaded": 12,
+          "corrections_applied": 2,
+          "punct_changed": 0,
+          "spaces_removed": 0,
+          "hits": [
+            {
+              "id": "xing_xiang_hans",
+              "pattern": "年仅(?=真实)",
+              "replace": "形象",
+              "count": 1,
+              "reason": "同上（简体写法）。",
+              "segment": 4,
+              "before": "它年仅真实的讲述的历史",
+              "after": "它形象真实的讲述的历史"
+            },
+            {
+              "id": "chen_du_xiu_hans",
+              "pattern": "陈督秀",
+              "replace": "陈独秀",
+              "count": 1,
+              "reason": "同上（简体写法）。",
+              "segment": 6,
+              "before": "主要创始人之一陈督秀先生",
+              "after": "主要创始人之一陈独秀先生"
+            }
+          ]
+        }
       }
     },
     {
       "name": "translate",
       "provider": "deepseek",
-      "model": "deepseek-chat",
+      "model": "deepseek-flash",
       "segments": 9,
-      "elapsed_ms": 883,
+      "elapsed_ms": 2825,
       "degraded": false,
-      "warnings": [],
-      "cost": 291
+      "warnings": [
+        "1/9 条译文超出字符上限（段号/实际/上限）：[(1, 10, 7)]"
+      ],
+      "cost": 616
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "en-US-AriaNeural",
       "segments": 9,
-      "elapsed_ms": 41969,
+      "elapsed_ms": 16975,
       "degraded": false
     },
     {
@@ -72,16 +111,19 @@
       "stats": {
         "segments": 9,
         "stretched": 9,
-        "overshoot": 4,
-        "max_required_tempo": 1.692,
-        "min_required_tempo": 0.784,
-        "max_applied_tempo": 1.25,
+        "overshoot": 1,
+        "max_required_tempo": 1.245,
+        "min_required_tempo": 0.604,
+        "max_applied_tempo": 1.245,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.1669
+        "mean_abs_stretch": 0.1256,
+        "max_shift": 0.0,
+        "total_shift": 0.0,
+        "shifted_segments": 0
       }
     },
     {
@@ -108,63 +150,63 @@
       "start": 0.43,
       "end": 2.03,
       "src": "但是我想请问你",
-      "tgt": "But I'd like to ask you"
+      "tgt": "I must ask"
     },
     {
       "index": 2,
       "start": 2.03,
       "end": 5.43,
       "src": "君主立宪便不会流血了",
-      "tgt": "Constitutional monarchy wouldn't shed blood"
+      "tgt": "Constitutional monarchy avoids bloodshed"
     },
     {
       "index": 3,
       "start": 5.43,
       "end": 8.43,
       "src": "觉醒年代是一部优秀的作品",
-      "tgt": "The Awakening Age is an excellent work"
+      "tgt": "Awakening Age is a great show"
     },
     {
       "index": 4,
       "start": 8.43,
       "end": 11.43,
-      "src": "它年仅真实的讲述的历史",
-      "tgt": "It tells history truly and vividly"
+      "src": "它形象真实的讲述的历史",
+      "tgt": "It tells history vividly, truly"
     },
     {
       "index": 5,
       "start": 11.43,
       "end": 14.43,
       "src": "很荣幸能够出演中国共产党",
-      "tgt": "It's an honor to play the Communist Party of China"
+      "tgt": "I'm honored to be Chen Duxiu"
     },
     {
       "index": 6,
       "start": 14.43,
       "end": 17.43,
-      "src": "主要创始人之一陈督秀先生",
-      "tgt": "one of the main founders, Mr. Chen Duxiu"
+      "src": "主要创始人之一陈独秀先生",
+      "tgt": "Communist Party founder"
     },
     {
       "index": 7,
       "start": 17.43,
       "end": 21.84,
       "src": "请支持收看觉醒年代",
-      "tgt": "Please support and watch The Awakening Age"
+      "tgt": "Please watch Awakening Age"
     },
     {
       "index": 8,
       "start": 21.84,
       "end": 23.84,
       "src": "在香港的文献中心中心",
-      "tgt": "At the Documentation Center in Hong Kong"
+      "tgt": "at HK center"
     },
     {
       "index": 9,
       "start": 23.84,
       "end": 25.84,
       "src": "综合的一段台中心",
-      "tgt": "A comprehensive segment at the center"
+      "tgt": "the center"
     }
   ],
   "asset": {
@@ -194,18 +236,8 @@
         332,
         436
       ]
-    }
+    },
+    "extras": []
   },
-  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_03\\contact_sheet.png",
-  "rebuild": {
-    "script": "scripts/rebuild_scenarios.py",
-    "note": "只重跑画面侧（擦除/回贴/烧录），译文与音轨沿用上一轮",
-    "rect": [
-      0,
-      332,
-      854,
-      436
-    ],
-    "detection": "bottom_band"
-  }
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_03\\contact_sheet.png"
 }

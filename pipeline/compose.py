@@ -54,13 +54,26 @@ def build_audio_track(tts_segments: list, out_path: Path,
         cmd += ["-i", s["path"]]
 
     filters, infos = [], []
+    # 时间轴按顺序推进：**任何时刻只允许一段配音在播**。
+    # 人评 S1_02 原话：「10 和 11 号序号，'That is to say' 的 'say' 和
+    # 'I start from this probability' 的 'I' 同时出现，音频打架」。
+    # 根因：译文太长 → 变速上限 1.25 也塞不进原槽 → 后一段的配音压到了前一段上。
+    # 修法分两层：
+    #   ① 上游（翻译层）按槽位时长给字符预算，让译文本来就放得下；
+    #   ② 这里兜底：塞不下就把**后一段往后推**，绝不叠音。
+    #      代价是配音比画面晚一点（drift 记在 stats 里），但听感上
+    #      「晚半句」远好过「两个人同时说话」。
+    cursor = 0.0
     for i, s in enumerate(usable):
         slot = max(float(s.get("slot_end", 0)) - float(s.get("slot_start", 0)), 0.05)
         dur = float(s.get("duration") or 0)
         tempo = dur / slot
         clamped = min(max(tempo, tempo_min), tempo_max)
         overshoot = (tempo > tempo_max) or (tempo < tempo_min)
-        delay_ms = int(round(float(s.get("slot_start", 0)) * 1000))
+        slot_start = float(s.get("slot_start", 0))
+        start = max(slot_start, cursor)
+        shift = start - slot_start
+        delay_ms = int(round(start * 1000))
         chain = _atempo_chain(clamped)
         parts = []
         if chain:
@@ -68,10 +81,14 @@ def build_audio_track(tts_segments: list, out_path: Path,
         parts.append(f"adelay={delay_ms}|{delay_ms}")
         # 滤镜链的逗号只分隔滤镜，第一个滤镜直接接在输入标签后面
         filters.append(f"[{i}:a]" + ",".join(parts) + f"[a{i}]")
+        eff_dur = dur / clamped
+        cursor = start + eff_dur
         infos.append({"index": s.get("index"), "slot": round(slot, 3),
                       "tts_dur": round(dur, 3), "tempo": round(tempo, 3),
                       "applied_tempo": round(clamped, 3),
-                      "overshoot": bool(overshoot)})
+                      "overshoot": bool(overshoot),
+                      "start": round(start, 3), "end": round(cursor, 3),
+                      "shift": round(shift, 3)})
 
     mix_in = "".join(f"[a{i}]" for i in range(len(usable)))
     # `apad` 不带 whole_dur 是**无限**补静音，会让整条滤镜链永不 EOF
@@ -101,6 +118,13 @@ def build_audio_track(tts_segments: list, out_path: Path,
         "segments": len(infos),
         "stretched": len(stretched),
         "overshoot": sum(1 for i in infos if i["overshoot"]),
+        # overshoot 分两向，因为**后果完全不同**：
+        #   配音比槽位长（tempo > 上限）→ 变速拉不动 → 后面全被推后（漂移），
+        #     这是人评「音频打架」的根因；
+        #   配音比槽位短（tempo < 下限）→ 留一段静音（画面声音对不齐），
+        #     不会叠音，严重程度低一个量级。
+        "overshoot_long": sum(1 for i in infos if i["tempo"] > tempo_max),
+        "overshoot_short": sum(1 for i in infos if i["tempo"] < tempo_min),
         # required_* = 想要达到的变速比（可能超出 [tempo_min, tempo_max]）；
         # applied_*  = 实际施加的变速比（已被夹在区间内，永远合法）。
         # 两个都报：required 是「译文长度不匹配」的证据，applied 是「实际做了什么」。
@@ -112,6 +136,11 @@ def build_audio_track(tts_segments: list, out_path: Path,
         "tempo_bounds": [tempo_min, tempo_max],
         "mean_abs_stretch": round(
             sum(abs(i["applied_tempo"] - 1.0) for i in infos) / max(len(infos), 1), 4),
+        # 时间轴漂移：塞不进原槽的段把后面全往后推，最后累计落后多少秒。
+        # 这是「不叠音」的代价，必须报出来 —— 漂移一大就说明译文还是太长。
+        "max_shift": round(max((i["shift"] for i in infos), default=0.0), 3),
+        "total_shift": round(sum(i["shift"] for i in infos), 3),
+        "shifted_segments": sum(1 for i in infos if i["shift"] > 0.01),
     }
     return {"ok": True, "error": "", "segments": infos, "stats": stats}
 

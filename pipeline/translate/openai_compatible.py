@@ -13,15 +13,70 @@ import urllib.request
 from ..config import TranslateConfig
 from ..contracts import StageStat, SubtitleSegment, TranslationResult
 from ..pricing import estimate_usd
+from . import timing
+from .timing import SPEAKING_MODEL, DEFAULT_MODEL, char_budget  # noqa: F401
 
 SYSTEM_PROMPT = (
     "你是视频字幕本地化译者。把字幕逐条翻译成目标语言，要求：\n"
     "1. 一条对应一行，保留行首编号，条数必须与输入一致，不多不少；\n"
     "2. 口语化、简洁，符合说话人口吻，不要书面语、不要解释、不要引号；\n"
-    "3. 保持每行长度尽量接近原句（字幕场景对时长敏感）；\n"
-    "4. 专有名词按给定术语表翻译；\n"
-    "5. 只输出译文，不要任何前后说明。"
+    "3. **每条译文必须落在给它的字符上限内**（上限 = 这条字幕在片子里占的时长\n"
+    "   能说多少字）。超上限就换更短的表达（用同义词、删修饰语、把长句拆成短句），\n"
+    "   **不要靠「变速」解决**——观众听到的是语速，不是长度；\n"
+    "4. 在不超上限的前提下，**尽量写满**（贴近上限），也不要远短于上限 ——\n"
+    "   写得太短会让配音提前结束，画面和声音对不上；\n"
+    "5. 专有名词按给定术语表翻译，**同一概念全程用同一个词**（人评原话：\n"
+    "   「'会晤'等词有拼接感」「同一个词前后不一样」）；\n"
+    "6. 不要逐词直译。目标语言要说得像人话：把机构化表达改成口语说法。\n"
+    "   例如 'military-to-military communications' 在中文里说成「两军之间的沟通」\n"
+    "   而不是「军事对军事」，在英文里说成 'back-channel military talks'；\n"
+    "7. 输出格式：**每行一条，形如「序号<TAB>译文」**。\n"
+    "   除译文本身外，什么都不要输出 —— 不要写字符数、不要写括号、\n"
+    "   不要复述上限、不要写任何前后说明。"
 )
+
+# 字符预算与「短段合并」的口径在 pipeline/translate/timing.py（实测数据在那里）。
+# 这里保留同名导出，方便既有调用方。
+SPEAKING_RATE = {k: v["speed"] for k, v in SPEAKING_MODEL.items()}
+DEFAULT_SPEAKING_RATE = DEFAULT_MODEL["speed"]
+LENGTH_SAFETY = timing.LENGTH_SAFETY
+
+
+# 模型偶尔会把「字符上限」当成正文的一部分抄回来（实测 S1_02：
+# 译文变成 "That is	[6]"，TTS 把 "[6]" 念了出来，配音凭空多出 1 秒）。
+# 解析后统一把行尾的方括号标记剥掉 —— 这是兜底，不是主要手段。
+_MARKER_RE = re.compile(r"\s*[\[（(][^\]）)]{0,12}[\]）)]\s*$")
+
+
+def strip_markers(text: str) -> str:
+    """去掉译文行尾可能被回抄的标记（如 "[58]"、"(预算 58)"）。"""
+    return _MARKER_RE.sub("", text or "").strip()
+
+
+def _cjk_ratio(text: str) -> float:
+    """中文字符占非空白字符的比例。"""
+    chars = [c for c in (text or "") if not c.isspace()]
+    if not chars:
+        return 0.0
+    cjk = sum(1 for c in chars if "\u4e00" <= c <= "\u9fff")
+    return cjk / len(chars)
+
+
+def looks_like_target(text: str, target_language: str) -> bool:
+    """译文是不是用**目标语言**写的。
+
+    为什么要有这个检查（实测 S1_02 踩过）：
+      压缩返工时如果把**原文**也发给模型，它会直接把原文（中文）当成
+      「更短的译文」返回 —— 13 段里 10 段变成中文，配音念的是中文原文，
+      而日志里只写着「翻译成功」。这类静默的语言漂移必须当场拦下。
+    """
+    lang = (target_language or "").lower()
+    if lang.startswith("zh"):
+        return _cjk_ratio(text) > 0.3
+    if lang.startswith("en"):
+        # 英文译文里出现汉字几乎一定是回抄原文（人名地名除外，比例很低）
+        return _cjk_ratio(text) < 0.2
+    return True
 
 
 class ProviderError(RuntimeError):
@@ -54,14 +109,21 @@ class OpenAICompatibleProvider:
                       target_language: str) -> str:
         langs = f"[{source_language} → {target_language}]"
         gloss = self.cfg.glossary()
-        lines = [langs]
+        lines = [f"目标语言：{target_language}（译文必须用这个语言写）",
+                 f"源语言：{source_language}"]
         if gloss:
             terms = "\n".join(f"- {k} → {v}" for k, v in list(gloss.items())[:100])
             lines.append(f"术语表：\n{terms}")
-        lines.append("输入：")
+        # 上限**单独成块**给出，不跟原文挤在同一行：
+        # 挤在一行时模型会把上限当成正文抄回去（实测 S1_02 译文变成
+        # "That is\t[6]"，TTS 把 "[6]" 念出来，配音凭空多一秒）。
+        lines.append("输入（每行一条：序号<TAB>原文）：")
         for s in segments:
             lines.append(f"{s.index}\t{s.text}")
-        lines.append("输出：")
+        lines.append("每条译文的字符上限（按序号对应，**硬上限**，超了就换短说法）：")
+        for s in segments:
+            lines.append(f"{s.index}: {char_budget(s, target_language)}")
+        lines.append("输出（每行一条：序号<TAB>译文，除此之外不要输出任何内容）：")
         return "\n".join(lines)
 
     def _post(self, payload: dict) -> dict:
@@ -95,6 +157,123 @@ class OpenAICompatibleProvider:
             if "thinking" in payload and "thinking" in str(e):
                 return self._post({k: v for k, v in payload.items() if k != "thinking"})
             raise
+
+    def _call(self, payload: dict) -> dict:
+        """带重试的请求；不可重试的错误直接抛出。"""
+        last_err = ""
+        for attempt in range(self.cfg.max_retries + 1):
+            try:
+                return self._post_with_thinking(payload)
+            except ProviderError as e:
+                last_err = str(e)
+                if not e.retryable:
+                    break
+                if attempt < self.cfg.max_retries:
+                    time.sleep(1.5 * (attempt + 1))
+        raise ProviderError(last_err)
+
+    REPAIR_BATCH = 4      # 一次只让模型改写几条
+    REPAIR_ROUNDS = 2     # 最多返工几轮（每轮只处理上一轮没改短的）
+
+    def _repair_lengths(self, over: list, source_language: str,
+                        target_language: str) -> dict:
+        """把超预算的译文再压短。返回 {段号: 新译文}（只含确实改短的）。
+
+        为什么要有这一步：提示里给了字符上限，模型**照样会超**
+        （实测 S1_02：上限 58 字符，模型给出 88 字符的译文）。
+        超了的后果不是「难看」，是**配音塞不进原槽** → 变速硬拉 →
+        两段声音叠在一起（人评原话「音频打架」）。
+
+        为什么**分批 + 多轮**（实测 S1_02：一批 10 条只改短了 6 条）：
+          一次把十几条丢给模型，它只认真改其中一部分，剩下的照抄。
+          改成「一次 4 条 + 最多 2 轮」，每轮只处理上一轮没压到位的，
+          合规率明显提高（没压到位的下一轮再单独问）。
+        """
+        fixed: dict = {}      # 压到容差内的
+        best: dict = {}       # 没压到但更短的（兜底）
+        pending = list(over)
+        for _ in range(max(self.REPAIR_ROUNDS, 1)):
+            if not pending:
+                break
+            got: dict = {}
+            for i in range(0, len(pending), self.REPAIR_BATCH):
+                fit, rough = self._repair_batch(pending[i:i + self.REPAIR_BATCH],
+                                                target_language)
+                got.update(fit)
+                best.update(rough)
+            fixed.update(got)
+            # 只有压到位的才算「解决」；没压到位的下一轮继续问
+            pending = [it for it in pending if it[0].index not in got]
+        out = dict(best)
+        out.update(fixed)
+        return out
+
+    def _repair_batch(self, over: list, target_language: str
+                      ) -> tuple[dict, dict]:
+        """对一小批超预算译文做定向压缩。
+
+        返回 (压到容差内的 {段号: 新译文}, 没压到但更短的 {段号: 新译文})。
+        分开返回是为了让调用方知道哪些是「真合规」、哪些只是兜底。
+        """
+        if not over:
+            return {}, {}
+        lines = [f"目标语言：{target_language}。",
+                 "下面每一条译文都太长了（超出了各自的字符上限）。"
+                 "请**保持原语言**改写得更短、更口语化，保留原意，"
+                 "长度落在给出的上限之内（尽量贴近上限，不要远短于上限）。"
+                 "**每一条都要改短**，不要原样照抄。",
+                 "字符数是硬要求：空格也算一个字符。"
+                 "请在写之前先数一遍 —— 宁可短一点，也不要超。",
+                 "格式：每行一条「序号<TAB>新译文」，不要输出任何其他内容。"]
+        for s, text, budget in over:
+            # 只给**当前译文**，不给原文：给了原文，模型会把原文当成
+            # 「更短的版本」直接抄回来（实测 S1_02：13 段里 10 段变回中文）。
+            lines.append(f"{s.index}\t当前译文（{len(text)} 字符）：{text}\t上限：{budget} 字符")
+        prompt = "\n".join(lines)
+        payload = {
+            "model": self.model,
+            "temperature": 0.1,
+            "max_tokens": max(self.cfg.max_tokens, int(len(prompt) * 1.5)),
+            "messages": [{"role": "system", "content": SYSTEM_PROMPT},
+                         {"role": "user", "content": prompt}],
+        }
+        if self.cfg.thinking in ("off", "on"):
+            payload["thinking"] = {"type": "disabled" if self.cfg.thinking == "off"
+                                   else "enabled"}
+        try:
+            data = self._call(payload)
+        except ProviderError:
+            return {}, {}      # 返工失败就保留原译文 —— 不让这一步变成单点故障
+        content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        cands: dict[int, list[str]] = {}
+        for ln in content.strip().splitlines():
+            m = re.match(r"^\s*\[?(\d+)\]?[\.\、:：\)\s]\s*(.+)$", ln.strip())
+            if m:
+                cands.setdefault(int(m.group(1)), []).append(strip_markers(m.group(2)))
+        fit_out: dict = {}
+        rough_out: dict = {}
+        # 容差：模型不会数字符，给死上限它就会差几个字。
+        # 真正的判据是**配音装不装得进槽位**：预算本身留了 10% 余量，
+        # 允许再超 11%（=1/0.9）仍然对应 tempo ≤ 1.25，不算溢出。
+        tol = 1.0 / LENGTH_SAFETY
+        for s, text, budget in over:
+            # 只认「更短 + 仍是目标语言」的候选：
+            # 返工不能把译文改得更长，也不能把语言改回原文。
+            usable = [c for c in cands.get(s.index, [])
+                      if c and len(c) < len(text)
+                      and looks_like_target(c, target_language)]
+            if not usable:
+                continue
+            fit = [c for c in usable if len(c) <= budget * tol]
+            if fit:
+                # 合规的候选里挑**最贴近上限**的那条（既不超，也别远短）
+                fit_out[s.index] = min(fit, key=lambda c: abs(len(c) - budget))
+            else:
+                # 模型没压到容差内：仍然采纳**最短**的那条 ——
+                # 比原文短就能少拉一点变速（实测 S1_03：段 1 上限 7 字符，
+                # 模型给不出 7 字，但 10~12 字也比 21 字强）。
+                rough_out[s.index] = min(usable, key=len)
+        return fit_out, rough_out
 
     def translate(self, segments: list, source_language: str,
                   target_language: str) -> TranslationResult:
@@ -165,24 +344,63 @@ class OpenAICompatibleProvider:
         for ln in lines:
             m = re.match(r"^\s*\[?(\d+)\]?[\.\、:：\)\s]\s*(.+)$", ln)
             if m:
-                parsed[int(m.group(1))] = m.group(2).strip()
+                parsed[int(m.group(1))] = strip_markers(m.group(2))
+
+        # ---- 超预算就返工：光在提示里写上限不够，模型经常超 ----
+        # 人评 S1_02 的「音频打架」根因就在这儿：译文比槽位能容纳的长，
+        # 配音塞不进去 → 变速拉不动 → 两段声音叠在一起。
+        # 这里对超预算的条目**再问一次**，只给这几条，让模型针对性压缩。
+        over_budget = []
+        for s in segments:
+            t = parsed.get(s.index)
+            if t is None:
+                continue
+            b = char_budget(s, target_language)
+            if len(t) > b:
+                over_budget.append((s, t, b))
+        repaired = 0
+        if over_budget:
+            fixed = self._repair_lengths(over_budget, source_language,
+                                         target_language)
+            parsed.update(fixed)
+            # 「返工成功」只算**压进容差**的那些；压不进去只是变短的，
+            # 单独计数，别拿它冒充「已解决」。
+            repaired = sum(1 for s, _t, b in over_budget
+                           if s.index in fixed
+                           and len(fixed[s.index]) <= b / LENGTH_SAFETY)
 
         out = []
         warnings = []
         missed = []
+        over_after = []
+        wrong_lang = []
         for s in segments:
             text = parsed.get(s.index)
             if not text:
                 text = s.text
                 missed.append(s.index)
                 warnings.append(f"segment {s.index} 未解析到译文，已回退原文")
+            elif not looks_like_target(text, target_language):
+                wrong_lang.append(s.index)
+            b = char_budget(s, target_language)
+            # 判据是「装不装得进槽位」：超预算 1/0.9 倍以内仍对应
+            # tempo ≤ 1.25，不算溢出（模型不会数字符，死卡上限没意义）。
+            if len(text) > b / LENGTH_SAFETY:
+                over_after.append((s.index, len(text), b))
             out.append(SubtitleSegment(index=s.index, start=s.start, end=s.end,
                                        text=text, speaker=s.speaker))
+        if wrong_lang:
+            warnings.insert(0, f"译文语言与目标语言不符的段号：{wrong_lang}")
         if missed:
             # 摘要放最前面，避免日志被截断时只看到最后几条
             warnings.insert(0, f"仅解析到 {len(parsed)}/{len(segments)} 条译文，"
                                f"回退原文的段号：{missed}")
             stat.degraded = True
+        if wrong_lang:
+            stat.degraded = True
+        if over_after:
+            warnings.append(f"{len(over_after)}/{len(segments)} 条译文超出字符上限"
+                            f"（段号/实际/上限）：{over_after}")
 
         stat.elapsed_ms = int((time.time() - started) * 1000)
         # 成本口径：token → 美元，单价表的唯一来源是 pipeline/pricing.py
@@ -207,6 +425,9 @@ class OpenAICompatibleProvider:
             "segments_in": len(segments),
             "segments_out": len(out),
             "parsed_lines": len(parsed),
+            "over_budget_in": len(over_budget),
+            "over_budget_repaired": repaired,
+            "over_budget_left": len(over_after),
         }
         return TranslationResult(segments=out, source_language=source_language,
                                  target_language=target_language, stat=stat,

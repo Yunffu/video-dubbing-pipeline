@@ -45,12 +45,32 @@ REL_FACTOR = 2.0
 #   （笔画比窗口细，中位数自然把它抹掉），再用 |像素 - 背景| > thr 找出笔画，
 #   最后膨胀 dil 像素，让掩膜边界落在背景而不是字上。
 # ds 与 dil 都按**文字块高度**缩放：大字号（160px）的抗锯齿/描边比小字号（48px）宽得多。
-TEXT_DIFF_THR = 40        # 与背景的灰度差超过它算笔画
+TEXT_DIFF_THR = 40        # 与背景的灰度差超过它算笔画（字核）
 TEXT_BG_DS_DIV = 14       # 背景估计下采样倍数 = 文字块高 / 14
 TEXT_BG_DS_MIN = 3
 TEXT_DIL_DIV = 40         # 膨胀（留出干净背景边界）= 文字块高 / 40
 TEXT_DIL_MIN = 2
 BLANK_BAND_STD = 8.0      # 带内灰度标准差低于它 = 这一帧是空白/淡出，没有字可擦
+
+# --- 字的「边」也要擦（人评 S1_03：「能隐约看到被擦除的中文字幕」）-----------
+# 现象：只按 thr=40 找笔画时，**字核**被圈住了，字周围那一圈
+#   （抗锯齿过渡 + 暗描边）留在掩膜外 —— 实测紧贴掩膜外沿 8px 的环带里
+#   还有 32%（S1_03）/ 52%（S2_03）的像素与背景有偏差，
+#   擦完字没了、**字的轮廓还在**，于是「隐约看到被擦除的中文字幕」。
+# 修法：滞回阈值 —— 强阈值（40）取字核，弱阈值（8）取字的边缘，
+#   只把**与字核连通**的弱阈值像素并进掩膜（连通性天然挡住远处背景纹理），
+#   并限制只能从字核往外长 grow 像素。
+# 实测（S1_03 / S2_03 / S1_02）：环带残留 32%→6%、52%→8%、12%→3%，
+#   掩膜面积只涨 30%（0.075→0.102，仍远小于整块矩形掩膜的 0.217）。
+TEXT_DIFF_WEAK = 8        # 弱阈值：字核外那一圈「边」的灰度差门槛
+TEXT_GROW_DIV = 6         # 允许从字核往外长的最大距离 = 文字块高 / 6
+TEXT_GROW_MIN = 6
+
+# 掩膜算法版本：**改掩膜算法就必须改这个号**。
+# 场景链路的擦除产物有复用缓存（work/erase_state.json），
+# 缓存键只有矩形的话，改了算法还会复用旧版本的擦除结果 ——
+# 那样评测里看到的还是「上一版的擦除效果」，自己骗自己。
+MASK_ALGO_VERSION = "text-hysteresis-v1"
 
 # 落盘编码器：mp4v = MPEG-4 Part 2，通用但有损；ffv1 走 MKV 无损（用于纯算法评测）
 LOSSLESS_FOURCC = "FFV1"
@@ -181,14 +201,17 @@ def background_estimate(gray: np.ndarray, ds: int) -> np.ndarray:
 
 def text_pixel_mask(frame: np.ndarray, rect: tuple[int, int, int, int],
                     thr: int = TEXT_DIFF_THR,
-                    ds: int | None = None, dil: int | None = None) -> np.ndarray:
+                    ds: int | None = None, dil: int | None = None,
+                    weak: int | None = TEXT_DIFF_WEAK,
+                    grow: int | None = None) -> np.ndarray:
     """逐帧的「逐文字像素」掩膜：在 rect 内找出字幕笔画本身。
 
     返回全画幅的 uint8 掩膜（255 = 要擦）。
     rect 只是**搜索范围**（由字幕带/压脸检测给出），真正的掩膜只圈住笔画。
 
-    `ds` / `dil` 只给参数扫描用（`scripts/mask_params_sweep.py`）：
+    `ds` / `dil` / `weak` / `grow` 只给参数扫描用（`scripts/mask_params_sweep.py`）：
     默认 None = 按文字块高度自适应（生产链路的口径）。
+    `weak=None` 或 `grow=0` = 关闭「把字的边并进来」的滞回生长（对照臂）。
     """
     h, w = frame.shape[:2]
     x0, y0, x1, y1 = rect
@@ -203,13 +226,41 @@ def text_pixel_mask(frame: np.ndarray, rect: tuple[int, int, int, int],
     if ds is None:
         ds = max(TEXT_BG_DS_MIN, int(round(block_h / TEXT_BG_DS_DIV)))
     bg = background_estimate(gray, ds)
-    m = (cv2.absdiff(gray, bg) > thr).astype(np.uint8) * 255
+    diff = cv2.absdiff(gray, bg)
+    m = (diff > thr).astype(np.uint8) * 255
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    if grow is None:
+        grow = max(TEXT_GROW_MIN, int(round(block_h / TEXT_GROW_DIV)))
+    if weak is not None and grow > 0:
+        m = _grow_edges(m, diff, weak, grow)
     if dil is None:
         dil = max(TEXT_DIL_MIN, int(round(block_h / TEXT_DIL_DIV)))
     m = cv2.dilate(m, np.ones((dil * 2 + 1, dil * 2 + 1), np.uint8))
     out[y0:y1, x0:x1] = m
     return out
+
+
+def _grow_edges(seed: np.ndarray, diff: np.ndarray, weak: int,
+                grow: int) -> np.ndarray:
+    """把字的「边」（抗锯齿过渡 + 暗描边）并进掩膜。
+
+    做法：弱阈值（`weak`）取「疑似字的边缘」，连通域分析后只保留
+    **含字核的连通域**，再用距离变换限制「离字核不超过 grow 像素」。
+
+    为什么要连通域 + 距离上限，而不是直接按弱阈值全取：
+      弱阈值会把背景纹理（胶片颗粒、树叶）也标成候选，
+      直接全取 → 掩膜糊成一片 → 又是人评骂的「毛玻璃」；
+      连通性保证只跟着字走，距离上限保证不会顺着弱阈值一路拖到远处。
+    """
+    weak_mask = (diff > weak).astype(np.uint8)
+    n, labels = cv2.connectedComponents(weak_mask, connectivity=8)
+    seed_ids = np.unique(labels[seed > 0])
+    seed_ids = seed_ids[seed_ids > 0]
+    if not len(seed_ids):
+        return seed
+    dist = cv2.distanceTransform((seed == 0).astype(np.uint8), cv2.DIST_L2, 3)
+    keep = np.isin(labels, seed_ids) & (dist <= grow)
+    return keep.astype(np.uint8) * 255
 
 
 def build_frame_mask(frame: np.ndarray, rect: tuple[int, int, int, int],
@@ -550,6 +601,146 @@ def detect_text_rows(video: Path, n_frames: int = 24,
             "hit_ratio": round(len(hits) / max(len(idxs), 1), 2),
             "per_frame_hits": len(hits),
             "n_frames": int(len(idxs))}
+
+
+# 「上方还有没有另一套硬字幕」的判据参数 ---------------------------------
+# 人评 S2_03 判 1 分：「字幕未擦除」。根因不是掩膜不够细，是**只擦了一条带**：
+# 竖屏政务片里同时有两套硬字幕 —— 演讲者自带的英文字幕（画面中部偏下）
+# 和平台加的中文字幕（更靠下）。20 带粗粒度法只返回**一条**带，
+# 于是英文那行根本没进掩膜 → 成片里留着原文字幕。
+EXTRA_PEAK_RATIO = 0.5    # 候选文字行的峰值密度 ≥ 主字幕带参考密度的这个比例
+EXTRA_MIN_SPAN = 0.25     # 亮像素横向跨度 ≥ 画面宽的这个比例（是文字行，不是零散纹理）
+EXTRA_MIN_H = 10          # 文字行最小高度（px）
+EXTRA_CX_LO, EXTRA_CX_HI = 0.2, 0.8   # 文字行横向中心的允许区间（字幕居中）
+
+
+def _row_profile(video: Path, n_frames: int = 16):
+    """时间中位的行密度剖面 + 采样帧。
+
+    取中位数而不是逐帧：逐帧的密度会被编码噪声和运动镜头打散，
+    中位数剖面稳定得多，且**一次算完**后面所有判据都能复用。
+    """
+    cap = cv2.VideoCapture(str(video))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if total <= 0:
+        cap.release()
+        return None, [], 0, 0
+    idxs = np.linspace(0, total - 1, min(n_frames, total)).astype(int)
+    rows, frames = [], []
+    h = w = 0
+    for i in idxs:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(i))
+        ok, fr = cap.read()
+        if not ok:
+            continue
+        if not h:
+            h, w = fr.shape[:2]
+        rows.append(_row_density(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)))
+        frames.append(fr)
+    cap.release()
+    if not rows:
+        return None, [], 0, 0
+    return np.median(np.array(rows), axis=0), frames, h, w
+
+
+def _line_runs(prof: np.ndarray, thr: float, y_from: int, y_to: int,
+               gap: int) -> list[tuple[int, int]]:
+    """剖面上按阈值切出的文字行段（小于 gap 的空隙算同一行，例如双行字幕）。"""
+    seg = prof[y_from:y_to]
+    on = seg >= thr
+    runs, cur = [], None
+    for i, v in enumerate(on):
+        if v:
+            cur = [i, i] if cur is None else [cur[0], i]
+        elif cur is not None and (i - cur[1]) > gap:
+            runs.append((cur[0], cur[1] + 1))
+            cur = None
+    if cur is not None:
+        runs.append((cur[0], cur[1] + 1))
+    return [(y_from + a, y_from + b) for a, b in runs]
+
+
+def _bright_span(frames: list, y0: int, y1: int, w: int) -> tuple[float, float]:
+    """采样帧里该行的亮像素横向跨度（占画面宽）与中心位置。"""
+    lo, hi = 10 ** 9, -1
+    for fr in frames:
+        g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)[y0:y1]
+        cols = np.where(g.max(axis=0) > 180)[0]
+        if cols.size:
+            lo = min(lo, int(cols.min()))
+            hi = max(hi, int(cols.max()))
+    if hi < 0:
+        return 0.0, 0.5
+    return (hi - lo) / max(w, 1), (lo + hi) / 2 / max(w, 1)
+
+
+def detect_extra_subtitle_bands(video: Path, main_band: dict,
+                                n_frames: int = 16,
+                                search_bottom_fraction: float = 0.45,
+                                peak_ratio: float = EXTRA_PEAK_RATIO,
+                                min_span: float = EXTRA_MIN_SPAN) -> list[dict]:
+    """主字幕带**上方**是否还有另一套硬字幕（有就一起擦掉）。
+
+    判据（每一条都是为了把「另一套字幕」和画面里的姓名条/水印/logo 区分开）：
+      ① 峰值密度 ≥ 主字幕带参考密度的 peak_ratio 倍 —— 字幕是刻意加的大字，
+         密度远高于台标/姓名条（实测 S2_03 上方那套 0.74×，S1_02 姓名条只有 0.39×）；
+      ② 亮像素横向跨度 ≥ 25% 画面宽 —— 是成行的文字，不是零散高光；
+      ③ 横向中心在画面中部 ±30% —— 字幕居中，台标/姓名条通常靠边；
+      ④ 与主字幕带完全分离（在其上方）。
+
+    返回 [{"y0","y1","peak","span"}]，空列表 = 没有第二套字幕。
+    """
+    prof, frames, h, w = _row_profile(video, n_frames)
+    if prof is None or not h:
+        return []
+    my0 = int(main_band.get("y0", 0))
+    my1 = int(main_band.get("y1", h))
+    if my0 <= 2 or my1 <= my0:
+        return []
+
+    # 参考密度：主带内「文字行」峰值的中位数。
+    # 用主带自己的高密度行做基准，而不是全帧 —— 全帧基准会把台标也拉进来。
+    band_seg = prof[my0:my1]
+    bthr = max(25.0, 0.25 * float(np.percentile(band_seg, 90)))
+    main_lines = _line_runs(prof, bthr, my0, my1, gap=2)
+    if not main_lines:
+        return []
+    ref = float(np.median([float(prof[a:b].max()) for a, b in main_lines]))
+    if ref <= 0:
+        return []
+
+    y_from = int(h * (1 - search_bottom_fraction))
+    if y_from >= my0:
+        return []
+    thr = max(60.0, 0.28 * float(np.percentile(prof[int(h * 0.55):], 90)))
+    gap = max(2, int(0.012 * h))
+    cands = []
+    for a, b in _line_runs(prof, thr, y_from, my0, gap=gap):
+        if b - a < EXTRA_MIN_H or b > my0:
+            continue
+        peak = float(prof[a:b].max())
+        if peak < peak_ratio * ref:
+            continue
+        span, cx = _bright_span(frames, a, b, w)
+        if span < min_span or not (EXTRA_CX_LO <= cx <= EXTRA_CX_HI):
+            continue
+        cands.append({"y0": a, "y1": b, "peak": round(peak, 1),
+                      "span": round(span, 2)})
+
+    # 相邻候选合并成一条带
+    bands, cur = [], None
+    for c in cands:
+        if cur is None:
+            cur = dict(c)
+        elif c["y0"] - cur["y1"] <= max(2, int(0.03 * h)):
+            cur["y1"] = c["y1"]
+            cur["peak"] = max(cur["peak"], c["peak"])
+        else:
+            bands.append(cur)
+            cur = dict(c)
+    if cur is not None:
+        bands.append(cur)
+    return bands
 
 
 def tighten_band(video: Path, y0: int, y1: int, n_frames: int = 12,

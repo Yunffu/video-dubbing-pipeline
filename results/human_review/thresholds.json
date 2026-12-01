@@ -1,18 +1,20 @@
 {
   "reviewed": 12,
   "unreviewed": [],
+  "stale_reviews": [],
   "bad_samples": [
     "M1_01__hard_sub_face",
     "M1_02__hard_sub_bottom",
     "M1_02__hard_sub_face",
     "M1_04__hard_sub_bottom",
     "M1_04__hard_sub_face",
-    "M3_01__hard_sub_bottom",
     "M3_01__hard_sub_face",
     "S2_03"
   ],
   "good_samples": [
-    "S1_02"
+    "S1_02",
+    "S1_03",
+    "S2_01"
   ],
   "metric_thresholds": {
     "psnr_in_mask": {
@@ -34,7 +36,7 @@
       "separable": false
     },
     "ssim_in_mask": {
-      "bad_max": 0.819,
+      "bad_max": 0.81,
       "good_min": null,
       "candidate": null,
       "separable": false
@@ -54,7 +56,6 @@
         "M1_02__hard_sub_face",
         "M1_04__hard_sub_bottom",
         "M1_04__hard_sub_face",
-        "M3_01__hard_sub_bottom",
         "M3_01__hard_sub_face"
       ],
       "good_samples": [],
@@ -63,23 +64,23 @@
         "erase": {
           "label": "字幕擦除痕迹是否明显",
           "scored": 8,
-          "mean": 2.5,
+          "mean": 2.0,
           "good_mean": null,
-          "bad_mean": 2.43,
-          "min": 2
+          "bad_mean": 1.67,
+          "min": 1
         }
       },
       "badcases": [
         {
           "id": "M1_01__hard_sub_face",
           "scores": {
-            "erase": 3,
+            "erase": 1,
             "break": null,
             "lip": null,
             "style": null,
             "sub": null
           },
-          "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+          "note": "这一条在干什么？"
         },
         {
           "id": "M1_02__hard_sub_bottom",
@@ -90,10 +91,21 @@
             "style": null,
             "sub": null
           },
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "note": "擦除痕迹明显，中间的擦除效果像钻石面一样隐隐透过钻石看到模糊的画面内容，也有点奇怪"
         },
         {
           "id": "M1_02__hard_sub_face",
+          "scores": {
+            "erase": 1,
+            "break": null,
+            "lip": null,
+            "style": null,
+            "sub": null
+          },
+          "note": "这一条内容是在干什么？"
+        },
+        {
+          "id": "M1_04__hard_sub_bottom",
           "scores": {
             "erase": 2,
             "break": null,
@@ -101,18 +113,7 @@
             "style": null,
             "sub": null
           },
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
-        },
-        {
-          "id": "M1_04__hard_sub_bottom",
-          "scores": {
-            "erase": 3,
-            "break": null,
-            "lip": null,
-            "style": null,
-            "sub": null
-          },
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "note": "擦除效果明显"
         },
         {
           "id": "M1_04__hard_sub_face",
@@ -123,18 +124,7 @@
             "style": null,
             "sub": null
           },
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
-        },
-        {
-          "id": "M3_01__hard_sub_bottom",
-          "scores": {
-            "erase": 3,
-            "break": null,
-            "lip": null,
-            "style": null,
-            "sub": null
-          },
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "note": "这一幕在干什么？是想展示模糊人物嘴型的效果吗？如果是的话还不错"
         },
         {
           "id": "M3_01__hard_sub_face",
@@ -145,7 +135,7 @@
             "style": null,
             "sub": null
           },
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+          "note": "这个是准备擦除什么字幕？"
         }
       ],
       "cost": {
@@ -160,41 +150,43 @@
         "S2_03"
       ],
       "good_samples": [
-        "S1_02"
+        "S1_02",
+        "S1_03",
+        "S2_01"
       ],
       "unreviewed": [],
       "dimension_scores": {
         "erase": {
           "label": "字幕擦除痕迹是否明显",
           "scored": 4,
-          "mean": 2.75,
-          "good_mean": 4.0,
+          "mean": 3.0,
+          "good_mean": 3.67,
           "bad_mean": 1.0,
           "min": 1
         },
         "break": {
           "label": "断句是否自然",
           "scored": 4,
-          "mean": 3.25,
-          "good_mean": 3.0,
-          "bad_mean": 2.0,
-          "min": 2
+          "mean": 3.0,
+          "good_mean": 3.67,
+          "bad_mean": 1.0,
+          "min": 1
         },
         "style": {
           "label": "翻译腔是否可接受",
           "scored": 4,
-          "mean": 3.5,
-          "good_mean": 4.0,
+          "mean": 3.25,
+          "good_mean": 3.67,
           "bad_mean": 2.0,
           "min": 2
         },
         "sub": {
           "label": "字幕是否遮挡画面",
           "scored": 4,
-          "mean": 3.0,
-          "good_mean": 4.0,
-          "bad_mean": 2.0,
-          "min": 2
+          "mean": 4.0,
+          "good_mean": 4.33,
+          "bad_mean": 3.0,
+          "min": 3
         }
       },
       "badcases": [
@@ -202,12 +194,12 @@
           "id": "S2_03",
           "scores": {
             "erase": 1,
-            "break": 2,
+            "break": 1,
             "lip": null,
             "style": 2,
-            "sub": 2
+            "sub": 3
           },
-          "note": "首先字幕擦除没有擦除掉原本的字幕，且擦除效果太宽，模糊拉长了有效画面。其次中文字幕太靠下，没有在原本擦除字幕的位置。最后，中文字幕的断句很奇怪（断行应依据语义完整性与自然停顿，而非机械地按字符数截断。避免将词组、短语或紧密修饰关系拆散到两行。若一条字幕过长需要分为多条，应优先在句号、问号等完整句末处分条，而不是在句中强行切开）。“会晤”和“接触”两个词说的很突兀（强烈拼接感），“接触”之后突然放慢语速也很奇怪。"
+          "note": "字幕未擦除，竖屏视频的字幕断句有问题（竖屏的通行建议比横屏更保守。综合多个来源的实操经验，单行中文字幕宜控制在 10 至 14 字，部分来源建议更严的 12 字以内），翻译腔比较明显，之前提到的“会晤”等词有拼接感没有改正"
         }
       ],
       "cost": {
@@ -216,6 +208,5 @@
         "all_usd": 0.0002
       }
     }
-  },
-  "_note": "本文件由 2026-11-30 那次人评（12 条）反推而来。R14 换掩膜后片段重画，那 12 条分数已按「片段指纹」判为 stale（留痕 reviews.stale.json），故此处的阈值候选**对应旧片段**，不能直接当新产物的阈值用；新片段重打分后需重新生成。"
+  }
 }

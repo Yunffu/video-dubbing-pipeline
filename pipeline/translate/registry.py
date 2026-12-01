@@ -12,6 +12,7 @@ from ..config import TranslateConfig
 from ..contracts import StageStat, TranslationResult
 from .offline import OfflineProvider
 from .openai_compatible import OpenAICompatibleProvider
+from .timing import merge_short_segments
 
 
 class TranslatingService:
@@ -39,17 +40,25 @@ class TranslatingService:
 
     def translate(self, segments: list, source_language: str,
                   target_language: str) -> TranslationResult:
+        # 太短的槽位先合并再翻译：0.48 秒的槽位装不下任何一条配音，
+        # 光给模型一个字符上限是救不回来的（人评 S1_02「10 和 11 号音频打架」）。
+        merged, groups = merge_short_segments(segments, target_language)
         attempts = []
         for p in self.providers:
             if not p.available():
                 attempts.append({"provider": p.name, "skipped": "不可用（配置缺失）"})
                 continue
             try:
-                result = p.translate(segments, source_language, target_language)
+                result = p.translate(merged, source_language, target_language)
                 result.stat.extra = dict(result.stat.extra or {})
                 result.stat.extra["attempts"] = attempts
+                result.stat.extra["merged_groups"] = groups
+                result.stat.extra["segments_in"] = len(segments)
                 if attempts:
                     result.warnings.insert(0, f"前序后端失败已降级：{attempts}")
+                if groups:
+                    result.warnings.insert(0, f"合并了 {len(groups)} 组过短的字幕段"
+                                           f"（时长装不下最小配音）：{groups}")
                 return result
             except Exception as e:
                 attempts.append({"provider": p.name, "error": str(e)[:200]})
@@ -57,7 +66,7 @@ class TranslatingService:
 
         stat = StageStat(name="translate", provider="none", degraded=True,
                          error="所有翻译后端均失败")
-        stat.extra = {"attempts": attempts}
-        return TranslationResult(segments=list(segments), source_language=source_language,
+        stat.extra = {"attempts": attempts, "merged_groups": groups}
+        return TranslationResult(segments=list(merged), source_language=source_language,
                                  target_language=target_language, stat=stat,
                                  warnings=[f"所有翻译后端均失败：{attempts}"])

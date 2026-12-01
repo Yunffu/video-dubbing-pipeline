@@ -3,13 +3,16 @@
   "params_of_production": {
     "thr": 40,
     "ds_rule": "max(3, 文字块高/14)",
-    "dil_rule": "max(2, 文字块高/40)"
+    "dil_rule": "max(2, 文字块高/40)",
+    "weak": 8,
+    "grow_rule": "max(6, 文字块高/6)"
   },
   "metrics": {
     "area": "掩膜像素占全画幅比例",
     "residue": "修完后比母版亮的像素数（字幕残留，越小越好）",
     "psnr": "字幕区内对母版的 PSNR 中位数（dB）",
-    "recall": "掩膜盖住 oracle 字幕像素的比例"
+    "recall": "掩膜盖住 oracle 字幕像素的比例",
+    "note": "「无滞回(对照)」= 关掉把字的边并进来的生长，对应人评 S1_03「能隐约看到被擦除的中文字幕」那一版"
   },
   "cases": {
     "M1_01__hard_sub_bottom": {
@@ -23,53 +26,74 @@
       "block_h": 224,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
-          "area": 0.113,
-          "residue": 11523.5,
-          "psnr": 16.77,
+          "area": 0.1386,
+          "residue": 14975.9,
+          "psnr": 17.62,
           "recall": 1.0,
           "sec": 6.0
         },
-        "adaptive(thr30)": {
-          "area": 0.1214,
-          "residue": 13878.1,
-          "psnr": 16.93,
-          "recall": 1.0,
-          "sec": 3.6
-        },
-        "adaptive(thr25)": {
-          "area": 0.1258,
-          "residue": 14108.1,
-          "psnr": 17.06,
-          "recall": 1.0,
-          "sec": 3.6
-        },
-        "fixed ds8  thr40": {
-          "area": 0.104,
-          "residue": 10157.2,
-          "psnr": 17.39,
-          "recall": 0.998,
-          "sec": 3.4
-        },
-        "fixed ds16 thr40": {
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.113,
           "residue": 11523.5,
           "psnr": 16.77,
           "recall": 1.0,
+          "sec": 3.4
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.128,
+          "residue": 13878.8,
+          "psnr": 17.14,
+          "recall": 1.0,
           "sec": 3.6
         },
-        "fixed ds24 thr40": {
-          "area": 0.1182,
-          "residue": 10685.9,
-          "psnr": 16.84,
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.1481,
+          "residue": 13970.9,
+          "psnr": 17.82,
           "recall": 1.0,
-          "sec": 3.5
+          "sec": 3.9
+        },
+        "adaptive(thr30)": {
+          "area": 0.1422,
+          "residue": 15337.4,
+          "psnr": 17.62,
+          "recall": 1.0,
+          "sec": 3.8
+        },
+        "adaptive(thr25)": {
+          "area": 0.1432,
+          "residue": 15338.6,
+          "psnr": 17.61,
+          "recall": 1.0,
+          "sec": 3.8
+        },
+        "fixed ds8  thr40": {
+          "area": 0.1247,
+          "residue": 13043.9,
+          "psnr": 16.83,
+          "recall": 1.0,
+          "sec": 3.6
+        },
+        "fixed ds16 thr40": {
+          "area": 0.1386,
+          "residue": 14975.9,
+          "psnr": 17.62,
+          "recall": 1.0,
+          "sec": 3.7
+        },
+        "fixed ds24 thr40": {
+          "area": 0.1482,
+          "residue": 14192.0,
+          "psnr": 17.86,
+          "recall": 1.0,
+          "sec": 3.8
         },
         "fixed ds16 thr30": {
-          "area": 0.1214,
-          "residue": 13878.1,
-          "psnr": 16.93,
+          "area": 0.1422,
+          "residue": 15337.4,
+          "psnr": 17.62,
           "recall": 1.0,
-          "sec": 3.5
+          "sec": 3.8
         }
       }
     },
@@ -84,53 +108,74 @@
       "block_h": 53,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0077,
+          "residue": 3365.9,
+          "psnr": 17.32,
+          "recall": 0.966,
+          "sec": 4.3
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.0072,
           "residue": 3300.0,
           "psnr": 17.76,
           "recall": 0.966,
-          "sec": 4.3
+          "sec": 2.1
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.0075,
+          "residue": 3317.6,
+          "psnr": 17.43,
+          "recall": 0.966,
+          "sec": 2.0
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.0078,
+          "residue": 3372.6,
+          "psnr": 17.59,
+          "recall": 0.966,
+          "sec": 2.0
         },
         "adaptive(thr30)": {
-          "area": 0.0073,
-          "residue": 3304.9,
-          "psnr": 17.62,
+          "area": 0.0077,
+          "residue": 3367.5,
+          "psnr": 17.32,
           "recall": 0.966,
-          "sec": 2.2
+          "sec": 2.1
         },
         "adaptive(thr25)": {
-          "area": 0.0074,
-          "residue": 3305.5,
-          "psnr": 17.68,
+          "area": 0.0077,
+          "residue": 3367.5,
+          "psnr": 17.32,
           "recall": 0.966,
-          "sec": 2.2
+          "sec": 2.0
         },
         "fixed ds8  thr40": {
-          "area": 0.0074,
-          "residue": 3294.1,
-          "psnr": 17.47,
+          "area": 0.0078,
+          "residue": 3375.6,
+          "psnr": 17.31,
           "recall": 0.966,
-          "sec": 2.1
+          "sec": 2.0
         },
         "fixed ds16 thr40": {
-          "area": 0.0075,
-          "residue": 3311.0,
-          "psnr": 17.57,
+          "area": 0.0079,
+          "residue": 3376.5,
+          "psnr": 17.26,
           "recall": 0.966,
-          "sec": 2.1
+          "sec": 2.0
         },
         "fixed ds24 thr40": {
-          "area": 0.0076,
-          "residue": 3328.1,
-          "psnr": 17.69,
+          "area": 0.0079,
+          "residue": 3380.2,
+          "psnr": 17.22,
           "recall": 0.966,
-          "sec": 2.2
+          "sec": 2.0
         },
         "fixed ds16 thr30": {
-          "area": 0.0077,
-          "residue": 3340.8,
-          "psnr": 17.97,
+          "area": 0.0079,
+          "residue": 3376.8,
+          "psnr": 17.26,
           "recall": 0.966,
-          "sec": 2.2
+          "sec": 2.0
         }
       }
     },
@@ -145,53 +190,74 @@
       "block_h": 392,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.1817,
+          "residue": 1331.1,
+          "psnr": 22.69,
+          "recall": 1.0,
+          "sec": 6.6
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.1637,
           "residue": 1331.1,
           "psnr": 22.95,
           "recall": 1.0,
-          "sec": 6.5
+          "sec": 4.2
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.172,
+          "residue": 1331.1,
+          "psnr": 22.81,
+          "recall": 1.0,
+          "sec": 4.4
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.1965,
+          "residue": 1331.1,
+          "psnr": 22.34,
+          "recall": 1.0,
+          "sec": 4.7
         },
         "adaptive(thr30)": {
-          "area": 0.1726,
+          "area": 0.1863,
           "residue": 1331.1,
-          "psnr": 22.84,
+          "psnr": 22.59,
           "recall": 1.0,
-          "sec": 4.5
+          "sec": 4.8
         },
         "adaptive(thr25)": {
-          "area": 0.1788,
+          "area": 0.1895,
           "residue": 1331.1,
-          "psnr": 22.67,
+          "psnr": 22.64,
           "recall": 1.0,
-          "sec": 4.6
+          "sec": 4.7
         },
         "fixed ds8  thr40": {
-          "area": 0.1591,
-          "residue": 13276.1,
-          "psnr": 16.96,
-          "recall": 0.999,
-          "sec": 4.4
-        },
-        "fixed ds16 thr40": {
-          "area": 0.1604,
+          "area": 0.1737,
           "residue": 1331.1,
-          "psnr": 23.72,
-          "recall": 1.0,
-          "sec": 4.3
-        },
-        "fixed ds24 thr40": {
-          "area": 0.162,
-          "residue": 1331.1,
-          "psnr": 23.48,
-          "recall": 1.0,
-          "sec": 4.4
-        },
-        "fixed ds16 thr30": {
-          "area": 0.1689,
-          "residue": 1331.1,
-          "psnr": 23.76,
+          "psnr": 24.01,
           "recall": 1.0,
           "sec": 4.5
+        },
+        "fixed ds16 thr40": {
+          "area": 0.1763,
+          "residue": 1331.1,
+          "psnr": 23.57,
+          "recall": 1.0,
+          "sec": 4.5
+        },
+        "fixed ds24 thr40": {
+          "area": 0.179,
+          "residue": 1331.1,
+          "psnr": 23.24,
+          "recall": 1.0,
+          "sec": 4.5
+        },
+        "fixed ds16 thr30": {
+          "area": 0.1822,
+          "residue": 1331.1,
+          "psnr": 23.46,
+          "recall": 1.0,
+          "sec": 4.6
         }
       }
     },
@@ -206,51 +272,72 @@
       "block_h": 62,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0109,
+          "residue": 1334.9,
+          "psnr": 22.31,
+          "recall": 0.999,
+          "sec": 3.7
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.0098,
           "residue": 1334.9,
           "psnr": 23.43,
           "recall": 0.999,
-          "sec": 4.1
+          "sec": 2.1
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.0105,
+          "residue": 1334.9,
+          "psnr": 23.08,
+          "recall": 0.999,
+          "sec": 2.1
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.0111,
+          "residue": 1334.9,
+          "psnr": 22.08,
+          "recall": 0.999,
+          "sec": 2.1
         },
         "adaptive(thr30)": {
-          "area": 0.0101,
+          "area": 0.0109,
           "residue": 1334.9,
-          "psnr": 23.4,
+          "psnr": 22.53,
           "recall": 0.999,
-          "sec": 2.3
+          "sec": 2.1
         },
         "adaptive(thr25)": {
-          "area": 0.0104,
+          "area": 0.011,
           "residue": 1334.9,
-          "psnr": 22.68,
+          "psnr": 22.53,
           "recall": 0.999,
           "sec": 2.1
         },
         "fixed ds8  thr40": {
-          "area": 0.0105,
+          "area": 0.0111,
           "residue": 1334.9,
-          "psnr": 21.31,
+          "psnr": 21.89,
           "recall": 0.999,
           "sec": 2.1
         },
         "fixed ds16 thr40": {
-          "area": 0.0107,
+          "area": 0.0113,
           "residue": 1334.9,
-          "psnr": 20.67,
+          "psnr": 21.94,
           "recall": 0.999,
           "sec": 2.1
         },
         "fixed ds24 thr40": {
-          "area": 0.011,
+          "area": 0.0113,
           "residue": 1334.9,
-          "psnr": 20.28,
+          "psnr": 21.97,
           "recall": 0.999,
-          "sec": 2.1
+          "sec": 2.0
         },
         "fixed ds16 thr30": {
-          "area": 0.011,
+          "area": 0.0114,
           "residue": 1334.9,
-          "psnr": 20.84,
+          "psnr": 21.91,
           "recall": 0.999,
           "sec": 2.1
         }
@@ -267,53 +354,74 @@
       "block_h": 152,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.2042,
+          "residue": 250.1,
+          "psnr": 16.25,
+          "recall": 1.0,
+          "sec": 3.4
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.1641,
           "residue": 250.1,
           "psnr": 17.07,
           "recall": 1.0,
-          "sec": 3.2
+          "sec": 2.2
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.1942,
+          "residue": 250.1,
+          "psnr": 16.69,
+          "recall": 1.0,
+          "sec": 2.3
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.2095,
+          "residue": 250.1,
+          "psnr": 16.16,
+          "recall": 1.0,
+          "sec": 2.4
         },
         "adaptive(thr30)": {
-          "area": 0.1817,
+          "area": 0.2048,
           "residue": 250.1,
-          "psnr": 16.9,
+          "psnr": 16.25,
           "recall": 1.0,
           "sec": 2.3
         },
         "adaptive(thr25)": {
-          "area": 0.1891,
+          "area": 0.2048,
           "residue": 250.1,
-          "psnr": 16.8,
-          "recall": 1.0,
-          "sec": 2.3
-        },
-        "fixed ds8  thr40": {
-          "area": 0.1565,
-          "residue": 250.1,
-          "psnr": 17.5,
-          "recall": 0.998,
-          "sec": 2.2
-        },
-        "fixed ds16 thr40": {
-          "area": 0.1682,
-          "residue": 250.1,
-          "psnr": 16.6,
-          "recall": 1.0,
-          "sec": 2.2
-        },
-        "fixed ds24 thr40": {
-          "area": 0.1772,
-          "residue": 250.1,
-          "psnr": 16.17,
-          "recall": 1.0,
-          "sec": 2.3
-        },
-        "fixed ds16 thr30": {
-          "area": 0.1868,
-          "residue": 250.1,
-          "psnr": 16.19,
+          "psnr": 16.25,
           "recall": 1.0,
           "sec": 2.4
+        },
+        "fixed ds8  thr40": {
+          "area": 0.2001,
+          "residue": 250.1,
+          "psnr": 16.33,
+          "recall": 1.0,
+          "sec": 2.4
+        },
+        "fixed ds16 thr40": {
+          "area": 0.2079,
+          "residue": 250.1,
+          "psnr": 15.9,
+          "recall": 1.0,
+          "sec": 2.3
+        },
+        "fixed ds24 thr40": {
+          "area": 0.209,
+          "residue": 250.1,
+          "psnr": 16.05,
+          "recall": 1.0,
+          "sec": 2.4
+        },
+        "fixed ds16 thr30": {
+          "area": 0.2082,
+          "residue": 250.1,
+          "psnr": 15.89,
+          "recall": 1.0,
+          "sec": 2.3
         }
       }
     },
@@ -328,51 +436,72 @@
       "block_h": 47,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0145,
+          "residue": 253.4,
+          "psnr": 17.11,
+          "recall": 1.0,
+          "sec": 2.1
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.0135,
           "residue": 253.4,
           "psnr": 19.28,
           "recall": 1.0,
-          "sec": 2.2
+          "sec": 1.0
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.0143,
+          "residue": 253.4,
+          "psnr": 17.87,
+          "recall": 1.0,
+          "sec": 1.0
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.0147,
+          "residue": 253.4,
+          "psnr": 17.26,
+          "recall": 1.0,
+          "sec": 1.0
         },
         "adaptive(thr30)": {
-          "area": 0.0139,
+          "area": 0.0145,
           "residue": 253.4,
-          "psnr": 18.53,
+          "psnr": 17.11,
           "recall": 1.0,
-          "sec": 1.2
+          "sec": 1.0
         },
         "adaptive(thr25)": {
-          "area": 0.0141,
+          "area": 0.0145,
           "residue": 253.4,
-          "psnr": 17.84,
+          "psnr": 17.11,
           "recall": 1.0,
-          "sec": 1.2
+          "sec": 1.0
         },
         "fixed ds8  thr40": {
-          "area": 0.0139,
+          "area": 0.0147,
           "residue": 253.4,
-          "psnr": 18.03,
+          "psnr": 17.31,
           "recall": 1.0,
           "sec": 1.1
         },
         "fixed ds16 thr40": {
-          "area": 0.0142,
+          "area": 0.0147,
           "residue": 253.4,
-          "psnr": 18.02,
+          "psnr": 17.37,
           "recall": 1.0,
           "sec": 1.1
         },
         "fixed ds24 thr40": {
-          "area": 0.0142,
+          "area": 0.0148,
           "residue": 253.4,
-          "psnr": 18.08,
+          "psnr": 17.39,
           "recall": 1.0,
-          "sec": 1.2
+          "sec": 1.0
         },
         "fixed ds16 thr30": {
-          "area": 0.0143,
+          "area": 0.0147,
           "residue": 253.4,
-          "psnr": 17.01,
+          "psnr": 17.37,
           "recall": 1.0,
           "sec": 1.1
         }
@@ -389,51 +518,72 @@
       "block_h": 128,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.1916,
+          "residue": 34.3,
+          "psnr": 22.5,
+          "recall": 1.0,
+          "sec": 1.0
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.1649,
           "residue": 152.1,
           "psnr": 24.1,
           "recall": 1.0,
-          "sec": 1.1
+          "sec": 0.6
         },
-        "adaptive(thr30)": {
-          "area": 0.1711,
-          "residue": 162.9,
-          "psnr": 23.75,
-          "recall": 1.0,
-          "sec": 0.8
-        },
-        "adaptive(thr25)": {
-          "area": 0.1751,
-          "residue": 166.9,
-          "psnr": 23.52,
-          "recall": 1.0,
-          "sec": 0.8
-        },
-        "fixed ds8  thr40": {
-          "area": 0.1615,
-          "residue": 57.2,
-          "psnr": 25.16,
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.1804,
+          "residue": 72.2,
+          "psnr": 23.06,
           "recall": 1.0,
           "sec": 0.7
         },
-        "fixed ds16 thr40": {
-          "area": 0.1747,
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.203,
           "residue": 34.3,
-          "psnr": 21.79,
+          "psnr": 22.1,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "adaptive(thr30)": {
+          "area": 0.1931,
+          "residue": 34.3,
+          "psnr": 22.52,
+          "recall": 1.0,
+          "sec": 0.7
+        },
+        "adaptive(thr25)": {
+          "area": 0.1934,
+          "residue": 34.3,
+          "psnr": 22.52,
+          "recall": 1.0,
+          "sec": 0.7
+        },
+        "fixed ds8  thr40": {
+          "area": 0.1841,
+          "residue": 34.4,
+          "psnr": 23.44,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "fixed ds16 thr40": {
+          "area": 0.215,
+          "residue": 34.3,
+          "psnr": 21.05,
           "recall": 1.0,
           "sec": 0.8
         },
         "fixed ds24 thr40": {
-          "area": 0.1747,
+          "area": 0.2196,
           "residue": 34.3,
-          "psnr": 21.97,
+          "psnr": 21.08,
           "recall": 1.0,
           "sec": 0.8
         },
         "fixed ds16 thr30": {
-          "area": 0.1854,
+          "area": 0.2172,
           "residue": 34.3,
-          "psnr": 21.49,
+          "psnr": 21.03,
           "recall": 1.0,
           "sec": 0.8
         }
@@ -450,53 +600,74 @@
       "block_h": 55,
       "arms": {
         "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0551,
+          "residue": 54.4,
+          "psnr": 23.75,
+          "recall": 0.999,
+          "sec": 0.6
+        },
+        "adaptive(thr40) 无滞回(对照)": {
           "area": 0.0523,
           "residue": 54.4,
           "psnr": 25.44,
           "recall": 0.999,
-          "sec": 0.8
+          "sec": 0.4
+        },
+        "adaptive(thr40) 弱阈值16": {
+          "area": 0.0541,
+          "residue": 54.4,
+          "psnr": 24.23,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "adaptive(thr40) 弱阈值4": {
+          "area": 0.0556,
+          "residue": 54.4,
+          "psnr": 23.86,
+          "recall": 0.999,
+          "sec": 0.4
         },
         "adaptive(thr30)": {
-          "area": 0.0531,
+          "area": 0.0551,
           "residue": 54.4,
-          "psnr": 25.03,
+          "psnr": 23.75,
           "recall": 0.999,
           "sec": 0.4
         },
         "adaptive(thr25)": {
-          "area": 0.0535,
+          "area": 0.0551,
           "residue": 54.4,
-          "psnr": 25.13,
+          "psnr": 23.75,
           "recall": 0.999,
           "sec": 0.4
         },
         "fixed ds8  thr40": {
-          "area": 0.0542,
+          "area": 0.0565,
           "residue": 54.4,
-          "psnr": 24.17,
+          "psnr": 23.78,
           "recall": 0.999,
           "sec": 0.4
         },
         "fixed ds16 thr40": {
-          "area": 0.0545,
+          "area": 0.0584,
           "residue": 54.4,
-          "psnr": 22.8,
+          "psnr": 23.75,
           "recall": 0.999,
           "sec": 0.4
         },
         "fixed ds24 thr40": {
-          "area": 0.0546,
+          "area": 0.0584,
           "residue": 54.4,
-          "psnr": 22.96,
+          "psnr": 23.77,
           "recall": 0.999,
           "sec": 0.4
         },
         "fixed ds16 thr30": {
-          "area": 0.0552,
+          "area": 0.0585,
           "residue": 54.4,
-          "psnr": 23.85,
+          "psnr": 23.75,
           "recall": 0.999,
-          "sec": 0.4
+          "sec": 0.3
         }
       }
     }

@@ -40,7 +40,7 @@ from pipeline import subtitle_erase as se  # noqa: E402
 from pipeline.asr.service import ASRService  # noqa: E402
 from pipeline.compose import build_audio_track, mux  # noqa: E402
 from pipeline.config import ASRConfig, TranslateConfig, TTSConfig  # noqa: E402
-from pipeline.contracts import StageStat  # noqa: E402
+from pipeline.contracts import StageStat, SubtitleSegment  # noqa: E402
 from pipeline.media import probe as media_probe  # noqa: E402
 from pipeline.subtitle import build_ass, build_srt, burn_in  # noqa: E402
 from pipeline.translate.registry import TranslatingService  # noqa: E402
@@ -107,9 +107,12 @@ def make_engine(name: str):
     raise SystemExit(f"未知引擎 {name}")
 
 
-def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
-                   engine: str = "opencv_telea", mask_mode: str = "text") -> dict:
+def erase_to_h264(video: Path, out: Path, rect, engine: str = "opencv_telea",
+                   mask_mode: str = "text") -> dict:
     """逐帧修补 → 原始 BGR 管道喂给 ffmpeg → libx264 成片。
+
+    `rect` 可以是**一个**矩形，也可以是**一组**矩形（竖屏片有两套硬字幕时，
+    两套都要擦 —— 人评 S2_03 判 1 分「字幕未擦除」就是漏了上面那套）。
 
     不走 cv2.VideoWriter：mp4v（MPEG-4 Part 2）有损，会把编码损失混进擦除质量。
 
@@ -123,7 +126,9 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    x0, y0, x1, y1 = rect
+    rects = [tuple(r) for r in (rect if rect and isinstance(rect[0], (list, tuple))
+                                else [rect])]
+    x0, y0, x1, y1 = rects[0]
     fn = make_engine(engine)
 
     fb = media_probe.ffmpeg_bin()
@@ -147,7 +152,16 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
         ok, fr = cap.read()
         if not ok:
             break
-        mask, used = se.build_frame_mask(fr, rect, mode=mask_mode)
+        mask = np.zeros(fr.shape[:2], dtype=np.uint8)
+        used = "no_text"
+        for r in rects:
+            m, u = se.build_frame_mask(fr, r, mode=mask_mode)
+            mask = np.maximum(mask, m)
+            # 一帧里只要有一个矩形退回矩形兜底，这一帧就算兜底
+            if u == "rect_fallback" or used == "rect_fallback":
+                used = "rect_fallback"
+            elif u != "no_text":
+                used = u
         modes[used] = modes.get(used, 0) + 1
         areas.append(float((mask > 0).mean()))
         proc.stdin.write(fn(fr, mask).tobytes())
@@ -159,12 +173,14 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
         raise SystemExit(f"ffmpeg 编码失败（{engine}）")
     return {"engine": engine, "frames": frames, "fps": fps,
             "elapsed_ms": int((time.time() - t0) * 1000),
-            "rect": list(rect), "output": rel(out),
+            "rect": list(rects[0]), "rects": [list(r) for r in rects],
+            "output": rel(out),
             "mask_mode": mask_mode, "mask_mode_hist": modes,
             "mask_fallback_frames": modes.get("rect_fallback", 0),
             "mask_no_text_frames": modes.get("no_text", 0),
             "mask_area_ratio": round(sum(areas) / len(areas), 4) if areas else None,
-            "mask_area_ratio_rect": round(((x1 - x0) * (y1 - y0)) / max(w * h, 1), 4)}
+            "mask_area_ratio_rect": round(
+                sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects) / max(w * h, 1), 4)}
 
 
 # ---------------------------------------------------------------- 字幕区检测
@@ -200,17 +216,35 @@ def detect_region(video: Path) -> tuple[tuple[int, int, int, int], dict]:
             band["y0"], band["y1"] = ny0, ny1
             band["tightened"] = True
         r = se.region_of(band, w)
-        return r, {"kind": "bottom_band", "detail": band}
+        extras = []
+        if os.environ.get("VD_EXTRA_BANDS", "1") == "1":
+            # 主带上方还有没有**另一套**硬字幕（竖屏片常见：原字幕 + 平台字幕）。
+            # 人评 S2_03 判 1 分「字幕未擦除」：上面那套英文原字幕压根没进掩膜。
+            extras = se.detect_extra_subtitle_bands(video, band)
+        det = {"kind": "bottom_band", "detail": band, "extras": extras}
+        return r, det
 
     face = se.detect_face_subtitle(video)
     if face.get("found"):
         r = se.region_of(face, w)
         return r, {"kind": "face", "detail": {k: v for k, v in face.items()
-                                              if k in ("rect", "face")}}
+                                              if k in ("rect", "face")}, "extras": []}
 
     r = (0, int(h * 0.88), w, h)
     return r, {"kind": "fallback_bottom", "detail": {"found": False,
-                                                     "reason": "检测器未命中，取底部 12% 保守带"}}
+                                                     "reason": "检测器未命中，取底部 12% 保守带"},
+               "extras": []}
+
+
+def erase_rects(rect: tuple[int, int, int, int], det: dict) -> list:
+    """要擦的矩形集合 = 主带 + 上方那套字幕。
+
+    顺序：**主带在前**（它是观众真正看的那套），额外的排在后面。
+    """
+    rects = [tuple(rect)]
+    for b in det.get("extras", []):
+        rects.append((0, int(b["y0"]), rect[2], int(b["y1"])))
+    return rects
 
 
 # ---------------------------------------------------------------- 接触印相
@@ -271,21 +305,46 @@ def grab(video: Path, t: float) -> np.ndarray | None:
 
 def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
               rect: tuple[int, int, int, int], engine: str,
-              label: str) -> dict:
+              label: str, det: dict | None = None) -> dict:
     """擦字幕 → ASR → 翻译 → TTS → 音轨回贴 → 烧字幕。返回 run 记录。"""
     work.mkdir(parents=True, exist_ok=True)
     rec: dict = {"label": label, "src_lang": src_lang, "tgt_lang": tgt_lang,
                  "engine": engine, "stages": []}
+    rects = erase_rects(rect, det or {})
 
-    # 1) 擦字幕（已有产物就复用 —— 擦一遍 40s，没必要反复重来）
+    # 1) 擦字幕（已有产物就复用 —— 擦一遍 40s，没必要反复重来；
+    #     但**检测到的带变了就必须重擦**，否则会复用上一版的擦除结果，
+    #     留着旧版本漏擦的那套字幕）
     erased = work / "erased.mp4"
-    if erased.exists():
-        erase_info = {"engine": engine, "reused": True, "output": rel(erased)}
+    state_path = work / "erase_state.json"
+    fp = [list(r) for r in rects]
+    # 缓存键 = 矩形组 + **掩膜算法版本**：改了擦除算法必须重擦，
+    # 否则复用的还是上一版的擦除结果，评测看到的是假数据。
+    reuse = False
+    prev_info = {}
+    if erased.exists() and state_path.exists():
+        try:
+            st = json.loads(state_path.read_text(encoding="utf-8"))
+            reuse = (st.get("rects") == fp
+                     and st.get("mask_version") == se.MASK_ALGO_VERSION)
+            prev_info = st.get("info") or {}
+        except (ValueError, OSError):
+            reuse = False
+    if reuse:
+        # 复用时**沿用上次的擦除统计**（掩膜面积、模式分布）——
+        # 这些是证据链的一部分，不能因为「这次没重擦」就从记录里消失。
+        erase_info = dict(prev_info)
+        erase_info.update({"engine": engine, "reused": True,
+                           "output": rel(erased), "rects": fp})
         print(f"[erase] 复用 {erased}")
     else:
         t0 = time.time()
-        erase_info = erase_to_h264(src_video, erased, rect, engine)
+        erase_info = erase_to_h264(src_video, erased, rects, engine)
         print(f"[erase] {engine}  {erase_info['frames']}帧  {erase_info['elapsed_ms']}ms")
+        state_path.write_text(json.dumps(
+            {"rects": fp, "mask_version": se.MASK_ALGO_VERSION,
+             "info": erase_info},
+            ensure_ascii=False), encoding="utf-8")
     rec["stages"].append({"name": "erase", **erase_info})
 
     # 2) ASR（在擦完的片子上听 —— 业务上就是「没有原声字幕也能听清」）
@@ -317,11 +376,14 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
         rec["error"] = "翻译无输出"
         return rec
 
-    # 4) 字幕文件（外挂 + 烧录用）
+    # 4) 画幅信息（字幕排版要用）
     info = media_probe.probe(src_video)
     W = info.get("width") or 1280
     H = info.get("height") or 720
     dur = info.get("duration") or 0.0
+    # 字号按画面宽度给：竖屏只有 720 宽，42px 相对太窄（人评 S2_03 抱怨
+    # 「字幕看不清」）；1280 宽的横屏沿用 42。
+    font_size = 50 if H > W else 42
     # 新字幕放回**被擦掉的那条带**里（人评 R10：「中文字幕太靠下」）：
     # ASS MarginV 是「底边到画面底」的距离，新字幕默认贴底（32）会比
     # 被擦的原字幕更靠下 → 一眼看出换过字幕。按带中心反推 MarginV：
@@ -329,13 +391,9 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
     # 只对**全宽底部带**这么做；人脸字幕是画面中的一小块，
     # 按它的中心定位会把新字幕扔到画面中间。
     margin_v = 32
-    font_size = 42
     if rect[0] <= 2 and rect[2] >= W - 2:
         band_center = (rect[1] + rect[3]) / 2
         margin_v = max(0, int(round(H - (band_center + font_size * 0.6))))
-    ass_path = build_ass(tr.segments, work / "subtitles.ass", width=W, height=H,
-                         font_size=font_size, margin_v=margin_v)
-    build_srt(tr.segments, work / "subtitles.srt")
 
     # 5) TTS → 音轨回贴 → 合成
     tts_svc = TTSService(TTSConfig())
@@ -348,6 +406,7 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
           f"降级={tts.stat.degraded}")
 
     dub_mp4 = None
+    mix = {}
     if tts.segments:
         wav = work / "dub_track.wav"
         mix = build_audio_track(tts.segments, wav, total_duration=dur)
@@ -361,7 +420,22 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
             rec["stages"].append({"name": "mux", "ok": ok, "error": err})
             print(f"[mux] {'OK' if ok else '失败: ' + err}")
 
-    # 6) 烧录目标语言字幕
+    # 6) 字幕：时间轴用**回贴后的实际配音窗口**，不是原文时间轴。
+    # 为什么要换：塞不进原槽的段会被往后推（compose 的 no-overlap 兜底），
+    # 译文太长时还可能比原句长。此时字幕还按原文时间轴显示 → 字和声音对不上。
+    windows = {i.get("index"): (i.get("start"), i.get("end"))
+               for i in (mix.get("segments") or [])}
+    subs = []
+    for s in tr.segments:
+        win = windows.get(s.index)
+        st, en = (win if win else (s.start, s.end))
+        subs.append(SubtitleSegment(index=s.index, start=float(st), end=float(en),
+                                    text=s.text, speaker=s.speaker))
+    ass_path = build_ass(subs, work / "subtitles.ass", width=W, height=H,
+                         font_size=font_size, margin_v=margin_v)
+    build_srt(subs, work / "subtitles.srt")
+
+    # 7) 烧录目标语言字幕
     final = None
     base = dub_mp4 if dub_mp4 and dub_mp4.exists() else erased
     final = work / "final.mp4"
@@ -371,12 +445,20 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
                           "font_size": font_size})
     print(f"[subtitle] 烧录 {'OK' if ok else '失败: ' + err} → {final}")
 
+    # 报告里的原文要按**时间轴**对齐，而不是按下标 zip：
+    # 翻译层会把装不下配音的短段合并（见 pipeline/translate/timing.py），
+    # 译文段数可能少于 ASR 段数，zip 会错位。
+    def _src_text(start: float, end: float) -> str:
+        parts = [a.text for a in asr.segments
+                 if a.end > start + 1e-6 and a.start < end - 1e-6]
+        return " ".join(parts)
+
     rec.update({"erased": rel(erased), "ass": rel(ass_path),
                 "dub": rel(dub_mp4) if dub_mp4 else None,
                 "final": rel(final) if ok else None,
                 "segments": [{"index": s.index, "start": s.start, "end": s.end,
-                              "src": a.text, "tgt": s.text}
-                             for a, s in zip(asr.segments, tr.segments)]})
+                              "src": _src_text(s.start, s.end), "tgt": s.text}
+                             for s in tr.segments]})
     return rec
 
 
@@ -394,7 +476,7 @@ def scenario_s1(aid: str, out_dir: Path) -> dict:
     print(f"[{aid}] 字幕区 {rect}  方式={det['kind']}")
 
     rec = dub_chain(src, work, info["audio_lang"], tgt, rect,
-                    "opencv_telea", "赛博出海·中文→英文配音")
+                    "opencv_telea", "赛博出海·中文→英文配音", det=det)
     rec["asset"] = {k: info[k] for k in ("id", "desc", "license", "credit")
                     if k in info}
     rec["asset"]["credit"] = info["license"]["credit"]
@@ -432,7 +514,7 @@ def scenario_s2(aid: str, out_dir: Path) -> dict:
     print(f"[{aid}] 字幕区 {rect}  方式={det['kind']}")
 
     rec = dub_chain(src, work, info["audio_lang"], tgt, rect,
-                    "opencv_telea", "合法搬运·外语→中文字幕+中文配音")
+                    "opencv_telea", "合法搬运·外语→中文字幕+中文配音", det=det)
     rec["asset"] = {"id": aid, "desc": info["desc"],
                     "license": info["license"], "clip": info["clip"],
                     "subtitle_lang": info["subtitle_lang"]}
