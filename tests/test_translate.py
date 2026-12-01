@@ -20,6 +20,7 @@ from pipeline.config import TranslateConfig          # noqa: E402
 from pipeline.contracts import SubtitleSegment       # noqa: E402
 from pipeline.translate.openai_compatible import (   # noqa: E402
     OpenAICompatibleProvider, ProviderError)
+from pipeline.translate.timing import char_limit        # noqa: E402
 from pipeline.translate.registry import TranslatingService  # noqa: E402
 
 FAILURES = []
@@ -216,10 +217,39 @@ def test_partial_parse_marked_degraded():
     check("摘要告警在最前", res.warnings and "1/2" in res.warnings[0], str(res.warnings))
 
 
+def test_limit_echo_stripped():
+    print("[8] 模型回抄「字符上限」→ 剥掉，正文里的合法数字保留")
+    cfg = TranslateConfig(provider="offline")
+    segs = [SubtitleSegment(index=0, start=0.0, end=2.0, text="在香港的文献中心中心"),
+            SubtitleSegment(index=1, start=2.0, end=4.0, text="综合的一段台中心")]
+    # 回抄的数字 = 本段自己的字符上限（真实场景就是这样：模型把提示里的数抄回来）
+    echo = char_limit(segs[0], "en")
+    p = fake_provider(cfg, "deepseek",
+                      f"0\tAt the HK archive\t{echo}\n1\tA full studio hub since 2019")
+    res = p.translate(segs, "zh", "en")
+    check("TAB 后的上限数字被剥掉",
+          res.segments[0].text == "At the HK archive", repr(res.segments[0].text))
+    check("正文里合法的数字不被误伤",
+          res.segments[1].text == "A full studio hub since 2019",
+          repr(res.segments[1].text))
+
+
+def test_dangling_tail_stripped():
+    print("[9] 贴着上限写的残句 → 剥掉行尾「，和」")
+    cfg = TranslateConfig(provider="offline")
+    segs = [SubtitleSegment(index=0, start=0.0, end=4.2, text="来到中华人民共和国。本周我在加州旧金山，和")]
+    p = fake_provider(cfg, "deepseek", "0\t来到中华人民共和国。这周我在加州旧金山，和")
+    res = p.translate(segs, "en", "zh")
+    check("行尾半个词被剥掉",
+          res.segments[0].text == "来到中华人民共和国。这周我在加州旧金山",
+          repr(res.segments[0].text))
+
+
 if __name__ == "__main__":
     for fn in (test_parsing, test_missing_line, test_fallback_chain,
                test_glossary_and_strict, test_empty_content_fails_loudly,
-               test_thinking_toggle_and_budget, test_partial_parse_marked_degraded):
+               test_thinking_toggle_and_budget, test_partial_parse_marked_degraded,
+               test_limit_echo_stripped, test_dangling_tail_stripped):
         fn()
     print()
     if FAILURES:

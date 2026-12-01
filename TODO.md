@@ -96,6 +96,10 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - 补法：`python eval/human_review/make_items.py --cases all` 重生成条目 → 人评 → summarize。
 - **验收判据**：`results/human_review/reviews.json` 里 4 条场景分数均为**新指纹**，
   且 `thresholds.json` 的阈值带 `source=human`。
+- **进展（2026-12-01 13:40）**：第四轮人评已读完（12 条）→ 归因见
+  `docs/notes/12-复盘与迭代记录.md` R17；本轮已修 4 处并重跑 4 场景，
+  条目与打分台已重出（**待用户在新片段上重新打分**）。
+  `summarize` 现在会给阈值打 `source=human`（模拟打分则标 `source=simulated`，不冒充）。
 
 ### ☐ 13. 术语一致性硬校验（人评「会晤」拼接感）
 

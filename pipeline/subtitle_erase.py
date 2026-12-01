@@ -70,7 +70,15 @@ TEXT_GROW_MIN = 6
 # 场景链路的擦除产物有复用缓存（work/erase_state.json），
 # 缓存键只有矩形的话，改了算法还会复用旧版本的擦除结果 ——
 # 那样评测里看到的还是「上一版的擦除效果」，自己骗自己。
-MASK_ALGO_VERSION = "text-hysteresis-v1"
+MASK_ALGO_VERSION = "text-hysteresis-v2"
+
+# 修补半径（cv2.inpaint 的第三个参数）。
+# 取样半径大 → 洞里的填充来自更远处的背景 → 大洞（M1_02 那种整幅 1080×144 的
+# 满屏字幕底板）里不会出现从洞边往里辐射的条纹。
+# 实测（8 条字幕难例，区内 PSNR 中位数）：半径 4 → 19.96dB，8 → 20.24dB，
+# 12 → 20.34dB；再大收益趋平。NS 算法与 TELEA 在 12 附近持平（20.31 vs 20.34）。
+# 成本：仍是毫秒级，没有理由不用。
+INPAINT_RADIUS = 12
 
 # 落盘编码器：mp4v = MPEG-4 Part 2，通用但有损；ffv1 走 MKV 无损（用于纯算法评测）
 LOSSLESS_FOURCC = "FFV1"
@@ -324,7 +332,7 @@ def region_of(band: dict, w: int) -> tuple[int, int, int, int]:
 def inpaint_frame(fr: np.ndarray, mask: np.ndarray, scheme: str = "opencv_telea") -> np.ndarray:
     """单帧修补。scheme: opencv_telea / opencv_ns。"""
     flag = cv2.INPAINT_TELEA if scheme == "opencv_telea" else cv2.INPAINT_NS
-    return cv2.inpaint(fr, mask, 4, flag)
+    return cv2.inpaint(fr, mask, INPAINT_RADIUS, flag)
 
 
 def _psnr(a: np.ndarray, b: np.ndarray, region=None) -> float:
@@ -426,7 +434,7 @@ def erase_video(video: Path, out_path: Path, scheme: str = "opencv_telea",
         mask, used = build_frame_mask(fr, rect, mode=mask_mode)
         mode_hist[used] = mode_hist.get(used, 0) + 1
         areas.append(float((mask > 0).mean()))
-        out = cv2.inpaint(fr, mask, 4, flag)
+        out = cv2.inpaint(fr, mask, INPAINT_RADIUS, flag)
         vw.write(out)
         frames += 1
 
@@ -613,6 +621,14 @@ EXTRA_MIN_SPAN = 0.25     # 亮像素横向跨度 ≥ 画面宽的这个比例�
 EXTRA_MIN_H = 10          # 文字行最小高度（px）
 EXTRA_CX_LO, EXTRA_CX_HI = 0.2, 0.8   # 文字行横向中心的允许区间（字幕居中）
 
+# 「字幕块会上下移动」这条缺陷的参数 ---------------------------------
+# 人评第三轮 S2_03：「有时候完整擦除了英文字幕，有时候完全没遮住」。
+# 带子按时间中位定 → 字幕块上移的帧整行落在掩膜外。
+# MOTION_MARGIN_FRAC = 允许上下各扩多少（按画面高）；
+# MOTION_GAP_FRAC    = 隔多远以内的行还算「同一套字幕」（按画面高）。
+MOTION_MARGIN_FRAC = 0.06
+MOTION_GAP_FRAC = 0.03
+
 
 def _row_profile(video: Path, n_frames: int = 16):
     """时间中位的行密度剖面 + 采样帧。
@@ -741,6 +757,94 @@ def detect_extra_subtitle_bands(video: Path, main_band: dict,
     if cur is not None:
         bands.append(cur)
     return bands
+
+
+def expand_bands_to_motion(video: Path, rects: list[tuple[int, int, int, int]],
+                           n_frames: int = 16,
+                           margin_frac: float = MOTION_MARGIN_FRAC,
+                           gap_frac: float = MOTION_GAP_FRAC) -> list[dict]:
+    """把字幕带沿竖直方向扩到「**跨帧文字行的并集**」。
+
+    为什么必须扩（人评第三轮 S2_03：「有时候完整擦除了英文字幕，
+    有时候完全没遮住（遮盖位置定位不对）」）：
+      字幕带是按**时间中位**剖面定的，而字幕块本身会上下移动 ——
+      实测 S2_03：同一句英文硬字幕在有的帧位于 849-880，有的帧位于 823-854，
+      差 26px。带子只按中位位置定 → 上移的那些帧，整行落在掩膜外，
+      原字幕原封不动留在成片里。**表现就是「有时擦干净，有时没擦到」。**
+      掩膜本身是逐帧按像素收紧的，所以把**搜索范围**放宽不会让掩膜变肥；
+      真正被擦的仍然只有当前帧的笔画。
+
+    做法：采样若干帧，逐帧找出「与本带相邻的文字行」（密度 ≥ 带内基准的
+    一个比例、且有亮像素），取这些行在时间上的**并集**作为新的带。
+    只扩到与本带**紧邻**的行（间隙 ≤ gap_frac×画面高），
+    避免把上方远处的画面内容（台标、姓名条）卷进来。
+    """
+    prof_frames = []
+    cap = cv2.VideoCapture(str(video))
+    total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if total <= 0:
+        cap.release()
+        return [{"rect": list(r), "expanded": False} for r in rects]
+    idxs = np.linspace(0, total - 1, min(n_frames, total)).astype(int)
+    for i in idxs:
+        cap.set(cv2.CAP_PROP_POS_FRAMES, int(i))
+        ok, fr = cap.read()
+        if ok:
+            prof_frames.append(fr)
+    cap.release()
+    if not prof_frames:
+        return [{"rect": list(r), "expanded": False} for r in rects]
+
+    h, w = prof_frames[0].shape[:2]
+    margin = max(8, int(h * margin_frac))
+    gap = max(4, int(h * gap_frac))
+
+    out = []
+    for r in rects:
+        _, y0, _, y1 = r
+        lo_bound, hi_bound = max(0, y0 - margin), min(h, y1 + margin)
+        # 带内基准密度（取每帧带内峰值的中位数）
+        refs = []
+        for fr in prof_frames:
+            g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
+            d = cv2.Laplacian(g, cv2.CV_64F).var(axis=1)
+            seg = d[y0:y1]
+            if seg.size:
+                refs.append(float(np.percentile(seg, 99)))
+        if not refs:
+            out.append({"rect": list(r), "expanded": False})
+            continue
+        ref = float(np.median(refs)) or 1.0
+
+        ny0, ny1 = y0, y1
+        for fr in prof_frames:
+            g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
+            d = cv2.Laplacian(g, cv2.CV_64F).var(axis=1)
+            bright = (g > 200).sum(axis=1)
+            rows = [y for y in range(lo_bound, hi_bound)
+                    if d[y] >= 0.4 * ref and bright[y] >= 3]
+            if not rows:
+                continue
+            # 切成段，只保留**与本带相交或紧邻**的段
+            segs, cur = [], []
+            for y in rows:
+                if cur and y - cur[-1] <= 3:
+                    cur.append(y)
+                else:
+                    if cur:
+                        segs.append((cur[0], cur[-1]))
+                    cur = [y]
+            if cur:
+                segs.append((cur[0], cur[-1]))
+            for a, b in segs:
+                if b < y0 - gap or a > y1 + gap:
+                    continue
+                ny0 = min(ny0, a)
+                ny1 = max(ny1, b)
+        out.append({"rect": [r[0], max(0, ny0), r[2], min(h, ny1)],
+                    "expanded": (ny0, ny1) != (y0, y1),
+                    "y0": max(0, ny0), "y1": min(h, ny1)})
+    return out
 
 
 def tighten_band(video: Path, y0: int, y1: int, n_frames: int = 12,

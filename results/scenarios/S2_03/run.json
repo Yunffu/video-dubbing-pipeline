@@ -9,25 +9,25 @@
       "engine": "opencv_telea",
       "frames": 626,
       "fps": 25.0,
-      "elapsed_ms": 57052,
+      "elapsed_ms": 575387,
       "rect": [
         0,
-        892,
+        853,
         720,
         1092
       ],
       "rects": [
         [
           0,
-          892,
+          853,
           720,
           1092
         ],
         [
           0,
-          848,
+          824,
           720,
-          883
+          934
         ]
       ],
       "output": "results/scenarios/S2_03/erased.mp4",
@@ -37,18 +37,19 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.1001,
-      "mask_area_ratio_rect": 0.1836
+      "mask_area_ratio": 0.1301,
+      "mask_area_ratio_rect": 0.2727,
+      "reused": true
     },
     {
       "name": "asr",
       "provider": "faster_whisper",
       "language": "en",
       "segments": 5,
-      "elapsed_ms": 1998,
+      "elapsed_ms": 2381,
       "degraded": false,
       "extra": {
-        "model_load_ms": 49320,
+        "model_load_ms": 43083,
         "detect_language": "en",
         "language_probability": 1.0,
         "audio_duration": 25.0,
@@ -56,7 +57,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.08,
+        "realtime_factor": 0.095,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -73,17 +74,17 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "segments": 5,
-      "elapsed_ms": 2328,
+      "elapsed_ms": 1712,
       "degraded": false,
       "warnings": [],
-      "cost": 611
+      "cost": 733
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "zh-CN-XiaoxiaoNeural",
       "segments": 5,
-      "elapsed_ms": 10319,
+      "elapsed_ms": 11549,
       "degraded": false
     },
     {
@@ -92,22 +93,22 @@
       "error": "",
       "stats": {
         "segments": 5,
-        "stretched": 4,
-        "overshoot": 1,
-        "overshoot_long": 0,
+        "stretched": 5,
+        "overshoot": 2,
+        "overshoot_long": 1,
         "overshoot_short": 1,
-        "max_required_tempo": 0.981,
-        "min_required_tempo": 0.699,
-        "max_applied_tempo": 0.981,
+        "max_required_tempo": 1.273,
+        "min_required_tempo": 0.761,
+        "max_applied_tempo": 1.25,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.1104,
-        "max_shift": 0.0,
-        "total_shift": 0.0,
-        "shifted_segments": 0
+        "mean_abs_stretch": 0.1532,
+        "max_shift": 0.085,
+        "total_shift": 0.085,
+        "shifted_segments": 1
       }
     },
     {
@@ -139,35 +140,35 @@
       "start": 0.0,
       "end": 4.26,
       "src": "to the People's Republic of China. And this week I'm in San Francisco, California, with",
-      "tgt": "去中国。这周我在旧金山，"
+      "tgt": "来到中华人民共和国。本周我在加州旧金山"
     },
     {
       "index": 2,
       "start": 4.26,
       "end": 9.6,
       "src": "President Biden and Secretary Blinken for their meeting with President Xi Jinping of China.",
-      "tgt": "和拜登总统、布林肯国务卿一起见习近平主席。"
+      "tgt": "拜登总统、布林肯国务卿一起，与中国的习近平主席会晤。"
     },
     {
       "index": 3,
       "start": 9.6,
       "end": 13.84,
       "src": "President Biden and he met for four hours, and it was a really important and consequential",
-      "tgt": "拜登总统和他谈了四小时，这次会晤"
+      "tgt": "拜登总统和他谈了四小时，意义重大"
     },
     {
       "index": 4,
       "start": 13.84,
       "end": 18.44,
       "src": "meeting. They announced that the United States and China will resume military-to-military",
-      "tgt": "非常重要。他们宣布美中将恢复两军"
+      "tgt": "会谈。他们宣布，美国和中国将恢复两军各层级的"
     },
     {
       "index": 5,
       "start": 18.44,
       "end": 25.0,
       "src": "contacts at all levels. That's very important to assure stability in our military relationship.",
-      "tgt": "各层级的沟通。这对稳定两军关系很关键。"
+      "tgt": "沟通。这对确保我们两军关系的稳定非常重要。"
     }
   ],
   "asset": {
@@ -208,6 +209,30 @@
         "y1": 883,
         "peak": 5288.7,
         "span": 0.7
+      }
+    ],
+    "expanded": [
+      {
+        "rect": [
+          0,
+          853,
+          720,
+          1092
+        ],
+        "expanded": true,
+        "y0": 853,
+        "y1": 1092
+      },
+      {
+        "rect": [
+          0,
+          824,
+          720,
+          934
+        ],
+        "expanded": true,
+        "y0": 824,
+        "y1": 934
       }
     ]
   },

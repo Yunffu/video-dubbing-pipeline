@@ -9,10 +9,11 @@
   },
   "metrics": {
     "area": "掩膜像素占全画幅比例",
+    "ring": "字边残留：掩膜外沿 8px 环带里还与背景有差的像素比例（越小越好）",
     "residue": "修完后比母版亮的像素数（字幕残留，越小越好）",
     "psnr": "字幕区内对母版的 PSNR 中位数（dB）",
     "recall": "掩膜盖住 oracle 字幕像素的比例",
-    "note": "「无滞回(对照)」= 关掉把字的边并进来的生长，对应人评 S1_03「能隐约看到被擦除的中文字幕」那一版"
+    "note": "「无滞回」= 关掉把字的边并进来的生长（thr 单独决定掩膜宽度）；「生长1/12」= 生长距离收到文字块高/12（生产口径是 1/6）"
   },
   "cases": {
     "M1_01__hard_sub_bottom": {
@@ -25,75 +26,137 @@
       "kind": "bottom",
       "block_h": 224,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.1386,
           "residue": 14975.9,
           "psnr": 17.62,
           "recall": 1.0,
-          "sec": 6.0
+          "ring": 0.0731,
+          "sec": 6.9,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.1386,
+          "residue": 14975.9,
+          "psnr": 17.62,
+          "recall": 1.0,
+          "ring": 0.0731,
+          "sec": 3.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1386,
+          "residue": 14975.9,
+          "psnr": 17.62,
+          "recall": 1.0,
+          "ring": 0.0731,
+          "sec": 3.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.1386,
+          "residue": 14975.9,
+          "psnr": 17.62,
+          "recall": 1.0,
+          "ring": 0.0731,
+          "sec": 3.9,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.1348,
+          "residue": 14646.6,
+          "psnr": 17.64,
+          "recall": 1.0,
+          "ring": 0.1182,
+          "sec": 4.1,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.113,
           "residue": 11523.5,
           "psnr": 16.77,
           "recall": 1.0,
-          "sec": 3.4
+          "ring": 0.4425,
+          "sec": 3.6,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.128,
-          "residue": 13878.8,
-          "psnr": 17.14,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.113,
+          "residue": 11523.5,
+          "psnr": 16.77,
           "recall": 1.0,
-          "sec": 3.6
+          "ring": 0.4425,
+          "sec": 3.4,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.1481,
-          "residue": 13970.9,
-          "psnr": 17.82,
-          "recall": 1.0,
-          "sec": 3.9
-        },
-        "adaptive(thr30)": {
-          "area": 0.1422,
-          "residue": 15337.4,
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1417,
+          "residue": 15337.2,
           "psnr": 17.62,
           "recall": 1.0,
-          "sec": 3.8
+          "ring": 0.056,
+          "sec": 3.9,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.1432,
-          "residue": 15338.6,
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1425,
+          "residue": 15338.2,
           "psnr": 17.61,
           "recall": 1.0,
-          "sec": 3.8
+          "ring": 0.0552,
+          "sec": 4.2,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.1247,
           "residue": 13043.9,
           "psnr": 16.83,
           "recall": 1.0,
-          "sec": 3.6
+          "ring": 0.3571,
+          "sec": 3.9,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.1386,
           "residue": 14975.9,
           "psnr": 17.62,
           "recall": 1.0,
-          "sec": 3.7
+          "ring": 0.0731,
+          "sec": 3.9,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.1482,
           "residue": 14192.0,
           "psnr": 17.86,
           "recall": 1.0,
-          "sec": 3.8
-        },
-        "fixed ds16 thr30": {
-          "area": 0.1422,
-          "residue": 15337.4,
-          "psnr": 17.62,
-          "recall": 1.0,
-          "sec": 3.8
+          "ring": 0.0984,
+          "sec": 4.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -107,75 +170,137 @@
       "kind": "face",
       "block_h": 53,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.0077,
           "residue": 3365.9,
           "psnr": 17.32,
           "recall": 0.966,
-          "sec": 4.3
+          "ring": 0.1192,
+          "sec": 4.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.0077,
+          "residue": 3365.9,
+          "psnr": 17.32,
+          "recall": 0.966,
+          "ring": 0.1192,
+          "sec": 2.3,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0077,
+          "residue": 3365.9,
+          "psnr": 17.32,
+          "recall": 0.966,
+          "ring": 0.1192,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.0077,
+          "residue": 3365.9,
+          "psnr": 17.32,
+          "recall": 0.966,
+          "ring": 0.1192,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.0076,
+          "residue": 3364.2,
+          "psnr": 17.27,
+          "recall": 0.966,
+          "ring": 0.1522,
+          "sec": 2.1,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.0072,
           "residue": 3300.0,
           "psnr": 17.76,
           "recall": 0.966,
-          "sec": 2.1
+          "ring": 0.3965,
+          "sec": 2.1,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.0075,
-          "residue": 3317.6,
-          "psnr": 17.43,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.0072,
+          "residue": 3300.0,
+          "psnr": 17.76,
           "recall": 0.966,
-          "sec": 2.0
+          "ring": 0.3965,
+          "sec": 2.1,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.0078,
-          "residue": 3372.6,
-          "psnr": 17.59,
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0077,
+          "residue": 3367.1,
+          "psnr": 17.32,
           "recall": 0.966,
-          "sec": 2.0
+          "ring": 0.1124,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr30)": {
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0077,
           "residue": 3367.5,
           "psnr": 17.32,
           "recall": 0.966,
-          "sec": 2.1
+          "ring": 0.1082,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.0077,
-          "residue": 3367.5,
-          "psnr": 17.32,
-          "recall": 0.966,
-          "sec": 2.0
-        },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.0078,
           "residue": 3375.6,
           "psnr": 17.31,
           "recall": 0.966,
-          "sec": 2.0
+          "ring": 0.2221,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.0079,
           "residue": 3376.5,
           "psnr": 17.26,
           "recall": 0.966,
-          "sec": 2.0
+          "ring": 0.491,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.0079,
           "residue": 3380.2,
           "psnr": 17.22,
           "recall": 0.966,
-          "sec": 2.0
-        },
-        "fixed ds16 thr30": {
-          "area": 0.0079,
-          "residue": 3376.8,
-          "psnr": 17.26,
-          "recall": 0.966,
-          "sec": 2.0
+          "ring": 0.3821,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -189,75 +314,137 @@
       "kind": "bottom",
       "block_h": 392,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.1817,
           "residue": 1331.1,
           "psnr": 22.69,
           "recall": 1.0,
-          "sec": 6.6
+          "ring": 0.1844,
+          "sec": 6.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.1817,
+          "residue": 1331.1,
+          "psnr": 22.69,
+          "recall": 1.0,
+          "ring": 0.1844,
+          "sec": 4.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1817,
+          "residue": 1331.1,
+          "psnr": 22.69,
+          "recall": 1.0,
+          "ring": 0.1844,
+          "sec": 4.6,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.1817,
+          "residue": 1331.1,
+          "psnr": 22.69,
+          "recall": 1.0,
+          "ring": 0.1844,
+          "sec": 4.6,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.1816,
+          "residue": 1331.1,
+          "psnr": 22.69,
+          "recall": 1.0,
+          "ring": 0.1852,
+          "sec": 4.6,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.1637,
           "residue": 1331.1,
           "psnr": 22.95,
           "recall": 1.0,
-          "sec": 4.2
+          "ring": 0.3451,
+          "sec": 4.2,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.172,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.1637,
           "residue": 1331.1,
-          "psnr": 22.81,
+          "psnr": 22.95,
           "recall": 1.0,
-          "sec": 4.4
+          "ring": 0.3451,
+          "sec": 4.3,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.1965,
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1858,
           "residue": 1331.1,
-          "psnr": 22.34,
+          "psnr": 22.6,
           "recall": 1.0,
-          "sec": 4.7
+          "ring": 0.1607,
+          "sec": 4.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr30)": {
-          "area": 0.1863,
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1876,
           "residue": 1331.1,
-          "psnr": 22.59,
+          "psnr": 22.58,
           "recall": 1.0,
-          "sec": 4.8
+          "ring": 0.1487,
+          "sec": 4.6,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.1895,
-          "residue": 1331.1,
-          "psnr": 22.64,
-          "recall": 1.0,
-          "sec": 4.7
-        },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.1737,
           "residue": 1331.1,
           "psnr": 24.01,
           "recall": 1.0,
-          "sec": 4.5
+          "ring": 0.327,
+          "sec": 4.5,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.1763,
           "residue": 1331.1,
           "psnr": 23.57,
           "recall": 1.0,
-          "sec": 4.5
+          "ring": 0.2985,
+          "sec": 4.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.179,
           "residue": 1331.1,
           "psnr": 23.24,
           "recall": 1.0,
-          "sec": 4.5
-        },
-        "fixed ds16 thr30": {
-          "area": 0.1822,
-          "residue": 1331.1,
-          "psnr": 23.46,
-          "recall": 1.0,
-          "sec": 4.6
+          "ring": 0.2358,
+          "sec": 4.5,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -271,75 +458,137 @@
       "kind": "face",
       "block_h": 62,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.0109,
           "residue": 1334.9,
           "psnr": 22.31,
           "recall": 0.999,
-          "sec": 3.7
+          "ring": 0.0576,
+          "sec": 3.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.0109,
+          "residue": 1334.9,
+          "psnr": 22.31,
+          "recall": 0.999,
+          "ring": 0.0576,
+          "sec": 2.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0109,
+          "residue": 1334.9,
+          "psnr": 22.31,
+          "recall": 0.999,
+          "ring": 0.0576,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.0109,
+          "residue": 1334.9,
+          "psnr": 22.31,
+          "recall": 0.999,
+          "ring": 0.0576,
+          "sec": 2.1,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.0108,
+          "residue": 1334.9,
+          "psnr": 22.56,
+          "recall": 0.999,
+          "ring": 0.1118,
+          "sec": 2.0,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.0098,
           "residue": 1334.9,
           "psnr": 23.43,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.3177,
+          "sec": 2.1,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.0105,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.0098,
           "residue": 1334.9,
-          "psnr": 23.08,
+          "psnr": 23.43,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.3177,
+          "sec": 2.1,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.0111,
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0109,
           "residue": 1334.9,
-          "psnr": 22.08,
+          "psnr": 22.52,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.0295,
+          "sec": 2.2,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr30)": {
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0109,
           "residue": 1334.9,
           "psnr": 22.53,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.0288,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.011,
-          "residue": 1334.9,
-          "psnr": 22.53,
-          "recall": 0.999,
-          "sec": 2.1
-        },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.0111,
           "residue": 1334.9,
           "psnr": 21.89,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.1552,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.0113,
           "residue": 1334.9,
           "psnr": 21.94,
           "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.1276,
+          "sec": 2.5,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.0113,
           "residue": 1334.9,
           "psnr": 21.97,
           "recall": 0.999,
-          "sec": 2.0
-        },
-        "fixed ds16 thr30": {
-          "area": 0.0114,
-          "residue": 1334.9,
-          "psnr": 21.91,
-          "recall": 0.999,
-          "sec": 2.1
+          "ring": 0.105,
+          "sec": 2.2,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -353,75 +602,137 @@
       "kind": "bottom",
       "block_h": 152,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.2042,
           "residue": 250.1,
           "psnr": 16.25,
           "recall": 1.0,
-          "sec": 3.4
+          "ring": 0.1764,
+          "sec": 3.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.2042,
+          "residue": 250.1,
+          "psnr": 16.25,
+          "recall": 1.0,
+          "ring": 0.1764,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.2042,
+          "residue": 250.1,
+          "psnr": 16.25,
+          "recall": 1.0,
+          "ring": 0.1764,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.2042,
+          "residue": 250.1,
+          "psnr": 16.25,
+          "recall": 1.0,
+          "ring": 0.1764,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.202,
+          "residue": 250.1,
+          "psnr": 16.3,
+          "recall": 1.0,
+          "ring": 0.2606,
+          "sec": 2.3,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.1641,
           "residue": 250.1,
           "psnr": 17.07,
           "recall": 1.0,
-          "sec": 2.2
+          "ring": 0.6253,
+          "sec": 2.2,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.1942,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.1641,
           "residue": 250.1,
-          "psnr": 16.69,
+          "psnr": 17.07,
           "recall": 1.0,
-          "sec": 2.3
+          "ring": 0.6253,
+          "sec": 2.2,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.2095,
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.2046,
           "residue": 250.1,
-          "psnr": 16.16,
+          "psnr": 16.25,
           "recall": 1.0,
-          "sec": 2.4
+          "ring": 0.155,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr30)": {
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.2048,
           "residue": 250.1,
           "psnr": 16.25,
           "recall": 1.0,
-          "sec": 2.3
+          "ring": 0.1534,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.2048,
-          "residue": 250.1,
-          "psnr": 16.25,
-          "recall": 1.0,
-          "sec": 2.4
-        },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.2001,
           "residue": 250.1,
           "psnr": 16.33,
           "recall": 1.0,
-          "sec": 2.4
+          "ring": 0.4096,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.2079,
           "residue": 250.1,
           "psnr": 15.9,
           "recall": 1.0,
-          "sec": 2.3
+          "ring": 0.1676,
+          "sec": 2.3,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.209,
           "residue": 250.1,
           "psnr": 16.05,
           "recall": 1.0,
-          "sec": 2.4
-        },
-        "fixed ds16 thr30": {
-          "area": 0.2082,
-          "residue": 250.1,
-          "psnr": 15.89,
-          "recall": 1.0,
-          "sec": 2.3
+          "ring": 0.2523,
+          "sec": 2.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -435,75 +746,137 @@
       "kind": "face",
       "block_h": 47,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.0145,
           "residue": 253.4,
           "psnr": 17.11,
           "recall": 1.0,
-          "sec": 2.1
+          "ring": 0.0375,
+          "sec": 2.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.0145,
+          "residue": 253.4,
+          "psnr": 17.11,
+          "recall": 1.0,
+          "ring": 0.0375,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0145,
+          "residue": 253.4,
+          "psnr": 17.11,
+          "recall": 1.0,
+          "ring": 0.0375,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.0145,
+          "residue": 253.4,
+          "psnr": 17.11,
+          "recall": 1.0,
+          "ring": 0.0375,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.0145,
+          "residue": 253.4,
+          "psnr": 17.11,
+          "recall": 1.0,
+          "ring": 0.0374,
+          "sec": 1.0,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.0135,
           "residue": 253.4,
           "psnr": 19.28,
           "recall": 1.0,
-          "sec": 1.0
+          "ring": 0.345,
+          "sec": 1.0,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.0143,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.0135,
           "residue": 253.4,
-          "psnr": 17.87,
+          "psnr": 19.28,
           "recall": 1.0,
-          "sec": 1.0
+          "ring": 0.345,
+          "sec": 1.0,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.0147,
-          "residue": 253.4,
-          "psnr": 17.26,
-          "recall": 1.0,
-          "sec": 1.0
-        },
-        "adaptive(thr30)": {
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0145,
           "residue": 253.4,
           "psnr": 17.11,
           "recall": 1.0,
-          "sec": 1.0
+          "ring": 0.037,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0145,
           "residue": 253.4,
           "psnr": 17.11,
           "recall": 1.0,
-          "sec": 1.0
+          "ring": 0.0357,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.0147,
           "residue": 253.4,
           "psnr": 17.31,
           "recall": 1.0,
-          "sec": 1.1
+          "ring": 0.0383,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.0147,
           "residue": 253.4,
           "psnr": 17.37,
           "recall": 1.0,
-          "sec": 1.1
+          "ring": 0.0447,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.0148,
           "residue": 253.4,
           "psnr": 17.39,
           "recall": 1.0,
-          "sec": 1.0
-        },
-        "fixed ds16 thr30": {
-          "area": 0.0147,
-          "residue": 253.4,
-          "psnr": 17.37,
-          "recall": 1.0,
-          "sec": 1.1
+          "ring": 0.0478,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -517,75 +890,137 @@
       "kind": "bottom",
       "block_h": 128,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.1916,
           "residue": 34.3,
           "psnr": 22.5,
           "recall": 1.0,
-          "sec": 1.0
+          "ring": 0.0336,
+          "sec": 1.0,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.1916,
+          "residue": 34.3,
+          "psnr": 22.5,
+          "recall": 1.0,
+          "ring": 0.0336,
+          "sec": 0.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1916,
+          "residue": 34.3,
+          "psnr": 22.5,
+          "recall": 1.0,
+          "ring": 0.0336,
+          "sec": 0.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.1916,
+          "residue": 34.3,
+          "psnr": 22.5,
+          "recall": 1.0,
+          "ring": 0.0336,
+          "sec": 0.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.1871,
+          "residue": 34.3,
+          "psnr": 22.53,
+          "recall": 1.0,
+          "ring": 0.0774,
+          "sec": 0.7,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.1649,
           "residue": 152.1,
           "psnr": 24.1,
           "recall": 1.0,
-          "sec": 0.6
+          "ring": 0.2373,
+          "sec": 0.7,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.1804,
-          "residue": 72.2,
-          "psnr": 23.06,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.1649,
+          "residue": 152.1,
+          "psnr": 24.1,
           "recall": 1.0,
-          "sec": 0.7
+          "ring": 0.2373,
+          "sec": 0.7,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.203,
-          "residue": 34.3,
-          "psnr": 22.1,
-          "recall": 1.0,
-          "sec": 0.8
-        },
-        "adaptive(thr30)": {
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.1931,
           "residue": 34.3,
           "psnr": 22.52,
           "recall": 1.0,
-          "sec": 0.7
+          "ring": 0.0212,
+          "sec": 0.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
-          "area": 0.1934,
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.1932,
           "residue": 34.3,
           "psnr": 22.52,
           "recall": 1.0,
-          "sec": 0.7
+          "ring": 0.0212,
+          "sec": 0.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.1841,
           "residue": 34.4,
           "psnr": 23.44,
           "recall": 1.0,
-          "sec": 0.8
+          "ring": 0.0992,
+          "sec": 0.7,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.215,
           "residue": 34.3,
           "psnr": 21.05,
           "recall": 1.0,
-          "sec": 0.8
+          "ring": 0.0462,
+          "sec": 0.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.2196,
           "residue": 34.3,
           "psnr": 21.08,
           "recall": 1.0,
-          "sec": 0.8
-        },
-        "fixed ds16 thr30": {
-          "area": 0.2172,
-          "residue": 34.3,
-          "psnr": 21.03,
-          "recall": 1.0,
-          "sec": 0.8
+          "ring": 0.0599,
+          "sec": 0.8,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     },
@@ -599,75 +1034,137 @@
       "kind": "face",
       "block_h": 55,
       "arms": {
-        "adaptive(thr40)  ← 生产口径": {
+        "thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径": {
           "area": 0.0551,
           "residue": 54.4,
           "psnr": 23.75,
           "recall": 0.999,
-          "sec": 0.6
+          "ring": 0.0011,
+          "sec": 0.6,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 无滞回(对照)": {
+        "thr40 弱阈8 生长1/6 膨胀1/80": {
+          "area": 0.0551,
+          "residue": 54.4,
+          "psnr": 23.75,
+          "recall": 0.999,
+          "ring": 0.0011,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 80
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶4": {
+          "area": 0.0551,
+          "residue": 54.4,
+          "psnr": 23.75,
+          "recall": 0.999,
+          "ring": 0.0011,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 弱阈8 生长1/6 膨胀封顶3": {
+          "area": 0.0551,
+          "residue": 54.4,
+          "psnr": 23.75,
+          "recall": 0.999,
+          "ring": 0.0011,
+          "sec": 0.3,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 3
+        },
+        "thr40 弱阈8 生长1/12 膨胀封顶4": {
+          "area": 0.0551,
+          "residue": 54.4,
+          "psnr": 23.75,
+          "recall": 0.999,
+          "ring": 0.0014,
+          "sec": 0.4,
+          "grow_div": 12,
+          "dil_div": null,
+          "dil_cap": 4
+        },
+        "thr40 无滞回 膨胀1/40（对照）": {
           "area": 0.0523,
           "residue": 54.4,
           "psnr": 25.44,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.1948,
+          "sec": 0.3,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": null
         },
-        "adaptive(thr40) 弱阈值16": {
-          "area": 0.0541,
+        "thr40 无滞回 膨胀封顶3（对照）": {
+          "area": 0.0523,
           "residue": 54.4,
-          "psnr": 24.23,
+          "psnr": 25.44,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.1948,
+          "sec": 0.4,
+          "grow_div": 0,
+          "dil_div": null,
+          "dil_cap": 3
         },
-        "adaptive(thr40) 弱阈值4": {
-          "area": 0.0556,
-          "residue": 54.4,
-          "psnr": 23.86,
-          "recall": 0.999,
-          "sec": 0.4
-        },
-        "adaptive(thr30)": {
+        "thr32 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0551,
           "residue": 54.4,
           "psnr": 23.75,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.0011,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "adaptive(thr25)": {
+        "thr28 弱阈8 生长1/6 膨胀封顶4": {
           "area": 0.0551,
           "residue": 54.4,
           "psnr": 23.75,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.0011,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": 4
         },
-        "fixed ds8  thr40": {
+        "fixed ds8 thr40": {
           "area": 0.0565,
           "residue": 54.4,
           "psnr": 23.78,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.0008,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds16 thr40": {
           "area": 0.0584,
           "residue": 54.4,
           "psnr": 23.75,
           "recall": 0.999,
-          "sec": 0.4
+          "ring": 0.0008,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         },
         "fixed ds24 thr40": {
           "area": 0.0584,
           "residue": 54.4,
           "psnr": 23.77,
           "recall": 0.999,
-          "sec": 0.4
-        },
-        "fixed ds16 thr30": {
-          "area": 0.0585,
-          "residue": 54.4,
-          "psnr": 23.75,
-          "recall": 0.999,
-          "sec": 0.3
+          "ring": 0.0014,
+          "sec": 0.4,
+          "grow_div": 6,
+          "dil_div": null,
+          "dil_cap": null
         }
       }
     }

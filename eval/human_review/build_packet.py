@@ -178,6 +178,9 @@ def summarize(args):
 
     report = {"reviewed": len(reviewed), "unreviewed": unreviewed,
               "stale_reviews": sorted(stale),
+              # 阈值来源标记：**这份阈值是从人打分反推出来的**，不是拍脑袋的初版。
+              # 用模拟打分跑出来的（reviews.simulated.json）不能冒充 human。
+              "source": "simulated" if "simulated" in Path(args.reviews).name else "human",
               "bad_samples": [it.get("id") for it, _ in bad],
               "good_samples": [it.get("id") for it, _ in good],
               "metric_thresholds": {}, "cost": {}, "groups": {}}
@@ -237,7 +240,8 @@ def summarize(args):
         report["metric_thresholds"][m] = {
             "bad_max": worst_bad, "good_min": best_good,
             "candidate": cand,
-            "separable": separable}
+            "separable": separable,
+            "source": report["source"]}
         print(f"{m:28s} {str(worst_bad):>12} {str(best_good):>12} "
               f"{str(cand):>12}{'  ←可分' if report['metric_thresholds'][m]['separable'] else ''}")
 

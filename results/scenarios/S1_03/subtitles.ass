@@ -11,12 +11,11 @@ Style: Main,Microsoft YaHei,42,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.43,0:00:02.03,Main,,0,0,0,,I must ask
-Dialogue: 0,0:00:02.03,0:00:05.43,Main,,0,0,0,,Constitutional monarchy avoids bloodshed
-Dialogue: 0,0:00:05.43,0:00:08.43,Main,,0,0,0,,Awakening Age is a great show
-Dialogue: 0,0:00:08.43,0:00:11.43,Main,,0,0,0,,It tells history vividly, truly
-Dialogue: 0,0:00:11.43,0:00:14.43,Main,,0,0,0,,I'm honored to be Chen Duxiu
-Dialogue: 0,0:00:14.43,0:00:17.43,Main,,0,0,0,,Communist Party founder
-Dialogue: 0,0:00:17.43,0:00:20.76,Main,,0,0,0,,Please watch Awakening Age
-Dialogue: 0,0:00:21.84,0:00:23.84,Main,,0,0,0,,at HK center
-Dialogue: 0,0:00:23.84,0:00:25.84,Main,,0,0,0,,the center
+Dialogue: 0,0:00:00.43,0:00:05.43,Main,,0,0,0,,But I'd like to ask you, would a\Nconstitutional monarchy really mean no\Nbloodshed?
+Dialogue: 0,0:00:05.43,0:00:08.43,Main,,0,0,0,,The Awakening Age is superb.
+Dialogue: 0,0:00:08.43,0:00:11.43,Main,,0,0,0,,It tells history vividly and truly.
+Dialogue: 0,0:00:11.43,0:00:14.43,Main,,0,0,0,,It's a great honor to play the role of
+Dialogue: 0,0:00:14.43,0:00:17.43,Main,,0,0,0,,Mr. Chen Duxiu, a CPC founder.
+Dialogue: 0,0:00:17.43,0:00:21.75,Main,,0,0,0,,Please support and watch The Awakening\NAge.
+Dialogue: 0,0:00:21.84,0:00:23.84,Main,,0,0,0,,Hong Kong archive
+Dialogue: 0,0:00:23.84,0:00:25.84,Main,,0,0,0,,Full broadcast center

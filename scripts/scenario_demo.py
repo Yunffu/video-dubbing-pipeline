@@ -98,9 +98,9 @@ def _lama_engine():
 def make_engine(name: str):
     """返回 f(frame_bgr, mask_u8) -> frame_bgr。"""
     if name == "opencv_telea":
-        return lambda fr, m: cv2.inpaint(fr, m, 4, cv2.INPAINT_TELEA)
+        return lambda fr, m: se.inpaint_frame(fr, m, "opencv_telea")
     if name == "opencv_ns":
-        return lambda fr, m: cv2.inpaint(fr, m, 4, cv2.INPAINT_NS)
+        return lambda fr, m: se.inpaint_frame(fr, m, "opencv_ns")
     if name == "lama_onnx":
         eng = _lama_engine()
         return lambda fr, m: eng.inpaint(fr, m)
@@ -312,6 +312,20 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
                  "engine": engine, "stages": []}
     rects = erase_rects(rect, det or {})
 
+    # 字幕块会上下移动：带子是按**时间中位**定的，而同一句硬字幕在有的帧
+    # 高 26px（实测 S2_03）→ 上移的帧整行落在掩膜外，成片里原字幕还在。
+    # 人评第三轮原话：「有时候完整擦除了英文字幕，有时候完全没遮住」。
+    # 这里把**搜索范围**扩到跨帧文字行的并集 —— 掩膜本身是逐帧按像素收紧的，
+    # 范围放宽不会让掩膜变肥，真正被擦的仍然只有当前帧的笔画。
+    if os.environ.get("VD_EXPAND_MOTION", "1") == "1":
+        expanded = se.expand_bands_to_motion(src_video, rects)
+        rects = [tuple(e["rect"]) for e in expanded]
+        for e in expanded:
+            if e.get("expanded"):
+                print(f"[erase] 扩带 → y{e['rect'][1]}-{e['rect'][3]}")
+        if det is not None:
+            det["expanded"] = expanded
+
     # 1) 擦字幕（已有产物就复用 —— 擦一遍 40s，没必要反复重来；
     #     但**检测到的带变了就必须重擦**，否则会复用上一版的擦除结果，
     #     留着旧版本漏擦的那套字幕）
@@ -326,7 +340,10 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
         try:
             st = json.loads(state_path.read_text(encoding="utf-8"))
             reuse = (st.get("rects") == fp
-                     and st.get("mask_version") == se.MASK_ALGO_VERSION)
+                     and st.get("mask_version") == se.MASK_ALGO_VERSION
+                     # 修补半径也是擦除结果的一部分：只换半径不重擦，
+                     # 复用的还是旧半径填出来的洞（评测看到的不是这一版的擦除）。
+                     and st.get("inpaint_radius") == se.INPAINT_RADIUS)
             prev_info = st.get("info") or {}
         except (ValueError, OSError):
             reuse = False
@@ -343,6 +360,7 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
         print(f"[erase] {engine}  {erase_info['frames']}帧  {erase_info['elapsed_ms']}ms")
         state_path.write_text(json.dumps(
             {"rects": fp, "mask_version": se.MASK_ALGO_VERSION,
+             "inpaint_radius": se.INPAINT_RADIUS,
              "info": erase_info},
             ensure_ascii=False), encoding="utf-8")
     rec["stages"].append({"name": "erase", **erase_info})

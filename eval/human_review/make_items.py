@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import cv2  # noqa: E402
+import numpy as np  # noqa: E402
 
 from eval.metrics import subtitle_erase_in_memory  # noqa: E402
 from pipeline import subtitle_erase as se  # noqa: E402
@@ -52,13 +53,36 @@ def fingerprint(*parts) -> str:
     return h.hexdigest()[:16]
 
 
+def _crop_ctx(rect, frame_w: int, frame_h: int, zoom_h_min: int = 200):
+    """裁一块「看得清」的区域（压脸字幕的对照用）。
+
+    横着放宽 30%（字幕本身窄，不放宽看不出脸），竖着至少 zoom_h_min 高
+    且以字幕带为中心（要看到脸，不能只看到一条字幕）。
+    """
+    x0, y0, x1, y1 = rect
+    pad = int((x1 - x0) * 0.15)
+    cx0 = max(0, x0 - pad)
+    cx1 = min(frame_w, x1 + pad)
+    ch = max((y1 - y0) * 3, zoom_h_min)
+    cy = (y0 + y1) // 2
+    cy0 = max(0, cy - ch // 2)
+    cy1 = min(frame_h, cy + ch // 2)
+    return cx0, cy0, cx1, cy1
+
+
 def render(derived: Path, master: Path, out_mp4: Path, band: dict,
-           scheme: str = "opencv_telea") -> dict:
+           scheme: str = "opencv_telea", zoom_mp4: Path | None = None,
+           zoom_half_w: int = 460) -> dict:
     """出片：字幕擦除后的成片（人评看的就是这个）。
 
     ⚠️ 编码必须是 **H.264**：OpenCV 只能写 `mp4v`（MPEG-4 Part 2），
     而 Chrome / Edge **不解码**它 → 浏览器里是黑屏（内容其实好好的）。
     所以这里写完临时文件后统一用 ffmpeg 转成 libx264 / yuv420p 再替换。
+
+    zoom_mp4 不为空时，额外出一条**放大对照片**（左=擦之前，右=擦之后）：
+    人评第四轮四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」——
+    整帧里那条字幕只有几十像素高，人根本看不出来该看哪儿。
+    放大对照片把「该看的那块」直接摆到眼前。
     """
     cap = cv2.VideoCapture(str(derived))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
@@ -72,6 +96,14 @@ def render(derived: Path, master: Path, out_mp4: Path, band: dict,
     frames = 0
     modes = {}
     areas = []
+    zw = None
+    zraw = None
+    if zoom_mp4 is not None:
+        cx0, cy0, cx1, cy1 = _crop_ctx(rect, w, h)
+        zh = max(int(zoom_half_w * (cy1 - cy0) / max(cx1 - cx0, 1)), 1)
+        zraw = zoom_mp4.with_suffix(".raw.mp4")
+        zw = cv2.VideoWriter(str(zraw), cv2.VideoWriter_fourcc(*"mp4v"), fps,
+                             (zoom_half_w * 2, zh))
     while True:
         ok, fr = cap.read()
         if not ok:
@@ -80,11 +112,22 @@ def render(derived: Path, master: Path, out_mp4: Path, band: dict,
         mask, used = se.build_frame_mask(fr, rect, mode="text")
         modes[used] = modes.get(used, 0) + 1
         areas.append(float((mask > 0).mean()))
-        vw.write(se.inpaint_frame(fr, mask, scheme))
+        after = se.inpaint_frame(fr, mask, scheme)
+        vw.write(after)
+        if zw is not None:
+            a = fr[cy0:cy1, cx0:cx1]
+            b = after[cy0:cy1, cx0:cx1]
+            a = cv2.resize(a, (zoom_half_w, zh), interpolation=cv2.INTER_NEAREST)
+            b = cv2.resize(b, (zoom_half_w, zh), interpolation=cv2.INTER_NEAREST)
+            sep = np.full((zh, 3, 3), 255, dtype=np.uint8)
+            zw.write(np.hstack([a, sep, b]))
         frames += 1
     cap.release()
     vw.release()
     to_h264(raw, out_mp4)
+    if zw is not None:
+        zw.release()
+        to_h264(zraw, zoom_mp4)
     return {"output": str(out_mp4.relative_to(ROOT)), "frames": frames,
             "mask_rect": [x0, y0, x1, y1], "fps": fps,
             "mask_mode_hist": modes,
@@ -163,7 +206,11 @@ def erase_items(cases: list, outdir: Path, frames: int) -> list:
             continue
 
         vid = outdir / f"{c['case_id']}.mp4"
-        meta = render(derived, master, vid, band)
+        # 压脸条目额外出一条「放大对照片」（左=擦之前，右=擦之后）：
+        # 整帧里那条字幕只有几十像素高，不放大评审根本不知道该看哪儿
+        # （人评第四轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
+        zoom_vid = (outdir / f"{c['case_id']}__zoom.mp4") if is_face else None
+        meta = render(derived, master, vid, band, zoom_mp4=zoom_vid)
         metrics = {
             "psnr_in_mask": mm["after"]["psnr_in_mask"]["median"],
             "psnr_in_mask_p25": mm["after"]["psnr_in_mask"]["p25"],
@@ -175,7 +222,8 @@ def erase_items(cases: list, outdir: Path, frames: int) -> list:
             "mask_area_ratio": meta.get("mask_area_ratio"),
             "mask_fallback_frames": mm.get("mask_fallback_frames", 0),
         }
-        fp = fingerprint("erase-textmask-v1", c["case_id"], derived.stat().st_size,
+        fp = fingerprint("erase-textmask-v2", c["case_id"], derived.stat().st_size,
+                         str(zoom_vid or ""),
                          json.dumps(meta, sort_keys=True, ensure_ascii=False),
                          json.dumps(metrics, sort_keys=True, ensure_ascii=False))
 
@@ -187,12 +235,22 @@ def erase_items(cases: list, outdir: Path, frames: int) -> list:
             "difficulty_type": dt,
             "video": meta["output"],
             "master": c["master"],
+            # 「擦之前」的那一版（派生件 = 母版 + 烧录的硬字幕）。
+            # 评审页要并排放它，否则只看成片根本不知道该看哪儿
+            # （人评第三轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
+            "derived": c["derived_file"],
+            # 压脸条目的「放大对照片」（左=擦之前，右=擦之后）；没有则为 null
+            "zoom": (str(zoom_vid.relative_to(ROOT)) if zoom_vid else None),
             "fingerprint": fp,
             "metrics": metrics,
             "cost": {"usd": 0.0, "note": "本条为字幕擦除环节，无模型调用；"
                                          "译制环节成本见 eval/cost.py"},
-            "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。"
-                         "本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。",
+            "auto_note": ("指标仅供参考，判定权在人（overall 字段由人填）。"
+                          "本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+                          + ("本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。"
+                             "请看第三条视频「放大对照（左=擦之前，右=擦之后）」，"
+                             "再看整帧里脸上那块有没有糊、有没有残影。"
+                             if is_face else "")),
         })
         print(f"✓ {c['case_id']}  psnr={items[-1]['metrics']['psnr_in_mask']} "
               f"ssim={items[-1]['metrics']['ssim_in_mask']}  → {vid.name}")

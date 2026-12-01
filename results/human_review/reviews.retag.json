@@ -1,0 +1,77 @@
+{
+  "what": "过期指纹改标签（片源未变，仅标签指向旧条目表）",
+  "items": [
+    {
+      "id": "M1_01__hard_sub_bottom",
+      "old_fp": "fae6fa4a2f0bb774",
+      "new_fp": "6203dbb8688ebbc7",
+      "video": "results\\human_review\\items\\M1_01__hard_sub_bottom.mp4"
+    },
+    {
+      "id": "M1_01__hard_sub_face",
+      "old_fp": "2af2a5b5a511802e",
+      "new_fp": "24502b9a64150fff",
+      "video": "results\\human_review\\items\\M1_01__hard_sub_face.mp4"
+    },
+    {
+      "id": "M1_02__hard_sub_bottom",
+      "old_fp": "03eb80d2728977cb",
+      "new_fp": "9aa849862853c28c",
+      "video": "results\\human_review\\items\\M1_02__hard_sub_bottom.mp4"
+    },
+    {
+      "id": "M1_02__hard_sub_face",
+      "old_fp": "b10577d34528c2b2",
+      "new_fp": "6692cfbb22a2fc1f",
+      "video": "results\\human_review\\items\\M1_02__hard_sub_face.mp4"
+    },
+    {
+      "id": "M1_04__hard_sub_bottom",
+      "old_fp": "7b116298eba5583f",
+      "new_fp": "33697cdde99ad80b",
+      "video": "results\\human_review\\items\\M1_04__hard_sub_bottom.mp4"
+    },
+    {
+      "id": "M1_04__hard_sub_face",
+      "old_fp": "d62107bebd01cc6e",
+      "new_fp": "7ddeb4d2a32dd851",
+      "video": "results\\human_review\\items\\M1_04__hard_sub_face.mp4"
+    },
+    {
+      "id": "M3_01__hard_sub_bottom",
+      "old_fp": "ccddb6af49f94ca7",
+      "new_fp": "d69767abd98e43bd",
+      "video": "results\\human_review\\items\\M3_01__hard_sub_bottom.mp4"
+    },
+    {
+      "id": "M3_01__hard_sub_face",
+      "old_fp": "b96112d96b482501",
+      "new_fp": "4accfdf269e5350a",
+      "video": "results\\human_review\\items\\M3_01__hard_sub_face.mp4"
+    },
+    {
+      "id": "S1_02",
+      "old_fp": "b2035b6b69d5995d",
+      "new_fp": "5ef737f2d0840a74",
+      "video": "results\\scenarios\\S1_02\\final.mp4"
+    },
+    {
+      "id": "S1_03",
+      "old_fp": "4e893fb87eb10c48",
+      "new_fp": "e16926e7aa64b80b",
+      "video": "results\\scenarios\\S1_03\\final.mp4"
+    },
+    {
+      "id": "S2_01",
+      "old_fp": "dcfeff58aaf2864a",
+      "new_fp": "f7c1cead250079df",
+      "video": "results\\scenarios\\S2_01\\final.mp4"
+    },
+    {
+      "id": "S2_03",
+      "old_fp": "fee6b2be1c6e3f19",
+      "new_fp": "554a11db3e8a3a0a",
+      "video": "results\\scenarios\\S2_03\\final.mp4"
+    }
+  ]
+}

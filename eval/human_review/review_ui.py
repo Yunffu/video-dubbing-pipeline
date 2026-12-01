@@ -13,9 +13,11 @@
 安全边界：只监听 127.0.0.1；写入路径固定（不接受请求里带路径）；不外传任何数据。
 """
 import argparse
+import hashlib
 import json
 import os
 import re
+import socket
 import sys
 import tempfile
 import time
@@ -34,6 +36,12 @@ from eval.human_review.build_packet import (  # noqa: E402
 ITEMS_DIR = ROOT / "results" / "human_review" / "items"
 SCEN_DIR = ROOT / "results" / "scenarios"
 REVIEWS_PATH = ROOT / "results" / "human_review" / "reviews.json"
+
+# 条目 id → 「擦之前」那一版的路径（派生件：带硬字幕）。
+# 启动时填好，用来在页面上并排给评审看「擦之前 vs 擦之后」。
+# 人评第三轮四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」——
+# 只给擦除后的成片，评审根本不知道该看哪儿。并排放对照才是能评的东西。
+BEFORE: dict = {}
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -105,6 +113,7 @@ HTML = r"""<!DOCTYPE html>
   <h1>人评打分台</h1>
   <span class="pill" id="prog">已评 0 / 0</span>
   <span class="hint" id="draftTag"></span>
+  <span class="pill" id="fpTag" title="本页加载的条目表指纹"></span>
   <span class="bar"></span>
   <button id="reload">重新载入</button>
   <button id="copy">复制 JSON</button>
@@ -194,7 +203,11 @@ function render(){
     var card=document.createElement('div'); card.className='card';
     card.innerHTML='<h2>'+it.id+groupTag+'<span class="tag">'+(it.difficulty_type||'')+'</span>'+title+'</h2>'+
       '<div class="grid">'+
-      '<video controls preload="metadata" src="'+mediaUrl+'"></video>'+
+      '<div><div class="hint">成片（已擦除）</div><video controls preload="metadata" src="'+mediaUrl+'"></video></div>'+
+      (it.derived ? '<div><div class="hint">擦之前（含硬字幕，用来对照看擦了什么）</div>'+
+        '<video controls preload="metadata" src="/media/'+encodeURIComponent(it.id)+'__before.mp4?v='+DATA.ver+'"></video></div>' : '')+
+      (it.zoom ? '<div><div class="hint">放大对照（左=擦之前，右=擦之后）</div>'+
+        '<video controls preload="metadata" src="/media/'+encodeURIComponent(it.id)+'__zoom.mp4?v='+DATA.ver+'"></video></div>' : '')+
       '<div class="meta">'+
       '<div class="hint">'+(it.auto_note||"自动指标只作参考列，判定权在 overall。")+'</div>'+
       (refRows? '<table>'+refRows+'</table>':'')+
@@ -227,6 +240,7 @@ function progress(){
   var n=DATA.items.filter(isFilled).length;
   document.getElementById('prog').textContent='已评 '+n+' / '+DATA.items.length;
   document.getElementById('draftTag').textContent = draft() ? '有本地草稿（尚未写入文件）' : '';
+  document.getElementById('fpTag').textContent = '条目表 '+(DATA.items_fp||'?');
 }
 
 function payload(){
@@ -262,12 +276,20 @@ render();
 
 
 def build_html(items: list, reviews: dict) -> str:
+    # 条目表的指纹摘要：页面顶上要能看出「我现在看的是哪一版条目」。
+    # 2026-12-01 出过一次事故 —— 8765 端口上同时活了两个进程（旧的加载旧条目表），
+    # 浏览器随机命中旧的，打分被写上过期指纹。页面上把这串摘要显示出来，
+    # 人一眼就能发现「这页的条目表不是当前那版」。
+    digest = hashlib.sha256(
+        "|".join(str(it.get("fingerprint") or "") for it in items).encode("utf-8")
+    ).hexdigest()[:8]
     payload = {
         "ver": int(time.time()),   # 换过片源时用版本号破浏览器缓存
+        "items_fp": digest,
         "items": [
             {k: it.get(k) for k in ("id", "title", "group", "dims", "difficulty_type",
                                     "metrics", "reference", "segments", "cost", "auto_note",
-                                    "fingerprint")}
+                                    "fingerprint", "master", "derived", "zoom")}
             for it in items
         ],
         "reviews": reviews,
@@ -288,6 +310,12 @@ class Handler(SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path.startswith("/media/"):
             name = os.path.basename(path)
+            # 「擦之前」对照视频：/media/<id>__before.mp4 → 条目里的 derived 文件
+            if name.endswith("__before.mp4"):
+                fp = BEFORE.get(name[:-len("__before.mp4")])
+                if fp and fp.is_file():
+                    return self._serve_media(fp)
+                return super().send_head()
             fp = ITEMS_DIR / name
             if not fp.is_file():
                 # B 组成片直接引用 results/scenarios/<id>/final.mp4（不复制大文件）
@@ -396,6 +424,13 @@ def main():
     items = collect_items(Path(args.items))
     if not items:
         sys.exit(f"没读到条目：{args.items}（先跑 make_items.py）")
+    BEFORE.clear()
+    for it in items:
+        m = it.get("derived")
+        if m:
+            p = ROOT / m
+            if p.is_file():
+                BEFORE[it["id"]] = p
     reviews = load_json(REVIEWS_PATH, {})
     # 片段换过版本 → 旧打分不能继续用（id 不变但画面变了）。
     # 作废的搬到 reviews.stale.json 留痕，不静默丢。
@@ -425,6 +460,21 @@ def main():
                 return
             super().do_GET()
 
+    # 端口占用必须**硬拦**：Windows 上 `allow_reuse_address` 让两个进程 bind
+    # 同一个端口都成功，浏览器随机命中其中一个 —— 2026-12-01 就因为这样，
+    # 用户在旧条目表的页面里打了一轮分，指纹全是过期的。
+    # 这里在 bind 之前先探一下：有人在听就直接退出并说清楚该杀谁。
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(1.0)
+        if probe.connect_ex(("127.0.0.1", args.port)) == 0:
+            sys.exit(
+                f"端口 {args.port} 已经被别的进程占着（多半是上一次没关的人评台）。\n"
+                f"先杀掉它再起：\n"
+                f"  powershell -Command \"Get-CimInstance Win32_Process -Filter "
+                f"\\\"Name='python.exe'\\\" | ? {{ $_.CommandLine -like '*review_ui*' }} "
+                f"| % {{ Stop-Process -Id $_.ProcessId -Force }}\"\n"
+                f"或者换个端口：--port {args.port + 1}"
+            )
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), H)
     url = f"http://127.0.0.1:{args.port}/"
     print(f"人评打分台：{url}")
