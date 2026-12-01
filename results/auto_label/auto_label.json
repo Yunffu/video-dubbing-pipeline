@@ -1,0 +1,1737 @@
+{
+  "generated_at": "2026-12-01T00:38:35",
+  "model": "deepseek-flash",
+  "offline": false,
+  "labels": {
+    "M1_01__hard_sub_bottom": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 0
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 2
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "bottom",
+          "votes": {
+            "bottom": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      }
+    },
+    "M1_01__hard_sub_face": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "no",
+            "faces": 0
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 2
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "middle",
+          "votes": {
+            "middle": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "yes",
+          "votes": {
+            "no": 1,
+            "yes": 2
+          },
+          "agreement": 0.667
+        }
+      }
+    },
+    "M1_02__hard_sub_bottom": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "bottom",
+          "votes": {
+            "bottom": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      }
+    },
+    "M1_02__hard_sub_face": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 320,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "middle",
+          "votes": {
+            "middle": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        }
+      }
+    },
+    "M1_04__hard_sub_bottom": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "bottom",
+          "votes": {
+            "bottom": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      }
+    },
+    "M1_04__hard_sub_face": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 312,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "middle",
+          "votes": {
+            "middle": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "yes",
+          "votes": {
+            "yes": 2,
+            "no": 1
+          },
+          "agreement": 0.667
+        }
+      }
+    },
+    "M3_01__hard_sub_bottom": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "bottom",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "bottom",
+          "votes": {
+            "bottom": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      }
+    },
+    "M3_01__hard_sub_face": {
+      "frames": 3,
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "yes",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "has_subtitle": "yes",
+            "subtitle_position": "middle",
+            "over_face": "no",
+            "faces": 1
+          },
+          "usage": {
+            "prompt": 326,
+            "completion": 30
+          }
+        }
+      ],
+      "aggregate": {
+        "has_subtitle": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "subtitle_position": {
+          "value": "middle",
+          "votes": {
+            "middle": 3
+          },
+          "agreement": 1.0
+        },
+        "over_face": {
+          "value": "yes",
+          "votes": {
+            "yes": 2,
+            "no": 1
+          },
+          "agreement": 0.667
+        }
+      }
+    }
+  },
+  "erase_qc": {
+    "M1_01__hard_sub_bottom": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面为纯黑，无任何字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部横贯整幅的模糊条带明显是擦除字幕留下的拼接贴片，且覆盖范围远超字幕本身，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且产生严重涂抹伪影，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "no": 1,
+            "yes": 2
+          },
+          "agreement": 0.667
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "no": 1,
+            "yes": 2
+          },
+          "agreement": 0.667
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "yes": 1,
+            "no": 2
+          },
+          "agreement": 0.667
+        }
+      },
+      "reasons": [
+        "画面为纯黑，无任何字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
+        "画面底部横贯整幅的模糊条带明显是擦除字幕留下的拼接贴片，且覆盖范围远超字幕本身，无法直接交付。",
+        "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且产生严重涂抹伪影，无法直接交付。"
+      ],
+      "human": {
+        "erase": 3,
+        "overall": 3,
+        "note": "擦除效果像两块毛玻璃拼接效果，有点宽，有时候影响画面（会拉长画面）"
+      }
+    },
+    "M1_01__hard_sub_face": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面为纯黑背景，仅中央有微小白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面干净，未见字幕残留或明显擦除痕迹，可直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "yes",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "no",
+            "deliverable": "no",
+            "reason": "人物面部及背景处仍可见明显的字幕字形残留和模糊擦除痕迹，画面不干净。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 2,
+            "yes": 1
+          },
+          "agreement": 0.667
+        },
+        "patch_artifact": {
+          "value": "no",
+          "votes": {
+            "no": 2,
+            "yes": 1
+          },
+          "agreement": 0.667
+        },
+        "erase_region_too_wide": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "yes",
+          "votes": {
+            "yes": 2,
+            "no": 1
+          },
+          "agreement": 0.667
+        }
+      },
+      "reasons": [
+        "画面为纯黑背景，仅中央有微小白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
+        "画面干净，未见字幕残留或明显擦除痕迹，可直接交付。",
+        "人物面部及背景处仍可见明显的字幕字形残留和模糊擦除痕迹，画面不干净。"
+      ],
+      "human": {
+        "erase": 3,
+        "overall": 1,
+        "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+      }
+    },
+    "M1_02__hard_sub_bottom": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部存在大面积模糊色块，且擦除范围明显过宽，覆盖了人物腿部及地面区域，无法直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "画面底部存在大面积模糊色块，且擦除范围明显过宽，覆盖了人物腿部及地面区域，无法直接交付。",
+        "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。",
+        "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。"
+      ],
+      "human": {
+        "erase": 2,
+        "overall": 2,
+        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+      }
+    },
+    "M1_02__hard_sub_face": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面中下部存在明显的横向模糊拼接带，且擦除范围过宽，破坏了人物腿部及地面的自然纹理。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物面部被大面积模糊处理，且擦除区域明显过宽，产生明显拼接痕迹，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "画面中下部存在明显的横向模糊拼接带，且擦除范围过宽，破坏了人物腿部及地面的自然纹理。",
+        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
+        "人物面部被大面积模糊处理，且擦除区域明显过宽，产生明显拼接痕迹，无法直接交付。"
+      ],
+      "human": {
+        "erase": 2,
+        "overall": 1,
+        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+      }
+    },
+    "M1_04__hard_sub_bottom": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕本身，且该区域纹理严重失真，无法直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部横贯整幅的宽条状区域出现明显模糊与拼接痕迹，擦除范围远超字幕本身，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面底部横贯整幅的宽条带被严重模糊涂抹，明显超出字幕范围且呈毛玻璃状拼接痕迹，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕本身，且该区域纹理严重失真，无法直接交付。",
+        "画面底部横贯整幅的宽条状区域出现明显模糊与拼接痕迹，擦除范围远超字幕本身，无法直接交付。",
+        "画面底部横贯整幅的宽条带被严重模糊涂抹，明显超出字幕范围且呈毛玻璃状拼接痕迹，无法直接交付。"
+      ],
+      "human": {
+        "erase": 3,
+        "overall": 2,
+        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+      }
+    },
+    "M1_04__hard_sub_face": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
+        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
+        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+      ],
+      "human": {
+        "erase": 2,
+        "overall": 1,
+        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+      }
+    },
+    "M3_01__hard_sub_bottom": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面下方存在大面积横向模糊拼接块，擦除范围远超字幕区域且明显破坏背景，无法直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面下方存在大面积模糊色块，明显是擦除范围过宽且修复算法留下的拼接痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面下方存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且处理痕迹严重，无法直接交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "画面下方存在大面积横向模糊拼接块，擦除范围远超字幕区域且明显破坏背景，无法直接交付。",
+        "画面下方存在大面积模糊色块，明显是擦除范围过宽且修复算法留下的拼接痕迹，无法直接交付。",
+        "画面下方存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且处理痕迹严重，无法直接交付。"
+      ],
+      "human": {
+        "erase": 3,
+        "overall": 2,
+        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+      }
+    },
+    "M3_01__hard_sub_face": {
+      "per_frame": [
+        {
+          "frame": 0,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物胸前有一块横跨整个画面的明显矩形模糊拼接块，擦除范围远大于字幕区域，且存在严重色块与拼接缝，无法直接交付。"
+          }
+        },
+        {
+          "frame": 1,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "画面中部横贯一条宽大的模糊拼接带，明显宽于原字幕区域，且存在严重涂抹痕迹，无法直接交付。"
+          }
+        },
+        {
+          "frame": 2,
+          "answer": {
+            "residual_subtitle": "no",
+            "patch_artifact": "yes",
+            "erase_region_too_wide": "yes",
+            "deliverable": "no",
+            "reason": "人物头部和肩部区域出现大面积模糊矩形拼接块，擦除范围远超字幕区域，画面严重失真无法交付。"
+          }
+        }
+      ],
+      "aggregate": {
+        "residual_subtitle": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        },
+        "patch_artifact": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "erase_region_too_wide": {
+          "value": "yes",
+          "votes": {
+            "yes": 3
+          },
+          "agreement": 1.0
+        },
+        "deliverable": {
+          "value": "no",
+          "votes": {
+            "no": 3
+          },
+          "agreement": 1.0
+        }
+      },
+      "reasons": [
+        "人物胸前有一块横跨整个画面的明显矩形模糊拼接块，擦除范围远大于字幕区域，且存在严重色块与拼接缝，无法直接交付。",
+        "画面中部横贯一条宽大的模糊拼接带，明显宽于原字幕区域，且存在严重涂抹痕迹，无法直接交付。",
+        "人物头部和肩部区域出现大面积模糊矩形拼接块，擦除范围远超字幕区域，画面严重失真无法交付。"
+      ],
+      "human": {
+        "erase": 2,
+        "overall": 1,
+        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+      }
+    }
+  },
+  "judge": {
+    "S1_02": {
+      "judge": {
+        "segments": [
+          {
+            "index": 1,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "译文准确，表达自然"
+          },
+          {
+            "index": 2,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "剧名处理可，语句通顺"
+          },
+          {
+            "index": 3,
+            "faithful": 3.0,
+            "natural": 3.0,
+            "subtitle_fit": 3.0,
+            "note": "“试验”疑为“饰演”误译"
+          },
+          {
+            "index": 4,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "简洁准确"
+          },
+          {
+            "index": 5,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "自然流畅"
+          },
+          {
+            "index": 6,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "口语化贴切"
+          },
+          {
+            "index": 7,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "简洁自然"
+          },
+          {
+            "index": 8,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "“百分之九十多”略冗余"
+          },
+          {
+            "index": 9,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "准确自然"
+          },
+          {
+            "index": 10,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "口语填充词处理可"
+          },
+          {
+            "index": 11,
+            "faithful": 3.0,
+            "natural": 3.0,
+            "subtitle_fit": 3.0,
+            "note": "“機率”译法生硬费解"
+          },
+          {
+            "index": 12,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "自然"
+          },
+          {
+            "index": 13,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "准确流畅"
+          }
+        ],
+        "overall": 4.0,
+        "segment_mean": 4.385,
+        "note": "整体质量良好，个别处需润色",
+        "parsed_segments": 13
+      },
+      "usage": {
+        "prompt": 558,
+        "completion": 191
+      }
+    },
+    "S1_03": {
+      "judge": {
+        "segments": [
+          {
+            "index": 1,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "问句通顺，忠实"
+          },
+          {
+            "index": 2,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "语义准确，略生硬"
+          },
+          {
+            "index": 3,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "自然准确"
+          },
+          {
+            "index": 4,
+            "faithful": 3.0,
+            "natural": 3.0,
+            "subtitle_fit": 3.0,
+            "note": "“年仅”疑为错字，译文尚可"
+          },
+          {
+            "index": 5,
+            "faithful": 3.0,
+            "natural": 3.0,
+            "subtitle_fit": 3.0,
+            "note": "中文原句不完整，译文直译"
+          },
+          {
+            "index": 6,
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "人名译法可，基本忠实"
+          },
+          {
+            "index": 7,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "自然通顺"
+          },
+          {
+            "index": 8,
+            "faithful": 3.0,
+            "natural": 3.0,
+            "subtitle_fit": 3.0,
+            "note": "“中心中心”重复，译文照译"
+          },
+          {
+            "index": 9,
+            "faithful": 2.0,
+            "natural": 2.0,
+            "subtitle_fit": 2.0,
+            "note": "原句疑有误，译文难懂"
+          }
+        ],
+        "overall": 3.0,
+        "segment_mean": 3.667,
+        "note": "部分原句有误，译文需校订",
+        "parsed_segments": 9
+      },
+      "usage": {
+        "prompt": 396,
+        "completion": 158
+      }
+    },
+    "S2_01": {
+      "judge": {
+        "segments": [
+          {
+            "index": 1,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "准确通顺"
+          },
+          {
+            "index": 2,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "自然"
+          },
+          {
+            "index": 3,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "简洁准确"
+          },
+          {
+            "index": 4,
+            "faithful": 5.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "“相继增设”略增义"
+          },
+          {
+            "index": 5,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "准确"
+          }
+        ],
+        "overall": 5.0,
+        "segment_mean": 4.867,
+        "note": "整体翻译准确流畅，字幕适配良好",
+        "parsed_segments": 5
+      },
+      "usage": {
+        "prompt": 331,
+        "completion": 72
+      }
+    },
+    "S2_03": {
+      "judge": {
+        "segments": [
+          {
+            "index": 1,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "准确通顺"
+          },
+          {
+            "index": 2,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 4.0,
+            "note": "自然，略长"
+          },
+          {
+            "index": 3,
+            "faithful": 5.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "忠实，稍生硬"
+          },
+          {
+            "index": 4,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 4.0,
+            "note": "准确，断句可"
+          },
+          {
+            "index": 5,
+            "faithful": 5.0,
+            "natural": 5.0,
+            "subtitle_fit": 5.0,
+            "note": "流畅准确"
+          }
+        ],
+        "overall": 5.0,
+        "segment_mean": 4.733,
+        "note": "整体质量高，个别断句可优化",
+        "parsed_segments": 5
+      },
+      "usage": {
+        "prompt": 379,
+        "completion": 78
+      }
+    }
+  },
+  "cost_by_task": {
+    "all": {
+      "calls": 52,
+      "prompt_tokens": 18224,
+      "completion_tokens": 2863
+    }
+  },
+  "cost": {
+    "calls": 52,
+    "prompt_tokens": 18224,
+    "completion_tokens": 2863,
+    "usd": 0.0044514,
+    "basis": "api-docs.deepseek.com/quick_start/pricing（2026-11-25 核实）",
+    "peak": false
+  },
+  "agreement": {
+    "label_vs_rule": {
+      "rows": {
+        "M1_01__hard_sub_bottom": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "bottom",
+            "rule": "bottom",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "no",
+            "rule": "no",
+            "agree": true
+          }
+        },
+        "M1_01__hard_sub_face": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "middle",
+            "rule": "middle",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          }
+        },
+        "M1_02__hard_sub_bottom": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "bottom",
+            "rule": "bottom",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "no",
+            "rule": "no",
+            "agree": true
+          }
+        },
+        "M1_02__hard_sub_face": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "middle",
+            "rule": "middle",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          }
+        },
+        "M1_04__hard_sub_bottom": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "bottom",
+            "rule": "bottom",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "no",
+            "rule": "no",
+            "agree": true
+          }
+        },
+        "M1_04__hard_sub_face": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "middle",
+            "rule": "middle",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          }
+        },
+        "M3_01__hard_sub_bottom": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "bottom",
+            "rule": "bottom",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "no",
+            "rule": "no",
+            "agree": true
+          }
+        },
+        "M3_01__hard_sub_face": {
+          "has_subtitle": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          },
+          "subtitle_position": {
+            "vlm": "middle",
+            "rule": "middle",
+            "agree": true
+          },
+          "over_face": {
+            "vlm": "yes",
+            "rule": "yes",
+            "agree": true
+          }
+        }
+      },
+      "summary": {
+        "has_subtitle": {
+          "n": 8,
+          "agree": 8,
+          "rate": 1.0
+        },
+        "subtitle_position": {
+          "n": 8,
+          "agree": 8,
+          "rate": 1.0
+        },
+        "over_face": {
+          "n": 8,
+          "agree": 8,
+          "rate": 1.0
+        }
+      }
+    },
+    "erase_vs_human": {
+      "rows": {
+        "M1_01__hard_sub_bottom": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 3,
+          "human_overall": 3,
+          "agree": false,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "擦除效果像两块毛玻璃拼接效果，有点宽，有时候影响画面（会拉长画面）"
+        },
+        "M1_01__hard_sub_face": {
+          "vlm_patch_artifact": "no",
+          "vlm_too_wide": "no",
+          "vlm_deliverable": "yes",
+          "human_erase": 3,
+          "human_overall": 1,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": true,
+          "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+        },
+        "M1_02__hard_sub_bottom": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 2,
+          "human_overall": 2,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        },
+        "M1_02__hard_sub_face": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 2,
+          "human_overall": 1,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        },
+        "M1_04__hard_sub_bottom": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 3,
+          "human_overall": 2,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        },
+        "M1_04__hard_sub_face": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 2,
+          "human_overall": 1,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        },
+        "M3_01__hard_sub_bottom": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 3,
+          "human_overall": 2,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        },
+        "M3_01__hard_sub_face": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "yes",
+          "vlm_deliverable": "no",
+          "human_erase": 2,
+          "human_overall": 1,
+          "agree": true,
+          "agree_artifact": true,
+          "human_says_artifact": true,
+          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        }
+      },
+      "summary": {
+        "n": 8,
+        "agree": 6,
+        "rate": 0.75,
+        "artifact_n": 8,
+        "artifact_agree": 7,
+        "artifact_rate": 0.875,
+        "criteria": {
+          "C1 可交付性": "人评 overall ≤2  vs  VLM deliverable=no",
+          "C2 修补痕迹": "人评原话含「毛玻璃/太宽/挡住/拼接」 vs  VLM patch_artifact=yes"
+        }
+      }
+    },
+    "judge_vs_human": {
+      "rows": {
+        "S1_02": {
+          "judge_overall": 4.0,
+          "human_style": 4,
+          "human_overall": 4,
+          "reasons": "整体质量良好，个别处需润色"
+        },
+        "S1_03": {
+          "judge_overall": 3.0,
+          "human_style": 4,
+          "human_overall": 3,
+          "reasons": "部分原句有误，译文需校订"
+        },
+        "S2_01": {
+          "judge_overall": 5.0,
+          "human_style": 4,
+          "human_overall": 3,
+          "reasons": "整体翻译准确流畅，字幕适配良好"
+        },
+        "S2_03": {
+          "judge_overall": 5.0,
+          "human_style": 2,
+          "human_overall": 1,
+          "reasons": "整体质量高，个别断句可优化"
+        }
+      },
+      "n": 4,
+      "spearman": -0.544,
+      "note": "n 很小（4 条），秩相关只看方向，不作统计结论"
+    }
+  }
+}
