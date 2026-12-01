@@ -49,8 +49,9 @@
 - [x] 端到端跑通（`results/scenarios/*/final.mp4`，4 次真实 DeepSeek 调用）
 - [x] 字幕擦除：OpenCV inpaint（方案 A）落地 + LaMa ONNX（方案 B）对照
 - [x] 评测层（`eval/runner.py` 跑分 + 回归 diff + 人评工作台 + 成本账单）
-- [x] **QA 门禁**（`spec/qa.yaml` 18 条准入规则 + `eval/qa_gate.py`：48 个主体 → PASS 40 / HOLD 4 / REJECT 4）
-- [x] **VLM 自动打标 / 自动质检**（`eval/auto_label.py`：画面打标 vs 规则标签 8/8；擦除质检 vs 人评 C1 6/8、C2 7/8）
+- [x] **QA 门禁**（`spec/qa.yaml` 18 条准入规则 + `eval/qa_gate.py`：48 个主体 → PASS 43 / HOLD 1 / REJECT 4）
+- [x] **VLM 自动打标 / 自动质检**（`eval/auto_label.py`：画面打标 vs 规则标签 8/8；擦除质检 vs 人评 C1 1/8、C2 1/8
+      —— **旧数字 6/8、7/8 已 stale（11-30 旧片段），本轮 0 条负样本 → 判据侧为空，不是模型退化**）
 - [x] **训练对导出**（`scripts/export_train_pairs.py` + `pipeline/inpaint/dataset.py`：
       8 case → 64 个 `(masked, mask, GT)` 三元组，按**母版**划分、附膨胀版 mask）
 - [x] 抗压与降级（7/7 故障注入 PASS：断网 / 401 / 429 / 5xx / 媒体损坏）
@@ -65,9 +66,13 @@
 - [x] 掩膜参数灌参（`text-hysteresis-v3`）：13 臂 × 8 case 扫描 →
       thr 32 + 膨胀封顶 4px，**字边残留 −17.6%**、面积 −1.1%、PSNR −0.07 dB、召回不变
 - [ ] 压脸字幕的人脸重建：字块横跨人脸，经典 inpainting 必然挖掉人脸 → 需人工重绘或生成式引擎（LaMa 实测互有胜负）
-- [ ] 人评对新版片段重新打分（≥4 条达标样本后，阈值才能叫「人眼标定值」）
-      （**当前状态**：12 条新片段已出包待打分，`reviews.json` 已清空、`thresholds.json` 已删除，
-      打分后重跑 `build_packet.py summarize` 重新生成阈值）
+- [x] 人评对新片段重新打分（2026-12-01 16:4x 完成）：12 条全评、指纹全对、**0 条 stale**
+      → `results/human_review/thresholds.json`：`source=human`、已评 12 / 未评 0
+      （整体分 3 分 1 条 / 4 分 10 条 / 5 分 1 条）
+- [ ] 阈值仍**不能叫「人眼标定值」**：本轮 **0 条负样本**（`overall ≤2` 一条都没有），
+      反推出来的 `good_min` 只是「达标样本的最低水平」，`candidate` 全 `null`、`separable` 全 `false`
+      （限制由 `build_packet.py` 自动写进 `thresholds.json` 的 `caveats`）
+      → 要拿到可用阈值候选，必须先评出整体不可接受（≤2 分）的样本
 
 ## 项目结构
 
@@ -205,7 +210,7 @@ python eval/qa_gate.py                 # 报告 results/qa/qa_report.json + resu
 python tests/test_qa_gate.py           # 门禁的离线断言（38 条）
 
 # 15) VLM 自动打标 / 擦除质检 / 译文预评分（要密钥；--offline 用本地桩不花钱）
-python eval/auto_label.py --task all   # 52 次调用 ≈ $0.0045
+python eval/auto_label.py --task all   # 52 次调用 ≈ $0.0087（峰值价）
 python tests/test_auto_label.py        # 解析层与一致率口径的离线断言（23 条）
 
 # 16) 训练对导出（masked / mask / GT 三元组，按母版划分）

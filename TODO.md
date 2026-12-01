@@ -122,6 +122,17 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   `summarize` 拒绝空 reviews（「packet 或 reviews 缺失」），所以新阈值文件
   要等**用户在新片段上打分**后由 `build_packet.py summarize` 重新生成。
   → **待用户在新片段上打分** → 然后重跑 `eval/auto_label.py` 刷新 VLM 一致率 → `summarize` → 提交。
+- **进展（2026-12-01 16:4x，收尾完成）**：用户已在**新片段**上打完 12 条分
+  （指纹全对、**0 条 stale**）→ `build_packet.py summarize` 重新生成 `thresholds.json`：
+  `source=human`、已评 12 / 未评 0 / stale 0，整体分 3 分 1 条 / 4 分 10 条 / 5 分 1 条。
+  ⚠ **但阈值仍不能叫「人眼标定值」**：本轮 **0 条负样本**（`overall ≤2` 一条都没有），
+  反推只有正样本侧（`candidate` 全 `null`、`separable` 全 `false`），
+  限制由 `build_packet.py` 自动写进产物的 `caveats`。
+  `eval/auto_label.py` 已真跑重测（52 次调用 / $0.0086931 / 峰值价）：
+  画面打标仍 8/8；**C1/C2 从 6/8、7/8 掉到 1/8、1/8 是「判据退化」不是模型退化**
+  （人评侧 0 条负样本、0 条关键词；VLM 侧 7/8 判定未变）；Judge ρ −0.54 → **0.0**（n=4）。
+  QA 门禁重跑：PASS 40/HOLD 4/REJECT 4 → **PASS 43 / HOLD 1 / REJECT 4**。
+  旧数字（8/8、6/8、7/8、ρ=−0.54）已在文档里标 **stale，已重测**。
 
 ### ☐ 13. 术语一致性硬校验（人评「会晤」拼接感）
 
