@@ -112,6 +112,20 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - **验收判据**：`results/` 下有一份基线表 + `docs/notes/05-业务标准与阈值.md` 里
   写清「这是代理指标，不等于人评」。
 
+### ☐ 15. 数据分布 × 效果的分层分析（对应 需求 第 3、4 条，**交付前必做**）
+
+- 现象：需求 要「分析数据分布对模型效果的影响」「根据训练反馈优化数据配比与筛选策略」，
+  而本项目**这两块是空的**（全库 grep「配比/消融/数据分布」= 0 命中，无训练代码）。
+  已有的 R3/R14 对照实验都属于「构造方式」维度，不是「分布」维度。
+- 补法：**不训练也能做实**——把「效果」定义成代理指标（区内 PSNR/SSIM + 区外误伤硬约束 +
+  门禁可交付率），按 `area_bucket` × `difficulty_type` × 引擎 做分层，
+  复用 `export_train_pairs.py` + `dataset.py::area_buckets()` + `lama_onnx.py` + `eval/metrics.py`。
+- **验收判据**：产出 `results/dist_effect/{table.md,buckets.csv,conclusion.md}`，
+  能回答「该补哪类样本 / 扩到百条按什么比例采」，且结论里明写
+  「这是代理指标，不等于人评、不等于训练收益」。
+- 完整设计（自变量/因变量/统计口径/产出物/验收/讲解话术）：
+  **`docs/notes/18-数据分布与效果分析.md`**。
+
 ### ☐ 10. 翻译保真度守门（**目前无人做，等他提交后我来**）
 
 - 现象：`tgt == src`（翻译静默回退原文）**不触发任何失败**，退出码 0，成片看不出异常。
