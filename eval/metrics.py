@@ -161,7 +161,9 @@ def _agg(vals: list[float]) -> dict:
 def subtitle_erase_in_memory(derived: Path, master: Path,
                              mask_rows: tuple[int, int],
                              scheme: str = "opencv_telea",
-                             n_frames: int = 24) -> dict:
+                             n_frames: int = 24,
+                             mask_mode: str = "text",
+                             face_box: tuple | None = None) -> dict:
     """字幕擦除指标（**不落盘**，纯内存口径）。
 
     为什么不在评测时落盘：
@@ -195,6 +197,9 @@ def subtitle_erase_in_memory(derived: Path, master: Path,
     after_in, after_out, ssim_in = [], [], []
     untouched = []
     black_frames = 0
+    mask_areas = []
+    mask_mode_hist = {}
+    face_fills = []
 
     for i in idxs:
         cd.set(cv2.CAP_PROP_POS_FRAMES, int(i))
@@ -210,7 +215,22 @@ def subtitle_erase_in_memory(derived: Path, master: Path,
             black_frames += 1
             continue
         rect = _as_rect(mask_rows, w)
-        mask = se.make_mask_rect(h, w, *rect)
+        # 逐帧掩膜：text = 只圈住笔画（生产口径），rect = 整块矩形（旧口径，对照用）
+        mask, used = se.build_frame_mask(a, rect, mode=mask_mode)
+        mask_mode_hist[used] = mask_mode_hist.get(used, 0) + 1
+        mask_areas.append(float((mask > 0).mean()))
+        # 人脸被「实心掩膜」盖住的面积占比（face_box = [x,y,w,h]）
+        # 为什么换口径：旧口径是「擦除矩形与人脸框的重叠」，
+        # 而压脸字幕本来就压在人脸上 → 重叠必然很大，
+        # 这条规则测的是「掩膜是否是一整块实心地糊住脸」，
+        # 用**掩膜像素在人脸框里的填充率**才测得到。
+        if face_box:
+            fx, fy, fw, fh = [int(v) for v in face_box]
+            fx1, fy1 = min(fx + fw, w), min(fy + fh, h)
+            fx, fy = max(fx, 0), max(fy, 0)
+            if fx1 > fx and fy1 > fy:
+                sub = (mask[fy:fy1, fx:fx1] > 0)
+                face_fills.append(float(sub.mean()))
         out = se.inpaint_frame(a, mask, scheme)
 
         # 区外 = 掩膜补集。行带时是上下两条；矩形时多出左右两条。
@@ -248,6 +268,13 @@ def subtitle_erase_in_memory(derived: Path, master: Path,
         "delta": {"psnr_in_mask": round(agg_in["median"] - agg_base["median"], 3),
                   "psnr_out_mask": round(agg_out["median"] - agg_base_out["median"], 3)},
         "untouched_out_mask": _agg(untouched)["median"],
+        "mask_mode": mask_mode,
+        "mask_mode_hist": mask_mode_hist,
+        "mask_fallback_frames": mask_mode_hist.get("rect_fallback", 0),
+        "mask_no_text_frames": mask_mode_hist.get("no_text", 0),
+        "mask_area_ratio": round(sum(mask_areas) / len(mask_areas), 4) if mask_areas else None,
+        "mask_area_ratio_rect": round(((rect[2] - rect[0]) * (rect[3] - rect[1])) / max(w * h, 1), 4),
+        "face_fill_ratio": round(float(np.median(face_fills)), 4) if face_fills else None,
         "psnr_source": "in_memory（编码前，纯修补算法）",
         "agg_note": "主指标=中位数；近黑帧不计入（见函数 docstring）",
         "source": "合成 GT 法（母版即 GT）",

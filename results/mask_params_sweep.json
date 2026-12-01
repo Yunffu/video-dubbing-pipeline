@@ -1,0 +1,504 @@
+{
+  "what": "逐文字像素掩膜的参数扫描（生产实现，只覆盖参数）",
+  "params_of_production": {
+    "thr": 40,
+    "ds_rule": "max(3, 文字块高/14)",
+    "dil_rule": "max(2, 文字块高/40)"
+  },
+  "metrics": {
+    "area": "掩膜像素占全画幅比例",
+    "residue": "修完后比母版亮的像素数（字幕残留，越小越好）",
+    "psnr": "字幕区内对母版的 PSNR 中位数（dB）",
+    "recall": "掩膜盖住 oracle 字幕像素的比例"
+  },
+  "cases": {
+    "M1_01__hard_sub_bottom": {
+      "rect": [
+        0,
+        806,
+        1920,
+        1030
+      ],
+      "kind": "bottom",
+      "block_h": 224,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.113,
+          "residue": 11523.5,
+          "psnr": 16.77,
+          "recall": 1.0,
+          "sec": 6.0
+        },
+        "adaptive(thr30)": {
+          "area": 0.1214,
+          "residue": 13878.1,
+          "psnr": 16.93,
+          "recall": 1.0,
+          "sec": 3.6
+        },
+        "adaptive(thr25)": {
+          "area": 0.1258,
+          "residue": 14108.1,
+          "psnr": 17.06,
+          "recall": 1.0,
+          "sec": 3.6
+        },
+        "fixed ds8  thr40": {
+          "area": 0.104,
+          "residue": 10157.2,
+          "psnr": 17.39,
+          "recall": 0.998,
+          "sec": 3.4
+        },
+        "fixed ds16 thr40": {
+          "area": 0.113,
+          "residue": 11523.5,
+          "psnr": 16.77,
+          "recall": 1.0,
+          "sec": 3.6
+        },
+        "fixed ds24 thr40": {
+          "area": 0.1182,
+          "residue": 10685.9,
+          "psnr": 16.84,
+          "recall": 1.0,
+          "sec": 3.5
+        },
+        "fixed ds16 thr30": {
+          "area": 0.1214,
+          "residue": 13878.1,
+          "psnr": 16.93,
+          "recall": 1.0,
+          "sec": 3.5
+        }
+      }
+    },
+    "M1_01__hard_sub_face": {
+      "rect": [
+        745,
+        427,
+        1056,
+        480
+      ],
+      "kind": "face",
+      "block_h": 53,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0072,
+          "residue": 3300.0,
+          "psnr": 17.76,
+          "recall": 0.966,
+          "sec": 4.3
+        },
+        "adaptive(thr30)": {
+          "area": 0.0073,
+          "residue": 3304.9,
+          "psnr": 17.62,
+          "recall": 0.966,
+          "sec": 2.2
+        },
+        "adaptive(thr25)": {
+          "area": 0.0074,
+          "residue": 3305.5,
+          "psnr": 17.68,
+          "recall": 0.966,
+          "sec": 2.2
+        },
+        "fixed ds8  thr40": {
+          "area": 0.0074,
+          "residue": 3294.1,
+          "psnr": 17.47,
+          "recall": 0.966,
+          "sec": 2.1
+        },
+        "fixed ds16 thr40": {
+          "area": 0.0075,
+          "residue": 3311.0,
+          "psnr": 17.57,
+          "recall": 0.966,
+          "sec": 2.1
+        },
+        "fixed ds24 thr40": {
+          "area": 0.0076,
+          "residue": 3328.1,
+          "psnr": 17.69,
+          "recall": 0.966,
+          "sec": 2.2
+        },
+        "fixed ds16 thr30": {
+          "area": 0.0077,
+          "residue": 3340.8,
+          "psnr": 17.97,
+          "recall": 0.966,
+          "sec": 2.2
+        }
+      }
+    },
+    "M1_02__hard_sub_bottom": {
+      "rect": [
+        0,
+        1436,
+        1080,
+        1828
+      ],
+      "kind": "bottom",
+      "block_h": 392,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.1637,
+          "residue": 1331.1,
+          "psnr": 22.95,
+          "recall": 1.0,
+          "sec": 6.5
+        },
+        "adaptive(thr30)": {
+          "area": 0.1726,
+          "residue": 1331.1,
+          "psnr": 22.84,
+          "recall": 1.0,
+          "sec": 4.5
+        },
+        "adaptive(thr25)": {
+          "area": 0.1788,
+          "residue": 1331.1,
+          "psnr": 22.67,
+          "recall": 1.0,
+          "sec": 4.6
+        },
+        "fixed ds8  thr40": {
+          "area": 0.1591,
+          "residue": 13276.1,
+          "psnr": 16.96,
+          "recall": 0.999,
+          "sec": 4.4
+        },
+        "fixed ds16 thr40": {
+          "area": 0.1604,
+          "residue": 1331.1,
+          "psnr": 23.72,
+          "recall": 1.0,
+          "sec": 4.3
+        },
+        "fixed ds24 thr40": {
+          "area": 0.162,
+          "residue": 1331.1,
+          "psnr": 23.48,
+          "recall": 1.0,
+          "sec": 4.4
+        },
+        "fixed ds16 thr30": {
+          "area": 0.1689,
+          "residue": 1331.1,
+          "psnr": 23.76,
+          "recall": 1.0,
+          "sec": 4.5
+        }
+      }
+    },
+    "M1_02__hard_sub_face": {
+      "rect": [
+        239,
+        965,
+        640,
+        1027
+      ],
+      "kind": "face",
+      "block_h": 62,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0098,
+          "residue": 1334.9,
+          "psnr": 23.43,
+          "recall": 0.999,
+          "sec": 4.1
+        },
+        "adaptive(thr30)": {
+          "area": 0.0101,
+          "residue": 1334.9,
+          "psnr": 23.4,
+          "recall": 0.999,
+          "sec": 2.3
+        },
+        "adaptive(thr25)": {
+          "area": 0.0104,
+          "residue": 1334.9,
+          "psnr": 22.68,
+          "recall": 0.999,
+          "sec": 2.1
+        },
+        "fixed ds8  thr40": {
+          "area": 0.0105,
+          "residue": 1334.9,
+          "psnr": 21.31,
+          "recall": 0.999,
+          "sec": 2.1
+        },
+        "fixed ds16 thr40": {
+          "area": 0.0107,
+          "residue": 1334.9,
+          "psnr": 20.67,
+          "recall": 0.999,
+          "sec": 2.1
+        },
+        "fixed ds24 thr40": {
+          "area": 0.011,
+          "residue": 1334.9,
+          "psnr": 20.28,
+          "recall": 0.999,
+          "sec": 2.1
+        },
+        "fixed ds16 thr30": {
+          "area": 0.011,
+          "residue": 1334.9,
+          "psnr": 20.84,
+          "recall": 0.999,
+          "sec": 2.1
+        }
+      }
+    },
+    "M1_04__hard_sub_bottom": {
+      "rect": [
+        0,
+        536,
+        1280,
+        688
+      ],
+      "kind": "bottom",
+      "block_h": 152,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.1641,
+          "residue": 250.1,
+          "psnr": 17.07,
+          "recall": 1.0,
+          "sec": 3.2
+        },
+        "adaptive(thr30)": {
+          "area": 0.1817,
+          "residue": 250.1,
+          "psnr": 16.9,
+          "recall": 1.0,
+          "sec": 2.3
+        },
+        "adaptive(thr25)": {
+          "area": 0.1891,
+          "residue": 250.1,
+          "psnr": 16.8,
+          "recall": 1.0,
+          "sec": 2.3
+        },
+        "fixed ds8  thr40": {
+          "area": 0.1565,
+          "residue": 250.1,
+          "psnr": 17.5,
+          "recall": 0.998,
+          "sec": 2.2
+        },
+        "fixed ds16 thr40": {
+          "area": 0.1682,
+          "residue": 250.1,
+          "psnr": 16.6,
+          "recall": 1.0,
+          "sec": 2.2
+        },
+        "fixed ds24 thr40": {
+          "area": 0.1772,
+          "residue": 250.1,
+          "psnr": 16.17,
+          "recall": 1.0,
+          "sec": 2.3
+        },
+        "fixed ds16 thr30": {
+          "area": 0.1868,
+          "residue": 250.1,
+          "psnr": 16.19,
+          "recall": 1.0,
+          "sec": 2.4
+        }
+      }
+    },
+    "M1_04__hard_sub_face": {
+      "rect": [
+        478,
+        259,
+        772,
+        306
+      ],
+      "kind": "face",
+      "block_h": 47,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0135,
+          "residue": 253.4,
+          "psnr": 19.28,
+          "recall": 1.0,
+          "sec": 2.2
+        },
+        "adaptive(thr30)": {
+          "area": 0.0139,
+          "residue": 253.4,
+          "psnr": 18.53,
+          "recall": 1.0,
+          "sec": 1.2
+        },
+        "adaptive(thr25)": {
+          "area": 0.0141,
+          "residue": 253.4,
+          "psnr": 17.84,
+          "recall": 1.0,
+          "sec": 1.2
+        },
+        "fixed ds8  thr40": {
+          "area": 0.0139,
+          "residue": 253.4,
+          "psnr": 18.03,
+          "recall": 1.0,
+          "sec": 1.1
+        },
+        "fixed ds16 thr40": {
+          "area": 0.0142,
+          "residue": 253.4,
+          "psnr": 18.02,
+          "recall": 1.0,
+          "sec": 1.1
+        },
+        "fixed ds24 thr40": {
+          "area": 0.0142,
+          "residue": 253.4,
+          "psnr": 18.08,
+          "recall": 1.0,
+          "sec": 1.2
+        },
+        "fixed ds16 thr30": {
+          "area": 0.0143,
+          "residue": 253.4,
+          "psnr": 17.01,
+          "recall": 1.0,
+          "sec": 1.1
+        }
+      }
+    },
+    "M3_01__hard_sub_bottom": {
+      "rect": [
+        0,
+        332,
+        654,
+        460
+      ],
+      "kind": "bottom",
+      "block_h": 128,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.1649,
+          "residue": 152.1,
+          "psnr": 24.1,
+          "recall": 1.0,
+          "sec": 1.1
+        },
+        "adaptive(thr30)": {
+          "area": 0.1711,
+          "residue": 162.9,
+          "psnr": 23.75,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "adaptive(thr25)": {
+          "area": 0.1751,
+          "residue": 166.9,
+          "psnr": 23.52,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "fixed ds8  thr40": {
+          "area": 0.1615,
+          "residue": 57.2,
+          "psnr": 25.16,
+          "recall": 1.0,
+          "sec": 0.7
+        },
+        "fixed ds16 thr40": {
+          "area": 0.1747,
+          "residue": 34.3,
+          "psnr": 21.79,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "fixed ds24 thr40": {
+          "area": 0.1747,
+          "residue": 34.3,
+          "psnr": 21.97,
+          "recall": 1.0,
+          "sec": 0.8
+        },
+        "fixed ds16 thr30": {
+          "area": 0.1854,
+          "residue": 34.3,
+          "psnr": 21.49,
+          "recall": 1.0,
+          "sec": 0.8
+        }
+      }
+    },
+    "M3_01__hard_sub_face": {
+      "rect": [
+        142,
+        124,
+        494,
+        179
+      ],
+      "kind": "face",
+      "block_h": 55,
+      "arms": {
+        "adaptive(thr40)  ← 生产口径": {
+          "area": 0.0523,
+          "residue": 54.4,
+          "psnr": 25.44,
+          "recall": 0.999,
+          "sec": 0.8
+        },
+        "adaptive(thr30)": {
+          "area": 0.0531,
+          "residue": 54.4,
+          "psnr": 25.03,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "adaptive(thr25)": {
+          "area": 0.0535,
+          "residue": 54.4,
+          "psnr": 25.13,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "fixed ds8  thr40": {
+          "area": 0.0542,
+          "residue": 54.4,
+          "psnr": 24.17,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "fixed ds16 thr40": {
+          "area": 0.0545,
+          "residue": 54.4,
+          "psnr": 22.8,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "fixed ds24 thr40": {
+          "area": 0.0546,
+          "residue": 54.4,
+          "psnr": 22.96,
+          "recall": 0.999,
+          "sec": 0.4
+        },
+        "fixed ds16 thr30": {
+          "area": 0.0552,
+          "residue": 54.4,
+          "psnr": 23.85,
+          "recall": 0.999,
+          "sec": 0.4
+        }
+      }
+    }
+  }
+}

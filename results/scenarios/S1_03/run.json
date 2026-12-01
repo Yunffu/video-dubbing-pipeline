@@ -9,14 +9,23 @@
       "engine": "opencv_telea",
       "frames": 700,
       "fps": 25.0,
-      "elapsed_ms": 51322,
+      "elapsed_ms": 22202,
       "rect": [
         0,
         332,
         854,
         436
       ],
-      "output": "results/scenarios/S1_03/erased.mp4"
+      "output": "results/scenarios/S1_03/erased.mp4",
+      "mask_mode": "text",
+      "mask_mode_hist": {
+        "text": 639,
+        "no_text": 61
+      },
+      "mask_fallback_frames": 0,
+      "mask_no_text_frames": 61,
+      "mask_area_ratio": 0.0743,
+      "mask_area_ratio_rect": 0.2167
     },
     {
       "name": "asr",
@@ -84,7 +93,9 @@
       "name": "burn_subtitles",
       "ok": true,
       "error": "",
-      "source": "results/scenarios/S1_03/dub.mp4"
+      "source": "results/scenarios/S1_03/dub.mp4",
+      "margin_v": 71,
+      "font_size": 42
     }
   ],
   "erased": "results/scenarios/S1_03/erased.mp4",
@@ -185,5 +196,16 @@
       ]
     }
   },
-  "contact_sheet": "results/scenarios/S1_03/contact_sheet.png"
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S1_03\\contact_sheet.png",
+  "rebuild": {
+    "script": "scripts/rebuild_scenarios.py",
+    "note": "只重跑画面侧（擦除/回贴/烧录），译文与音轨沿用上一轮",
+    "rect": [
+      0,
+      332,
+      854,
+      436
+    ],
+    "detection": "bottom_band"
+  }
 }

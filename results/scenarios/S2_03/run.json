@@ -9,14 +9,22 @@
       "engine": "opencv_telea",
       "frames": 626,
       "fps": 25.0,
-      "elapsed_ms": 76224,
+      "elapsed_ms": 38795,
       "rect": [
         0,
         892,
         720,
         1092
       ],
-      "output": "results/scenarios/S2_03/erased.mp4"
+      "output": "results/scenarios/S2_03/erased.mp4",
+      "mask_mode": "text",
+      "mask_mode_hist": {
+        "text": 626
+      },
+      "mask_fallback_frames": 0,
+      "mask_no_text_frames": 0,
+      "mask_area_ratio": 0.0663,
+      "mask_area_ratio_rect": 0.1562
     },
     {
       "name": "asr",
@@ -81,15 +89,17 @@
       "error": ""
     },
     {
-      "name": "burn_subtitles",
-      "ok": true,
-      "error": "",
-      "source": "results/scenarios/S2_03/dub.mp4"
-    },
-    {
       "name": "burn_subs_only",
       "ok": true,
       "error": ""
+    },
+    {
+      "name": "burn_subtitles",
+      "ok": true,
+      "error": "",
+      "source": "results/scenarios/S2_03/dub.mp4",
+      "margin_v": 263,
+      "font_size": 42
     }
   ],
   "erased": "results/scenarios/S2_03/erased.mp4",
@@ -167,5 +177,16 @@
     }
   },
   "subs_only": "results/scenarios/S2_03/subs_only_zh.mp4",
-  "contact_sheet": "results/scenarios/S2_03/contact_sheet.png"
+  "contact_sheet": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\results\\scenarios\\S2_03\\contact_sheet.png",
+  "rebuild": {
+    "script": "scripts/rebuild_scenarios.py",
+    "note": "只重跑画面侧（擦除/回贴/烧录），译文与音轨沿用上一轮",
+    "rect": [
+      0,
+      892,
+      720,
+      1092
+    ],
+    "detection": "bottom_band"
+  }
 }

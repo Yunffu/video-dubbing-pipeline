@@ -32,6 +32,26 @@ BOTTOM_FRACTION = 0.30
 ABS_FLOOR = 800.0
 REL_FACTOR = 2.0
 
+# --- 逐文字像素掩膜（text mask）参数 -------------------------------------
+# 为什么要有它（人评 R10 → QA 门禁 REJECT 的直接原因）：
+#   整块矩形带做掩膜时，人评原话是「像两块毛玻璃拼接」「很宽，会拉长画面」
+#   「完全挡住了人脸」。根因不是引擎，是**掩膜形状**：
+#   ① 掩膜把字幕周围的干净背景也圈进去了 → 修补动了一片本来没问题的画面；
+#   ② 修补算法的边界取样来自掩膜边缘 → 边缘落在**字迹上**时，
+#      填进来的就是字的颜色 → 这就是「毛玻璃」的来源。
+#   所以掩膜必须「贴着字，但边界落在干净背景上」。
+#
+# 做法：把文字块按 ds 倍下采样后取中位数 → 得到**无字的背景估计**
+#   （笔画比窗口细，中位数自然把它抹掉），再用 |像素 - 背景| > thr 找出笔画，
+#   最后膨胀 dil 像素，让掩膜边界落在背景而不是字上。
+# ds 与 dil 都按**文字块高度**缩放：大字号（160px）的抗锯齿/描边比小字号（48px）宽得多。
+TEXT_DIFF_THR = 40        # 与背景的灰度差超过它算笔画
+TEXT_BG_DS_DIV = 14       # 背景估计下采样倍数 = 文字块高 / 14
+TEXT_BG_DS_MIN = 3
+TEXT_DIL_DIV = 40         # 膨胀（留出干净背景边界）= 文字块高 / 40
+TEXT_DIL_MIN = 2
+BLANK_BAND_STD = 8.0      # 带内灰度标准差低于它 = 这一帧是空白/淡出，没有字可擦
+
 # 落盘编码器：mp4v = MPEG-4 Part 2，通用但有损；ffv1 走 MKV 无损（用于纯算法评测）
 LOSSLESS_FOURCC = "FFV1"
 
@@ -134,6 +154,94 @@ def make_mask_rect(h: int, w: int, x0: int, y0: int, x1: int, y1: int) -> np.nda
     return mask
 
 
+# ---------------------------------------------------------------- 逐文字像素掩膜
+
+def background_estimate(gray: np.ndarray, ds: int) -> np.ndarray:
+    """**无字背景估计**：下采样后取中位数，再放大回原尺寸。
+
+    为什么用「下采样 + 中位数」而不是形态学开闭运算：
+      开/闭运算要求结构元素的尺寸**大于笔画宽度**才抹得掉字。
+      实测字幕字号是画面高的 1/12（本项目 48~160px），笔画宽度随之变化，
+      固定核（13~41px）在 160px 字号上会漏字 → 掩膜残缺 → 字幕擦不干净。
+      下采样后笔画变成 1~2px，任何小窗口的中位数都能把它抹掉，
+      而且窗口大小跟着文字块高度走，不用手工调核。
+
+    ds 太小 → 中位数窗口装不下整块文字 → 背景里留着字；
+    ds 太大 → 背景被过度平滑 → 正常纹理也被当成字。
+    实测 ds = 文字块高/14（最小 3）在 8 条字幕难例上最稳。
+    """
+    h, w = gray.shape[:2]
+    ds = max(1, int(ds))
+    small = cv2.resize(gray, (max(w // ds, 1), max(h // ds, 1)),
+                       interpolation=cv2.INTER_AREA)
+    k = 5 if min(small.shape) >= 5 else 3
+    med = cv2.medianBlur(small, k)
+    return cv2.resize(med, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
+def text_pixel_mask(frame: np.ndarray, rect: tuple[int, int, int, int],
+                    thr: int = TEXT_DIFF_THR,
+                    ds: int | None = None, dil: int | None = None) -> np.ndarray:
+    """逐帧的「逐文字像素」掩膜：在 rect 内找出字幕笔画本身。
+
+    返回全画幅的 uint8 掩膜（255 = 要擦）。
+    rect 只是**搜索范围**（由字幕带/压脸检测给出），真正的掩膜只圈住笔画。
+
+    `ds` / `dil` 只给参数扫描用（`scripts/mask_params_sweep.py`）：
+    默认 None = 按文字块高度自适应（生产链路的口径）。
+    """
+    h, w = frame.shape[:2]
+    x0, y0, x1, y1 = rect
+    x0, y0 = max(0, int(x0)), max(0, int(y0))
+    x1, y1 = min(w, int(x1)), min(h, int(y1))
+    out = np.zeros((h, w), dtype=np.uint8)
+    if x1 <= x0 or y1 <= y0:
+        return out
+    crop = frame[y0:y1, x0:x1]
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    block_h = max(y1 - y0, 1)
+    if ds is None:
+        ds = max(TEXT_BG_DS_MIN, int(round(block_h / TEXT_BG_DS_DIV)))
+    bg = background_estimate(gray, ds)
+    m = (cv2.absdiff(gray, bg) > thr).astype(np.uint8) * 255
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    if dil is None:
+        dil = max(TEXT_DIL_MIN, int(round(block_h / TEXT_DIL_DIV)))
+    m = cv2.dilate(m, np.ones((dil * 2 + 1, dil * 2 + 1), np.uint8))
+    out[y0:y1, x0:x1] = m
+    return out
+
+
+def build_frame_mask(frame: np.ndarray, rect: tuple[int, int, int, int],
+                     mode: str = "text") -> tuple[np.ndarray, str]:
+    """按模式给出这一帧的掩膜。返回 (mask, 实际使用的模式)。
+
+    text 模式找不到笔画时怎么兜底，取决于「这一帧到底有没有东西」：
+      - 带内几乎均匀（空白/淡出尾帧）→ **什么都不擦**（模式 "no_text"）。
+        兜底成矩形会把一片空白抹成毛玻璃 —— 实测 S1_03 尾部 61 帧是白场，
+        兜底成矩形等于在白幕上贴一块灰板，正是人评骂的那现象。
+      - 带内有内容（画面很忙，背景估计失效）→ 回退到矩形（模式 "rect_fallback"），
+        宁可糊一点也别把字幕原样留下。
+    两种情况都由调用方计数上报 —— 不静默。
+    """
+    h, w = frame.shape[:2]
+    x0, y0, x1, y1 = rect
+    if mode == "rect":
+        return make_mask_rect(h, w, x0, y0, x1, y1), "rect"
+    m = text_pixel_mask(frame, rect)
+    if (m > 0).any():
+        return m, "text"
+    x0c, y0c = max(0, int(x0)), max(0, int(y0))
+    x1c, y1c = min(w, int(x1)), min(h, int(y1))
+    crop = frame[y0c:y1c, x0c:x1c]
+    if crop.size == 0:
+        return np.zeros((h, w), dtype=np.uint8), "no_text"
+    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+    if float(gray.std()) < BLANK_BAND_STD:
+        return np.zeros((h, w), dtype=np.uint8), "no_text"
+    return make_mask_rect(h, w, x0, y0, x1, y1), "rect_fallback"
+
+
 def detect_face_subtitle(video: Path, n_frames: int = 16) -> dict:
     """找压在脸上的字幕，返回带 "rect" 的 band 结构。
 
@@ -192,12 +300,14 @@ def _psnr(a: np.ndarray, b: np.ndarray, region=None) -> float:
 def erase_video(video: Path, out_path: Path, scheme: str = "opencv_telea",
                 band: dict | None = None, n_frames: int = 12,
                 gt: Path | None = None, lossless: bool = False,
-                eval_frames: int = 12) -> dict:
+                eval_frames: int = 12, mask_mode: str = "text") -> dict:
     """把硬字幕带抹掉（逐帧流式处理，不缓存整片）。
 
     scheme: opencv_telea / opencv_ns（方案 A）
     gt: 母版路径（仅「合成 GT 法」的派生件有）。给了就算 in_memory 指标。
     lossless: 用 FFV1/MKV 无损落盘（评测用；成片仍建议 mp4v）
+    mask_mode: text = 逐文字像素掩膜（默认，修人评暴露的「毛玻璃/遮脸」）；
+               rect  = 整块矩形带（旧口径，留着做对照）
     返回 detail：band / scheme / 处理帧数 / 耗时 / 是否检出字幕 / PSNR（若给 gt）
     """
     t0 = time.time()
@@ -235,7 +345,7 @@ def erase_video(video: Path, out_path: Path, scheme: str = "opencv_telea",
     vw = cv2.VideoWriter(str(out_path), fourcc, fps, (w, h))
 
     flag = cv2.INPAINT_TELEA if scheme == "opencv_telea" else cv2.INPAINT_NS
-    mask = make_mask_rect(h, w, x0, y0, x1, y1)
+    rect = (x0, y0, x1, y1)
 
     # 区外区域 = 掩膜补集。底部字幕时退化成上下两条横带（与旧口径一致），
     # 人脸字幕时多出左右两条竖带。
@@ -256,10 +366,15 @@ def erase_video(video: Path, out_path: Path, scheme: str = "opencv_telea",
     psnr_in, psnr_out = [], []
     idx = 0
     frames = 0
+    areas = []
+    mode_hist = {}
     while True:
         ok, fr = cap.read()
         if not ok:
             break
+        mask, used = build_frame_mask(fr, rect, mode=mask_mode)
+        mode_hist[used] = mode_hist.get(used, 0) + 1
+        areas.append(float((mask > 0).mean()))
         out = cv2.inpaint(fr, mask, 4, flag)
         vw.write(out)
         frames += 1
@@ -286,7 +401,13 @@ def erase_video(video: Path, out_path: Path, scheme: str = "opencv_telea",
            "elapsed_ms": int((time.time() - t0) * 1000),
            "output": str(out_path),
            "mask_rows": [y0, y1], "mask_rect": [x0, y0, x1, y1],
-           "mask_area_ratio": round(((x1 - x0) * (y1 - y0)) / max(w * h, 1), 4),
+           "mask_mode": mask_mode,
+           "mask_mode_hist": mode_hist,
+           "mask_fallback_frames": mode_hist.get("rect_fallback", 0),
+           "mask_no_text_frames": mode_hist.get("no_text", 0),
+           # 实测掩膜面积（逐帧像素占比的均值），不再是「矩形面积」的估计值
+           "mask_area_ratio": round(sum(areas) / len(areas), 4) if areas else 0.0,
+           "mask_area_ratio_rect": round(((x1 - x0) * (y1 - y0)) / max(w * h, 1), 4),
            "note": "自研基线：逐帧独立修复，无时序一致性（运动镜头会闪）"}
     if psnr_in:
         res["psnr_in_mask"] = round(sum(psnr_in) / len(psnr_in), 2)

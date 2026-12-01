@@ -108,10 +108,15 @@ def make_engine(name: str):
 
 
 def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
-                   engine: str = "opencv_telea") -> dict:
+                   engine: str = "opencv_telea", mask_mode: str = "text") -> dict:
     """逐帧修补 → 原始 BGR 管道喂给 ffmpeg → libx264 成片。
 
     不走 cv2.VideoWriter：mp4v（MPEG-4 Part 2）有损，会把编码损失混进擦除质量。
+
+    掩膜口径（人评 R10 → QA 门禁 REJECT 的直接原因）：
+      整块矩形带 → 边界落在字迹上 → 修补取样到字的颜色 → 「毛玻璃拼接」，
+      且把画面里的干净背景也糊掉一大片（「很宽，会拉长画面」）。
+      text 模式逐帧只圈笔画，边界落在干净背景上。
     """
     t0 = time.time()
     cap = cv2.VideoCapture(str(video))
@@ -119,7 +124,6 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     x0, y0, x1, y1 = rect
-    mask = se.make_mask_rect(h, w, x0, y0, x1, y1)
     fn = make_engine(engine)
 
     fb = media_probe.ffmpeg_bin()
@@ -137,10 +141,15 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
     frames = 0
+    modes = {}
+    areas = []
     while True:
         ok, fr = cap.read()
         if not ok:
             break
+        mask, used = se.build_frame_mask(fr, rect, mode=mask_mode)
+        modes[used] = modes.get(used, 0) + 1
+        areas.append(float((mask > 0).mean()))
         proc.stdin.write(fn(fr, mask).tobytes())
         frames += 1
     proc.stdin.close()
@@ -150,7 +159,12 @@ def erase_to_h264(video: Path, out: Path, rect: tuple[int, int, int, int],
         raise SystemExit(f"ffmpeg 编码失败（{engine}）")
     return {"engine": engine, "frames": frames, "fps": fps,
             "elapsed_ms": int((time.time() - t0) * 1000),
-            "rect": list(rect), "output": rel(out)}
+            "rect": list(rect), "output": rel(out),
+            "mask_mode": mask_mode, "mask_mode_hist": modes,
+            "mask_fallback_frames": modes.get("rect_fallback", 0),
+            "mask_no_text_frames": modes.get("no_text", 0),
+            "mask_area_ratio": round(sum(areas) / len(areas), 4) if areas else None,
+            "mask_area_ratio_rect": round(((x1 - x0) * (y1 - y0)) / max(w * h, 1), 4)}
 
 
 # ---------------------------------------------------------------- 字幕区检测
@@ -176,9 +190,11 @@ def detect_region(video: Path) -> tuple[tuple[int, int, int, int], dict]:
     if band.get("found"):
         band = dict(band)
         band["coarse"] = [band["y0"], band["y1"]]
-        # 收紧只减面积不涨质量（见 results/mask_tighten_eval.json）：
+        # 「收紧」指的是**字幕带检测矩形的上下边界**（收紧到文字行），不是掩膜粒度：
+        # 收紧只减面积不涨质量（见 results/mask_tighten_eval.json）——
         # 文字行召回 0.928~0.994，mask 内 PSNR 平均 -1.6dB。故默认用粗带，
         # 需要减 inpaint 面积时再开 VD_TIGHTEN_BAND=1。
+        # （R14 换的掩膜粒度是另一回事：带内改逐文字像素掩膜，8/8 case 同时变好。）
         if os.environ.get("VD_TIGHTEN_BAND") == "1":
             ny0, ny1 = se.tighten_band(video, band["y0"], band["y1"])
             band["y0"], band["y1"] = ny0, ny1
@@ -306,7 +322,19 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
     W = info.get("width") or 1280
     H = info.get("height") or 720
     dur = info.get("duration") or 0.0
-    ass_path = build_ass(tr.segments, work / "subtitles.ass", width=W, height=H)
+    # 新字幕放回**被擦掉的那条带**里（人评 R10：「中文字幕太靠下」）：
+    # ASS MarginV 是「底边到画面底」的距离，新字幕默认贴底（32）会比
+    # 被擦的原字幕更靠下 → 一眼看出换过字幕。按带中心反推 MarginV：
+    #   MarginV = H - (带中心 + 字号 * 0.6)
+    # 只对**全宽底部带**这么做；人脸字幕是画面中的一小块，
+    # 按它的中心定位会把新字幕扔到画面中间。
+    margin_v = 32
+    font_size = 42
+    if rect[0] <= 2 and rect[2] >= W - 2:
+        band_center = (rect[1] + rect[3]) / 2
+        margin_v = max(0, int(round(H - (band_center + font_size * 0.6))))
+    ass_path = build_ass(tr.segments, work / "subtitles.ass", width=W, height=H,
+                         font_size=font_size, margin_v=margin_v)
     build_srt(tr.segments, work / "subtitles.srt")
 
     # 5) TTS → 音轨回贴 → 合成
@@ -339,7 +367,8 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
     final = work / "final.mp4"
     ok, err = burn_in(base, ass_path, final)
     rec["stages"].append({"name": "burn_subtitles", "ok": ok, "error": err,
-                          "source": rel(base)})
+                          "source": rel(base), "margin_v": margin_v,
+                          "font_size": font_size})
     print(f"[subtitle] 烧录 {'OK' if ok else '失败: ' + err} → {final}")
 
     rec.update({"erased": rel(erased), "ass": rel(ass_path),
@@ -481,7 +510,8 @@ def compare_engines(aid: str, engines: list[str], n_frames: int = 8) -> dict:
         return {"error": "读不到帧"}
 
     h, w = frames[0][1].shape[:2]
-    mask = se.make_mask_rect(h, w, *rect)
+    # 掩膜逐帧生成（text 口径）：各引擎用**同一套**逐帧掩膜，变量仍然只有引擎
+    masks = [se.build_frame_mask(fr, rect, mode="text")[0] for _, fr in frames]
     rows = []
     for eng in engines:
         fn = make_engine(eng)
@@ -489,7 +519,8 @@ def compare_engines(aid: str, engines: list[str], n_frames: int = 8) -> dict:
         t0 = time.time()
         prev = None
         flick_in, flick_out = [], []
-        for _, fr in frames:
+        for mi, (_, fr) in enumerate(frames):
+            mask = masks[mi]
             out = fn(fr, mask)
             agg.append(frame_metrics(out, fr, mask))
             if prev is not None:
@@ -561,12 +592,13 @@ def compare_engines_gt(case: dict, engines: list[str], n_frames: int = 8) -> dic
         return {"error": "读不到帧", "id": case["case_id"]}
 
     h, w = pairs[0][0].shape[:2]
-    mask = se.make_mask_rect(h, w, *rect)
+    masks = [se.build_frame_mask(fd, rect, mode="text")[0] for fd, _ in pairs]
     rows = []
     for eng in engines:
         fn = make_engine(eng)
         agg, t0 = [], time.time()
-        for fd, fm in pairs:
+        for mi, (fd, fm) in enumerate(pairs):
+            mask = masks[mi]
             out = fn(fd, mask)
             agg.append(frame_metrics(out, fm, mask))
         per = (time.time() - t0) / len(pairs)
@@ -607,7 +639,7 @@ def scenario_s3(ids: list[str], out_dir: Path) -> dict:
         if not ok:
             continue
         h, w = fr.shape[:2]
-        mask = se.make_mask_rect(h, w, *rect)
+        mask = se.build_frame_mask(fr, rect, mode="text")[0]
         items = [("original", fr)]
         for eng in ("opencv_telea", "lama_onnx"):
             try:
@@ -682,7 +714,7 @@ def scenario_s4(out_dir: Path) -> dict:
         return {"error": "读不到帧"}
     rect, det = detect_region(vid)
     h, w = fr.shape[:2]
-    mask = se.make_mask_rect(h, w, *rect)
+    mask = se.build_frame_mask(fr, rect, mode="text")[0]
     for norm in ("unit", "imagenet"):
         e = type(eng)(eng.path, normalize=norm)
         t1 = time.time()

@@ -33,12 +33,24 @@ if hasattr(sys.stdout, "reconfigure"):
 RESULTS = ROOT / "results"
 
 
+def rect_overlap_ratio(rect, face) -> float:
+    """rect=[x0,y0,x1,y1]；face=[x,y,w,h] → 交集面积 / 脸框面积。"""
+    rx0, ry0, rx1, ry1 = rect
+    fx, fy, fw, fh = face
+    fx1, fy1 = fx + fw, fy + fh
+    ox = max(0, min(rx1, fx1) - max(rx0, fx))
+    oy = max(0, min(ry1, fy1) - max(ry0, fy))
+    area = float(fw * fh)
+    return (ox * oy) / area if area > 0 else 0.0
+
+
 def load_cases() -> list[dict]:
     data = json.loads((ROOT / "assets" / "cases.json").read_text(encoding="utf-8"))
     return data["cases"]
 
 
-def run_subtitle_erase(case: dict, work: Path, frames: int) -> dict:
+def run_subtitle_erase(case: dict, work: Path, frames: int,
+                       mask_mode: str = "text") -> dict:
     """字幕擦除：用「合成 GT 法」跑方案 A，并给出 baseline 对照。
 
     两种字幕走两套定位，但共用同一套擦除/指标/判定链路：
@@ -67,7 +79,9 @@ def run_subtitle_erase(case: dict, work: Path, frames: int) -> dict:
     # 落盘还会把编码损失混进修补质量里）。落盘成片走 scripts/erase_subtitles.py。
     t_start = time.time()
     mm = M.subtitle_erase_in_memory(derived, master, region,
-                                    scheme="opencv_telea", n_frames=frames)
+                                    scheme="opencv_telea", n_frames=frames,
+                                    mask_mode=mask_mode,
+                                    face_box=band.get("face"))
     if "error" in mm:
         return {"status": "fail", "pass": False, "verdict": "FAIL", "reason": mm["error"]}
 
@@ -94,11 +108,18 @@ def run_subtitle_erase(case: dict, work: Path, frames: int) -> dict:
             "psnr_out_mask": mm["after"]["psnr_out_mask"]["median"],
             "frames_compared": mm["frames_compared"],
             "frames_black_skipped": mm["frames_black_skipped"],
-            "mask_area_ratio": round(((x1 - x0) * (y1 - y0)) / max(W * H, 1), 4),
+            "mask_area_ratio": mm.get("mask_area_ratio"),
+            "mask_area_ratio_rect": round(((x1 - x0) * (y1 - y0)) / max(W * H, 1), 4),
+            "mask_mode": mm.get("mask_mode"),
+            "mask_fallback_frames": mm.get("mask_fallback_frames", 0),
+            "face_fill_ratio": mm.get("face_fill_ratio"),
+            "face_rect_overlap": (round(rect_overlap_ratio(region, band["face"]), 3)
+                                  if (is_face and band.get("face")) else None),
             "tier_flags": T.tier_flags(mvals),
             # 口径指纹：跨 run 比较前必须一致，否则 diff 没意义
             # v1 = 采样帧均值（含近黑帧 → 恒 99dB 拉高）; v2 = 中位数 + 近黑帧剔除
-            "metric_profile": "median_v2_blackskipped",
+            # v3 = 掩膜从「整块矩形」换成「逐文字像素」（人评 R10：毛玻璃/遮脸）
+            "metric_profile": "median_v3_textmask",
             # 判定指纹：v1 = 单一 30dB 门槛; v2 = 双档阈值 + 硬约束/调优项分开
             "judge_profile": "tier_v2",
         },
@@ -153,6 +174,8 @@ def main():
     ap.add_argument("--frames", type=int, default=8)
     ap.add_argument("--baseline", help="上一轮 run_id 目录（做回归 diff）")
     ap.add_argument("--run-id")
+    ap.add_argument("--mask-mode", default="text", choices=["text", "rect"],
+                    help="掩膜口径：text = 逐文字像素（默认）；rect = 整块矩形（旧口径，做 A/B 对照用）")
     args = ap.parse_args()
 
     cases = load_cases()
@@ -176,7 +199,7 @@ def main():
         for c in cases:
             if c["difficulty_type"] not in stage["applies_to"]:
                 continue
-            res = stage["fn"](c, work, args.frames)
+            res = stage["fn"](c, work, args.frames, mask_mode=args.mask_mode)
             res.update({"case_id": c["case_id"],
                         "difficulty_type": c["difficulty_type"],
                         "stage": args.stage, "run_id": run_id,
