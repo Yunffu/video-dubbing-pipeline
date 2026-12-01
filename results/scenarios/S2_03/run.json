@@ -9,7 +9,7 @@
       "engine": "opencv_telea",
       "frames": 626,
       "fps": 25.0,
-      "elapsed_ms": 575387,
+      "elapsed_ms": 515749,
       "rect": [
         0,
         853,
@@ -37,19 +37,18 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.1301,
-      "mask_area_ratio_rect": 0.2727,
-      "reused": true
+      "mask_area_ratio": 0.1279,
+      "mask_area_ratio_rect": 0.2727
     },
     {
       "name": "asr",
       "provider": "faster_whisper",
       "language": "en",
       "segments": 5,
-      "elapsed_ms": 2926,
+      "elapsed_ms": 2591,
       "degraded": false,
       "extra": {
-        "model_load_ms": 49552,
+        "model_load_ms": 50675,
         "detect_language": "en",
         "language_probability": 1.0,
         "audio_duration": 25.0,
@@ -57,7 +56,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.117,
+        "realtime_factor": 0.104,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -74,17 +73,17 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "segments": 5,
-      "elapsed_ms": 1868,
+      "elapsed_ms": 1911,
       "degraded": false,
       "warnings": [],
-      "cost": 731
+      "cost": 736
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "zh-CN-XiaoxiaoNeural",
       "segments": 5,
-      "elapsed_ms": 12417,
+      "elapsed_ms": 13265,
       "degraded": false
     },
     {
@@ -94,18 +93,18 @@
       "stats": {
         "segments": 5,
         "stretched": 5,
-        "overshoot": 1,
+        "overshoot": 0,
         "overshoot_long": 0,
-        "overshoot_short": 1,
-        "max_required_tempo": 1.166,
-        "min_required_tempo": 0.772,
-        "max_applied_tempo": 1.166,
-        "min_applied_tempo": 0.8,
+        "overshoot_short": 0,
+        "max_required_tempo": 1.177,
+        "min_required_tempo": 0.83,
+        "max_applied_tempo": 1.177,
+        "min_applied_tempo": 0.83,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.1232,
+        "mean_abs_stretch": 0.1206,
         "max_shift": 0.0,
         "total_shift": 0.0,
         "shifted_segments": 0
@@ -140,14 +139,14 @@
       "start": 0.0,
       "end": 4.26,
       "src": "to the People's Republic of China. And this week I'm in San Francisco, California, with",
-      "tgt": "来到中华人民共和国。本周我在加州旧金山"
+      "tgt": "来到中华人民共和国。这周我在加州旧金山"
     },
     {
       "index": 2,
       "start": 4.26,
       "end": 9.6,
       "src": "President Biden and Secretary Blinken for their meeting with President Xi Jinping of China.",
-      "tgt": "和拜登总统、布林肯国务卿一起，与习近平主席会晤。"
+      "tgt": "拜登总统、布林肯国务卿一起，会见中国习近平主席。"
     },
     {
       "index": 3,
@@ -161,14 +160,14 @@
       "start": 13.84,
       "end": 18.44,
       "src": "meeting. They announced that the United States and China will resume military-to-military",
-      "tgt": "双方宣布美中两国将恢复各层级的"
+      "tgt": "影响深远。他们宣布美中将恢复各层级两军"
     },
     {
       "index": 5,
       "start": 18.44,
       "end": 25.0,
       "src": "contacts at all levels. That's very important to assure stability in our military relationship.",
-      "tgt": "两军沟通。这对保持两军关系稳定至关重要。"
+      "tgt": "之间的沟通。这对确保我们两军关系的稳定非常重要。"
     }
   ],
   "asset": {

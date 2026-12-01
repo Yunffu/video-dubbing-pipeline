@@ -9,7 +9,7 @@
       "engine": "opencv_telea",
       "frames": 700,
       "fps": 25.0,
-      "elapsed_ms": 243956,
+      "elapsed_ms": 217118,
       "rect": [
         0,
         332,
@@ -32,19 +32,18 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 61,
-      "mask_area_ratio": 0.1004,
-      "mask_area_ratio_rect": 0.2167,
-      "reused": true
+      "mask_area_ratio": 0.1038,
+      "mask_area_ratio_rect": 0.2167
     },
     {
       "name": "asr",
       "provider": "faster_whisper",
       "language": "zh",
       "segments": 9,
-      "elapsed_ms": 3118,
+      "elapsed_ms": 2901,
       "degraded": false,
       "extra": {
-        "model_load_ms": 49466,
+        "model_load_ms": 50638,
         "detect_language": "zh",
         "language_probability": 1.0,
         "audio_duration": 28.01,
@@ -52,7 +51,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.111,
+        "realtime_factor": 0.104,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -90,20 +89,21 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "segments": 8,
-      "elapsed_ms": 3141,
+      "elapsed_ms": 3418,
       "degraded": false,
       "warnings": [
         "合并了 1 组过短的字幕段（时长装不下最小配音）：[{'merged_index': 1, 'sources': [1, 2]}]",
-        "2/8 条译文超出提示里的字符上限（返工后仍超，段号/实际/上限）：[(4, 35, 34), (8, 17, 15)]"
+        "1/8 条译文超出字符上限（段号/实际/上限）：[(9, 20, 18)]",
+        "2/8 条译文超出提示里的字符上限（返工后仍超，段号/实际/上限）：[(4, 35, 34), (9, 20, 15)]"
       ],
-      "cost": 742
+      "cost": 739
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "en-US-AriaNeural",
       "segments": 8,
-      "elapsed_ms": 15997,
+      "elapsed_ms": 14310,
       "degraded": false
     },
     {
@@ -112,19 +112,19 @@
       "error": "",
       "stats": {
         "segments": 8,
-        "stretched": 3,
+        "stretched": 5,
         "overshoot": 1,
         "overshoot_long": 0,
         "overshoot_short": 0,
-        "max_required_tempo": 1.104,
+        "max_required_tempo": 1.212,
         "min_required_tempo": 0.8,
-        "max_applied_tempo": 1.104,
+        "max_applied_tempo": 1.212,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.058,
+        "mean_abs_stretch": 0.0812,
         "max_shift": 0.0,
         "total_shift": 0.0,
         "shifted_segments": 0
@@ -154,7 +154,7 @@
       "start": 0.43,
       "end": 5.43,
       "src": "但是我想请问你 君主立宪便不会流血了",
-      "tgt": "But I must ask: does a constitutional monarchy mean no bloodshed?"
+      "tgt": "But I must ask: would a constitutional monarchy mean no bloodshed?"
     },
     {
       "index": 3,
@@ -175,14 +175,14 @@
       "start": 11.43,
       "end": 14.43,
       "src": "很荣幸能够出演中国共产党",
-      "tgt": "It's an honor to play a founder"
+      "tgt": "It's an honor to play the CPC's"
     },
     {
       "index": 6,
       "start": 14.43,
       "end": 17.43,
       "src": "主要创始人之一陈独秀先生",
-      "tgt": "Chen Duxiu, CPC leader."
+      "tgt": "key founder, Mr. Chen Duxiu."
     },
     {
       "index": 7,
@@ -196,14 +196,14 @@
       "start": 21.84,
       "end": 23.84,
       "src": "在香港的文献中心中心",
-      "tgt": "Hong Kong archive"
+      "tgt": "HK doc center"
     },
     {
       "index": 9,
       "start": 23.84,
       "end": 25.84,
       "src": "综合的一段台中心",
-      "tgt": "Mixed footage"
+      "tgt": "a full broadcast hub"
     }
   ],
   "asset": {

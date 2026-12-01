@@ -81,6 +81,11 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   但这只否定「收紧到**文字行**」这一个干预。
 - R14 换的另一个干预「整块矩形 → **逐文字像素**」在**同一批 8 条 case、同一引擎**上 A/B：**8/8 面积·PSNR·SSIM 同时变好**
   （面积 0.21→0.11，PSNR +0.8~+3.6 dB）→ 生产默认掩膜现已是逐文字像素。
+- **R18 续（参数灌参，2026-12-01）**：人评同时说「太宽」和「有残影」是**反向诉求**，
+  于是把「面积」和「**字边残留**」（掩膜外沿 8px 环带里偏离背景的像素比例）放进同一张表比：
+  13 条参数臂 × 8 条 case → 定 **thr 32 + 膨胀封顶 4px**（`text-hysteresis-v3`）→
+  **字边残留 0.0854 → 0.0704（−17.6%）**、面积 −1.1%、区内 PSNR −0.07 dB、召回不变。
+  两条负结论也留档：关掉滞回 → 字边残留 ×5.2；固定 ds → 字边残留 ×2~2.9。
 - 结论已写进技术报告 §9.5、数据集卡 §4.1、场景 README §五，并各自标注了口径边界。
 
 ### ☐ 9. Release 样片与仓库状态漂移
@@ -107,6 +112,16 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   四个场景 `max_required_tempo` 全部 ≤1.25、总漂移全 0（S1_02 1.210 / S1_03 1.104 /
   S2_01 0.972 / S2_03 1.166）。四个场景已重跑 → 待重出条目 + 人评包 → 交用户打分。
   `summarize` 现在会给阈值打 `source=human`（模拟打分则标 `source=simulated`，不冒充）。
+- **进展（2026-12-01 16:00）**：R18 又改了**掩膜参数**（thr 32 + 膨胀封顶 4px，
+  `text-hysteresis-v3`）→ 4 个场景已重擦重跑（S1_02 1.129 / S1_03 1.212 / S2_01 0.984 /
+  S2_03 1.177，仍全部 ≤1.25、漂移 0）。
+  人评条目已按新掩膜重生成（指纹 `erase-textmask-v3`），`make_items.py` 改为
+  **8 进程并发**（串行 20 分钟 → 并发；每条 case 一个临时目录，避免写坏文件）。
+  旧的 12 条分数已按指纹移到 `reviews.stale.json`、`reviews.json` 清空；
+  **`thresholds.json` 已删除**（旧阈值是拿已作废的分数反推的，留着会冒充「人评」）。
+  `summarize` 拒绝空 reviews（「packet 或 reviews 缺失」），所以新阈值文件
+  要等**用户在新片段上打分**后由 `build_packet.py summarize` 重新生成。
+  → **待用户在新片段上打分** → 然后重跑 `eval/auto_label.py` 刷新 VLM 一致率 → `summarize` → 提交。
 
 ### ☐ 13. 术语一致性硬校验（人评「会晤」拼接感）
 

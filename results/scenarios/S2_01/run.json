@@ -9,7 +9,7 @@
       "engine": "opencv_telea",
       "frames": 751,
       "fps": 25.0,
-      "elapsed_ms": 634774,
+      "elapsed_ms": 490305,
       "rect": [
         0,
         572,
@@ -31,19 +31,18 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.0943,
-      "mask_area_ratio_rect": 0.1611,
-      "reused": true
+      "mask_area_ratio": 0.0981,
+      "mask_area_ratio_rect": 0.1611
     },
     {
       "name": "asr",
       "provider": "faster_whisper",
       "language": "en",
       "segments": 5,
-      "elapsed_ms": 4395,
+      "elapsed_ms": 3759,
       "degraded": false,
       "extra": {
-        "model_load_ms": 49572,
+        "model_load_ms": 50668,
         "detect_language": "en",
         "language_probability": 1.0,
         "audio_duration": 30.02,
@@ -51,7 +50,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.146,
+        "realtime_factor": 0.125,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -68,7 +67,7 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "segments": 5,
-      "elapsed_ms": 1378,
+      "elapsed_ms": 982,
       "degraded": false,
       "warnings": [],
       "cost": 689
@@ -78,7 +77,7 @@
       "provider": "edge_tts",
       "voice": "zh-CN-XiaoxiaoNeural",
       "segments": 5,
-      "elapsed_ms": 11419,
+      "elapsed_ms": 9076,
       "degraded": false
     },
     {
@@ -87,19 +86,19 @@
       "error": "",
       "stats": {
         "segments": 5,
-        "stretched": 5,
+        "stretched": 4,
         "overshoot": 4,
         "overshoot_long": 0,
         "overshoot_short": 4,
-        "max_required_tempo": 0.972,
+        "max_required_tempo": 0.984,
         "min_required_tempo": 0.462,
-        "max_applied_tempo": 0.972,
+        "max_applied_tempo": 0.984,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.1656,
+        "mean_abs_stretch": 0.1632,
         "max_shift": 0.0,
         "total_shift": 0.0,
         "shifted_segments": 0
@@ -148,7 +147,7 @@
       "start": 14.0,
       "end": 18.0,
       "src": "With it, the Faculty of Art was established.",
-      "tgt": "艺术学部也随之设立。"
+      "tgt": "同时设立了艺术学部。"
     },
     {
       "index": 4,
@@ -162,7 +161,7 @@
       "start": 28.0,
       "end": 30.0,
       "src": "the Faculty of Biotechnology.",
-      "tgt": "生物技术学部。"
+      "tgt": "生物工程学部。"
     }
   ],
   "asset": {

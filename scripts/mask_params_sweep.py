@@ -61,14 +61,16 @@ ARMS = [
     # (名称, thr, ds, dil_div, dil_cap, weak, grow_div)
     #   dil_div = 膨胀 = 文字块高 / dil_div；dil_cap = 膨胀的上限（px）
     #   ds/dil_div=None = 生产自适应口径；weak=None 或 grow_div=0 = 无滞回
-    ("thr40 弱阈8 生长1/6 膨胀1/40 ← 生产口径", 40, None, None, None, se.TEXT_DIFF_WEAK, 6),
+    ("thr40 弱阈8 生长1/6 膨胀1/40 ← 上一版口径(v2)", 40, None, None, None, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀1/80", 40, None, 80, None, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀封顶4", 40, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀封顶3", 40, None, None, 3, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/12 膨胀封顶4", 40, None, None, 4, se.TEXT_DIFF_WEAK, 12),
     ("thr40 无滞回 膨胀1/40（对照）", 40, None, None, None, None, 0),
     ("thr40 无滞回 膨胀封顶3（对照）", 40, None, None, 3, None, 0),
-    ("thr32 弱阈8 生长1/6 膨胀封顶4", 32, None, None, 4, se.TEXT_DIFF_WEAK, 6),
+    # 隔离变量：只把强阈值 40→32，其余（含膨胀的**自适应**口径）与生产一致
+    ("thr32 弱阈8 生长1/6 膨胀自适应", 32, None, None, None, se.TEXT_DIFF_WEAK, 6),
+    ("thr32 弱阈8 生长1/6 膨胀封顶4 ← 生产口径(v3)", 32, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("thr28 弱阈8 生长1/6 膨胀封顶4", 28, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("fixed ds8 thr40", 40, 8, None, None, se.TEXT_DIFF_WEAK, 6),
     ("fixed ds16 thr40", 40, 16, None, None, se.TEXT_DIFF_WEAK, 6),
@@ -203,10 +205,12 @@ def main():
         "params_of_production": {
             "thr": se.TEXT_DIFF_THR,
             "ds_rule": f"max({se.TEXT_BG_DS_MIN}, 文字块高/{se.TEXT_BG_DS_DIV})",
-            "dil_rule": f"max({se.TEXT_DIL_MIN}, 文字块高/{se.TEXT_DIL_DIV})",
+            "dil_rule": f"max({se.TEXT_DIL_MIN}, min(文字块高/{se.TEXT_DIL_DIV}, "
+                        f"{se.TEXT_DIL_CAP}))",
             "weak": se.TEXT_DIFF_WEAK,
             "grow_rule": f"max({se.TEXT_GROW_MIN}, 文字块高/{se.TEXT_GROW_DIV})",
             "inpaint_radius": se.INPAINT_RADIUS,
+            "mask_algo_version": se.MASK_ALGO_VERSION,
         },
         "metrics": {
             "area": "掩膜像素占全画幅比例",

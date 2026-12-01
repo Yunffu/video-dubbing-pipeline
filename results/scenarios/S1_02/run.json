@@ -9,7 +9,7 @@
       "engine": "opencv_telea",
       "frames": 1000,
       "fps": 25.0,
-      "elapsed_ms": 143393,
+      "elapsed_ms": 139680,
       "rect": [
         0,
         384,
@@ -31,19 +31,18 @@
       },
       "mask_fallback_frames": 0,
       "mask_no_text_frames": 0,
-      "mask_area_ratio": 0.0387,
-      "mask_area_ratio_rect": 0.1833,
-      "reused": true
+      "mask_area_ratio": 0.0403,
+      "mask_area_ratio_rect": 0.1833
     },
     {
       "name": "asr",
       "provider": "faster_whisper",
       "language": "zh",
       "segments": 13,
-      "elapsed_ms": 4432,
+      "elapsed_ms": 4751,
       "degraded": false,
       "extra": {
-        "model_load_ms": 49350,
+        "model_load_ms": 50784,
         "detect_language": "zh",
         "language_probability": 1.0,
         "audio_duration": 40.0,
@@ -51,7 +50,7 @@
         "beam_size": 1,
         "vad": true,
         "vad_fallback": false,
-        "realtime_factor": 0.111,
+        "realtime_factor": 0.119,
         "attempts": [],
         "normalize": {
           "rules_file": "D:\\ClaudeProjects\\AI应用开发与Agent工具学习\\video-dubbing-pipeline\\assets\\asr_corrections.json",
@@ -119,20 +118,21 @@
       "provider": "deepseek",
       "model": "deepseek-flash",
       "segments": 12,
-      "elapsed_ms": 4087,
+      "elapsed_ms": 4738,
       "degraded": false,
       "warnings": [
         "合并了 1 组过短的字幕段（时长装不下最小配音）：[{'merged_index': 10, 'sources': [10, 11]}]",
-        "1/12 条译文超出提示里的字符上限（返工后仍超，段号/实际/上限）：[(10, 18, 16)]"
+        "1/12 条译文超出字符上限（段号/实际/上限）：[(10, 20, 19)]",
+        "1/12 条译文超出提示里的字符上限（返工后仍超，段号/实际/上限）：[(10, 20, 16)]"
       ],
-      "cost": 889
+      "cost": 895
     },
     {
       "name": "tts",
       "provider": "edge_tts",
       "voice": "en-US-AriaNeural",
       "segments": 12,
-      "elapsed_ms": 45933,
+      "elapsed_ms": 23560,
       "degraded": false
     },
     {
@@ -141,19 +141,19 @@
       "error": "",
       "stats": {
         "segments": 12,
-        "stretched": 10,
+        "stretched": 12,
         "overshoot": 2,
         "overshoot_long": 0,
         "overshoot_short": 2,
-        "max_required_tempo": 1.21,
+        "max_required_tempo": 1.129,
         "min_required_tempo": 0.514,
-        "max_applied_tempo": 1.21,
+        "max_applied_tempo": 1.129,
         "min_applied_tempo": 0.8,
         "tempo_bounds": [
           0.8,
           1.25
         ],
-        "mean_abs_stretch": 0.0808,
+        "mean_abs_stretch": 0.0868,
         "max_shift": 0.0,
         "total_shift": 0.0,
         "shifted_segments": 0
@@ -183,21 +183,21 @@
       "start": 0.0,
       "end": 4.32,
       "src": "正陽門外小女人也獲得了五項提名，競爭相當激烈",
-      "tgt": "Five nods for Zhengyangmen's little woman, tough race"
+      "tgt": "Zhengyangmen's little woman got five nods too, so it's tight"
     },
     {
       "index": 2,
       "start": 4.32,
       "end": 8.2,
       "src": "當晚，都挺好在表演內獎方面收穫頗豐",
-      "tgt": "That night, Du Tinghao shone at the awards"
+      "tgt": "That night, Dutinghao did well in the awards"
     },
     {
       "index": 3,
       "start": 8.2,
       "end": 13.56,
       "src": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
-      "tgt": "The Su family's Ni Dahong and Guo Jinfei took Best Actor and Supporting Actor"
+      "tgt": "Su family's Ni Dahong and Guo Jinfei won Best Actor and Supporting Actor"
     },
     {
       "index": 4,
@@ -211,14 +211,14 @@
       "start": 15.84,
       "end": 19.0,
       "src": "蘇大強這一父親形象與以往的都不太一樣",
-      "tgt": "Su Daqiang isn't a typical dad"
+      "tgt": "Su Daqiang is a different dad"
     },
     {
       "index": 6,
       "start": 19.0,
       "end": 21.0,
       "src": "這個父親太真實了",
-      "tgt": "He's so real"
+      "tgt": "So real a dad"
     },
     {
       "index": 7,
@@ -232,7 +232,7 @@
       "start": 25.72,
       "end": 28.12,
       "src": "大部分百分之九十多的人都說",
-      "tgt": "Over 90% of people say"
+      "tgt": "Over ninety percent say"
     },
     {
       "index": 9,
@@ -246,7 +246,7 @@
       "start": 30.56,
       "end": 32.6,
       "src": "就是說 我從這樣的機率開始",
-      "tgt": "That chance got me"
+      "tgt": "That chance began it"
     },
     {
       "index": 12,
