@@ -38,16 +38,18 @@
       "difficulty_type": "hard_sub_bottom",
       "video": "results\\human_review\\items\\M1_01__hard_sub_bottom.mp4",
       "master": "assets/raw/M1_01.mp4",
-      "fingerprint": "6203dbb8688ebbc7",
+      "derived": "assets/derived/M1_01_hard_sub_bottom.mp4",
+      "zoom": null,
+      "fingerprint": "bd90ae258d046bd6",
       "metrics": {
-        "psnr_in_mask": 17.41,
-        "psnr_in_mask_p25": 15.395,
-        "psnr_in_mask_p75": 18.43,
-        "ssim_in_mask": 0.806,
+        "psnr_in_mask": 17.35,
+        "psnr_in_mask_p25": 15.615,
+        "psnr_in_mask_p75": 18.49,
+        "ssim_in_mask": 0.803,
         "psnr_baseline": 10.38,
-        "psnr_delta": 7.03,
+        "psnr_delta": 6.97,
         "untouched_out_mask": 99.0,
-        "mask_area_ratio": 0.1342,
+        "mask_area_ratio": 0.1321,
         "mask_fallback_frames": 0
       },
       "cost": {
@@ -66,14 +68,16 @@
       "difficulty_type": "hard_sub_face",
       "video": "results\\human_review\\items\\M1_01__hard_sub_face.mp4",
       "master": "assets/raw/M1_01.mp4",
-      "fingerprint": "24502b9a64150fff",
+      "derived": "assets/derived/M1_01_hard_sub_face.mp4",
+      "zoom": "results\\human_review\\items\\M1_01__hard_sub_face__zoom.mp4",
+      "fingerprint": "ae269d305735ed4c",
       "metrics": {
-        "psnr_in_mask": 17.15,
-        "psnr_in_mask_p25": 15.565,
-        "psnr_in_mask_p75": 20.395,
-        "ssim_in_mask": 0.621,
+        "psnr_in_mask": 16.94,
+        "psnr_in_mask_p25": 15.94,
+        "psnr_in_mask_p75": 20.475,
+        "ssim_in_mask": 0.616,
         "psnr_baseline": 7.95,
-        "psnr_delta": 9.2,
+        "psnr_delta": 8.99,
         "untouched_out_mask": 99.0,
         "mask_area_ratio": 0.0076,
         "mask_fallback_frames": 0
@@ -82,7 +86,7 @@
         "usd": 0.0,
         "note": "本条为字幕擦除环节，无模型调用；译制环节成本见 eval/cost.py"
       },
-      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。请看第三条视频「放大对照（左=擦之前，右=擦之后）」，再看整帧里脸上那块有没有糊、有没有残影。"
     },
     {
       "id": "M1_02__hard_sub_bottom",
@@ -94,16 +98,18 @@
       "difficulty_type": "hard_sub_bottom",
       "video": "results\\human_review\\items\\M1_02__hard_sub_bottom.mp4",
       "master": "assets/raw/M1_02.mp4",
-      "fingerprint": "9aa849862853c28c",
+      "derived": "assets/derived/M1_02_hard_sub_bottom.mp4",
+      "zoom": null,
+      "fingerprint": "b6d63931a8457298",
       "metrics": {
-        "psnr_in_mask": 22.75,
-        "psnr_in_mask_p25": 22.422,
-        "psnr_in_mask_p75": 23.005,
-        "ssim_in_mask": 0.795,
+        "psnr_in_mask": 23.295,
+        "psnr_in_mask_p25": 22.91,
+        "psnr_in_mask_p75": 23.413,
+        "ssim_in_mask": 0.806,
         "psnr_baseline": 7.24,
-        "psnr_delta": 15.51,
+        "psnr_delta": 16.055,
         "untouched_out_mask": 99.0,
-        "mask_area_ratio": 0.1814,
+        "mask_area_ratio": 0.1724,
         "mask_fallback_frames": 0
       },
       "cost": {
@@ -122,23 +128,25 @@
       "difficulty_type": "hard_sub_face",
       "video": "results\\human_review\\items\\M1_02__hard_sub_face.mp4",
       "master": "assets/raw/M1_02.mp4",
-      "fingerprint": "6692cfbb22a2fc1f",
+      "derived": "assets/derived/M1_02_hard_sub_face.mp4",
+      "zoom": "results\\human_review\\items\\M1_02__hard_sub_face__zoom.mp4",
+      "fingerprint": "f68d5141eb298bab",
       "metrics": {
-        "psnr_in_mask": 22.355,
-        "psnr_in_mask_p25": 21.415,
-        "psnr_in_mask_p75": 22.81,
-        "ssim_in_mask": 0.669,
+        "psnr_in_mask": 22.585,
+        "psnr_in_mask_p25": 21.785,
+        "psnr_in_mask_p75": 22.885,
+        "ssim_in_mask": 0.682,
         "psnr_baseline": 7.455,
-        "psnr_delta": 14.9,
+        "psnr_delta": 15.13,
         "untouched_out_mask": 99.0,
-        "mask_area_ratio": 0.0109,
+        "mask_area_ratio": 0.011,
         "mask_fallback_frames": 0
       },
       "cost": {
         "usd": 0.0,
         "note": "本条为字幕擦除环节，无模型调用；译制环节成本见 eval/cost.py"
       },
-      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。请看第三条视频「放大对照（左=擦之前，右=擦之后）」，再看整帧里脸上那块有没有糊、有没有残影。"
     },
     {
       "id": "M1_04__hard_sub_bottom",
@@ -150,16 +158,18 @@
       "difficulty_type": "hard_sub_bottom",
       "video": "results\\human_review\\items\\M1_04__hard_sub_bottom.mp4",
       "master": "assets/raw/M1_04.mp4",
-      "fingerprint": "33697cdde99ad80b",
+      "derived": "assets/derived/M1_04_hard_sub_bottom.mp4",
+      "zoom": null,
+      "fingerprint": "c2dca97d1aba366b",
       "metrics": {
-        "psnr_in_mask": 16.23,
-        "psnr_in_mask_p25": 16.203,
-        "psnr_in_mask_p75": 16.342,
-        "ssim_in_mask": 0.41,
+        "psnr_in_mask": 16.575,
+        "psnr_in_mask_p25": 16.517,
+        "psnr_in_mask_p75": 16.642,
+        "ssim_in_mask": 0.413,
         "psnr_baseline": 10.66,
-        "psnr_delta": 5.57,
+        "psnr_delta": 5.915,
         "untouched_out_mask": 99.0,
-        "mask_area_ratio": 0.1982,
+        "mask_area_ratio": 0.1987,
         "mask_fallback_frames": 0
       },
       "cost": {
@@ -178,14 +188,16 @@
       "difficulty_type": "hard_sub_face",
       "video": "results\\human_review\\items\\M1_04__hard_sub_face.mp4",
       "master": "assets/raw/M1_04.mp4",
-      "fingerprint": "7ddeb4d2a32dd851",
+      "derived": "assets/derived/M1_04_hard_sub_face.mp4",
+      "zoom": "results\\human_review\\items\\M1_04__hard_sub_face__zoom.mp4",
+      "fingerprint": "ef1900439d906f90",
       "metrics": {
-        "psnr_in_mask": 17.085,
-        "psnr_in_mask_p25": 16.865,
-        "psnr_in_mask_p75": 17.242,
-        "ssim_in_mask": 0.466,
+        "psnr_in_mask": 17.435,
+        "psnr_in_mask_p25": 17.205,
+        "psnr_in_mask_p75": 17.633,
+        "ssim_in_mask": 0.457,
         "psnr_baseline": 8.14,
-        "psnr_delta": 8.945,
+        "psnr_delta": 9.295,
         "untouched_out_mask": 99.0,
         "mask_area_ratio": 0.0144,
         "mask_fallback_frames": 0
@@ -194,7 +206,7 @@
         "usd": 0.0,
         "note": "本条为字幕擦除环节，无模型调用；译制环节成本见 eval/cost.py"
       },
-      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。请看第三条视频「放大对照（左=擦之前，右=擦之后）」，再看整帧里脸上那块有没有糊、有没有残影。"
     },
     {
       "id": "M3_01__hard_sub_bottom",
@@ -206,16 +218,18 @@
       "difficulty_type": "hard_sub_bottom",
       "video": "results\\human_review\\items\\M3_01__hard_sub_bottom.mp4",
       "master": "assets/raw/M3_01.mp4",
-      "fingerprint": "d69767abd98e43bd",
+      "derived": "assets/derived/M3_01_hard_sub_bottom.mp4",
+      "zoom": null,
+      "fingerprint": "faea98b34458084e",
       "metrics": {
-        "psnr_in_mask": 22.32,
-        "psnr_in_mask_p25": 21.292,
-        "psnr_in_mask_p75": 22.895,
-        "ssim_in_mask": 0.852,
+        "psnr_in_mask": 22.45,
+        "psnr_in_mask_p25": 21.235,
+        "psnr_in_mask_p75": 23.198,
+        "ssim_in_mask": 0.858,
         "psnr_baseline": 8.755,
-        "psnr_delta": 13.565,
+        "psnr_delta": 13.695,
         "untouched_out_mask": 99.0,
-        "mask_area_ratio": 0.1915,
+        "mask_area_ratio": 0.1928,
         "mask_fallback_frames": 0
       },
       "cost": {
@@ -234,14 +248,16 @@
       "difficulty_type": "hard_sub_face",
       "video": "results\\human_review\\items\\M3_01__hard_sub_face.mp4",
       "master": "assets/raw/M3_01.mp4",
-      "fingerprint": "4accfdf269e5350a",
+      "derived": "assets/derived/M3_01_hard_sub_face.mp4",
+      "zoom": "results\\human_review\\items\\M3_01__hard_sub_face__zoom.mp4",
+      "fingerprint": "2a8cc43817656cc3",
       "metrics": {
-        "psnr_in_mask": 24.245,
-        "psnr_in_mask_p25": 23.435,
-        "psnr_in_mask_p75": 24.498,
-        "ssim_in_mask": 0.824,
+        "psnr_in_mask": 24.81,
+        "psnr_in_mask_p25": 23.888,
+        "psnr_in_mask_p75": 25.095,
+        "ssim_in_mask": 0.844,
         "psnr_baseline": 7.745,
-        "psnr_delta": 16.5,
+        "psnr_delta": 17.065,
         "untouched_out_mask": 99.0,
         "mask_area_ratio": 0.0551,
         "mask_fallback_frames": 0
@@ -250,7 +266,7 @@
         "usd": 0.0,
         "note": "本条为字幕擦除环节，无模型调用；译制环节成本见 eval/cost.py"
       },
-      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+      "auto_note": "指标仅供参考，判定权在人（overall 字段由人填）。本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。请看第三条视频「放大对照（左=擦之前，右=擦之后）」，再看整帧里脸上那块有没有糊、有没有残影。"
     },
     {
       "id": "S1_02",
@@ -264,20 +280,20 @@
       ],
       "difficulty_type": "scenario",
       "video": "results\\scenarios\\S1_02\\final.mp4",
-      "fingerprint": "5ef737f2d0840a74",
+      "fingerprint": "71fabd50ef757748",
       "metrics": {},
       "reference": {
         "字幕段数": 12,
         "成片时长s": 37.76,
         "语向": "zh → en",
         "ASR 段数": 13,
-        "ASR 实时因子 RTF": 0.116,
+        "ASR 实时因子 RTF": 0.119,
         "翻译模型": "deepseek-flash",
-        "翻译 token": 760,
-        "翻译耗时ms": 4450,
-        "TTS 耗时ms": 19667,
-        "变速超限段数": 3,
-        "最大需求变速": 1.21,
+        "翻译 token": 895,
+        "翻译耗时ms": 4738,
+        "TTS 耗时ms": 23560,
+        "变速超限段数": 2,
+        "最大需求变速": 1.129,
         "变速上限": 1.25,
         "擦除引擎": "opencv_telea"
       },
@@ -287,35 +303,35 @@
           "start": 0.0,
           "end": 4.32,
           "src": "正陽門外小女人也獲得了五項提名，競爭相當激烈",
-          "tgt": "Five nods for Little Woman, tough field"
+          "tgt": "Zhengyangmen's little woman got five nods too, so it's tight"
         },
         {
           "index": 2,
           "start": 4.32,
           "end": 8.2,
           "src": "當晚，都挺好在表演內獎方面收穫頗豐",
-          "tgt": "That night, All Is Well swept awards"
+          "tgt": "That night, Dutinghao did well in the awards"
         },
         {
           "index": 3,
           "start": 8.2,
           "end": 13.56,
           "src": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
-          "tgt": "Su family's Ni Dahong, Guo Jinfei took top acting honors"
+          "tgt": "Su family's Ni Dahong and Guo Jinfei won Best Actor and Supporting Actor"
         },
         {
           "index": 4,
           "start": 13.56,
           "end": 15.84,
           "src": "尼大紅在接受採訪時表示",
-          "tgt": "Ni Dahong told us"
+          "tgt": "Ni Dahong said"
         },
         {
           "index": 5,
           "start": 15.84,
           "end": 19.0,
           "src": "蘇大強這一父親形象與以往的都不太一樣",
-          "tgt": "Su Daqiang: a dad like no other"
+          "tgt": "Su Daqiang is a different dad"
         },
         {
           "index": 6,
@@ -336,21 +352,21 @@
           "start": 25.72,
           "end": 28.12,
           "src": "大部分百分之九十多的人都說",
-          "tgt": "Over 90% of people say"
+          "tgt": "Over ninety percent say"
         },
         {
           "index": 9,
           "start": 28.12,
           "end": 30.56,
           "src": "我們家也有這種情況",
-          "tgt": "We've got one too"
+          "tgt": "Our family has this too"
         },
         {
           "index": 10,
           "start": 30.56,
           "end": 32.6,
           "src": "就是說 我從這樣的機率開始",
-          "tgt": "That's my start"
+          "tgt": "That chance began it"
         },
         {
           "index": 12,
@@ -364,12 +380,12 @@
           "start": 35.36,
           "end": 37.76,
           "src": "我就沒想刻意的去演什麼",
-          "tgt": "I don't act"
+          "tgt": "I didn't act on purpose"
         }
       ],
       "cost": {
-        "usd": 0.000114,
-        "note": "翻译 760 token，按非高峰单价折算下界 $0.00011400（上界 $0.00045600）；ASR/TTS 走本地栈，实际 $0"
+        "usd": 0.00013425,
+        "note": "翻译 895 token，按非高峰单价折算下界 $0.00013425（上界 $0.00053700）；ASR/TTS 走本地栈，实际 $0"
       },
       "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
     },
@@ -385,20 +401,20 @@
       ],
       "difficulty_type": "scenario",
       "video": "results\\scenarios\\S1_03\\final.mp4",
-      "fingerprint": "e16926e7aa64b80b",
+      "fingerprint": "7e7e5c994740819e",
       "metrics": {},
       "reference": {
-        "字幕段数": 9,
+        "字幕段数": 8,
         "成片时长s": 25.84,
         "语向": "zh → en",
         "ASR 段数": 9,
-        "ASR 实时因子 RTF": 0.09,
+        "ASR 实时因子 RTF": 0.104,
         "翻译模型": "deepseek-flash",
-        "翻译 token": 616,
-        "翻译耗时ms": 2825,
-        "TTS 耗时ms": 16975,
+        "翻译 token": 739,
+        "翻译耗时ms": 3418,
+        "TTS 耗时ms": 14310,
         "变速超限段数": 1,
-        "最大需求变速": 1.245,
+        "最大需求变速": 1.212,
         "变速上限": 1.25,
         "擦除引擎": "opencv_telea"
       },
@@ -406,70 +422,63 @@
         {
           "index": 1,
           "start": 0.43,
-          "end": 2.03,
-          "src": "但是我想请问你",
-          "tgt": "I must ask"
-        },
-        {
-          "index": 2,
-          "start": 2.03,
           "end": 5.43,
-          "src": "君主立宪便不会流血了",
-          "tgt": "Constitutional monarchy avoids bloodshed"
+          "src": "但是我想请问你 君主立宪便不会流血了",
+          "tgt": "But I must ask: would a constitutional monarchy mean no bloodshed?"
         },
         {
           "index": 3,
           "start": 5.43,
           "end": 8.43,
           "src": "觉醒年代是一部优秀的作品",
-          "tgt": "Awakening Age is a great show"
+          "tgt": "The Awakening Age is a great show."
         },
         {
           "index": 4,
           "start": 8.43,
           "end": 11.43,
           "src": "它形象真实的讲述的历史",
-          "tgt": "It tells history vividly, truly"
+          "tgt": "It tells history vividly and truly."
         },
         {
           "index": 5,
           "start": 11.43,
           "end": 14.43,
           "src": "很荣幸能够出演中国共产党",
-          "tgt": "I'm honored to be Chen Duxiu"
+          "tgt": "It's an honor to play the CPC's"
         },
         {
           "index": 6,
           "start": 14.43,
           "end": 17.43,
           "src": "主要创始人之一陈独秀先生",
-          "tgt": "Communist Party founder"
+          "tgt": "key founder, Mr. Chen Duxiu."
         },
         {
           "index": 7,
           "start": 17.43,
           "end": 21.84,
           "src": "请支持收看觉醒年代",
-          "tgt": "Please watch Awakening Age"
+          "tgt": "Please tune in and support The Awakening Age."
         },
         {
           "index": 8,
           "start": 21.84,
           "end": 23.84,
           "src": "在香港的文献中心中心",
-          "tgt": "at HK center"
+          "tgt": "HK doc center"
         },
         {
           "index": 9,
           "start": 23.84,
           "end": 25.84,
           "src": "综合的一段台中心",
-          "tgt": "the center"
+          "tgt": "a full broadcast hub"
         }
       ],
       "cost": {
-        "usd": 9.24e-05,
-        "note": "翻译 616 token，按非高峰单价折算下界 $0.00009240（上界 $0.00036960）；ASR/TTS 走本地栈，实际 $0"
+        "usd": 0.00011085,
+        "note": "翻译 739 token，按非高峰单价折算下界 $0.00011085（上界 $0.00044340）；ASR/TTS 走本地栈，实际 $0"
       },
       "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
     },
@@ -485,18 +494,18 @@
       ],
       "difficulty_type": "scenario",
       "video": "results\\scenarios\\S2_01\\final.mp4",
-      "fingerprint": "f7c1cead250079df",
+      "fingerprint": "0de147c1d573edd3",
       "metrics": {},
       "reference": {
         "字幕段数": 5,
         "成片时长s": 30.0,
         "语向": "en → zh",
         "ASR 段数": 5,
-        "ASR 实时因子 RTF": 0.098,
+        "ASR 实时因子 RTF": 0.125,
         "翻译模型": "deepseek-flash",
-        "翻译 token": 572,
-        "翻译耗时ms": 1933,
-        "TTS 耗时ms": 9844,
+        "翻译 token": 689,
+        "翻译耗时ms": 982,
+        "TTS 耗时ms": 9076,
         "变速超限段数": 4,
         "最大需求变速": 0.984,
         "变速上限": 1.25,
@@ -508,7 +517,7 @@
           "start": 0.0,
           "end": 6.0,
           "src": "the Faculty of Engineering and soon after the Graduate School of Engineering.",
-          "tgt": "工学部，随后是工学研究科。"
+          "tgt": "工学部，之后是工学研究科。"
         },
         {
           "index": 2,
@@ -529,19 +538,19 @@
           "start": 18.0,
           "end": 28.0,
           "src": "Since 2004, Sojo University has expanded to include the Faculty of Computer and Information Sciences,",
-          "tgt": "2004年起，崇城大学扩展出计算机与信息科学学部、"
+          "tgt": "2004年起，崇城大学增设了计算机与信息科学学部，"
         },
         {
           "index": 5,
           "start": 28.0,
           "end": 30.0,
           "src": "the Faculty of Biotechnology.",
-          "tgt": "生物工程学部"
+          "tgt": "生物工程学部。"
         }
       ],
       "cost": {
-        "usd": 8.58e-05,
-        "note": "翻译 572 token，按非高峰单价折算下界 $0.00008580（上界 $0.00034320）；ASR/TTS 走本地栈，实际 $0"
+        "usd": 0.00010335,
+        "note": "翻译 689 token，按非高峰单价折算下界 $0.00010335（上界 $0.00041340）；ASR/TTS 走本地栈，实际 $0"
       },
       "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
     },
@@ -557,20 +566,20 @@
       ],
       "difficulty_type": "scenario",
       "video": "results\\scenarios\\S2_03\\final.mp4",
-      "fingerprint": "554a11db3e8a3a0a",
+      "fingerprint": "a85a8ad12ac133ad",
       "metrics": {},
       "reference": {
         "字幕段数": 5,
         "成片时长s": 25.0,
         "语向": "en → zh",
         "ASR 段数": 5,
-        "ASR 实时因子 RTF": 0.08,
+        "ASR 实时因子 RTF": 0.104,
         "翻译模型": "deepseek-flash",
-        "翻译 token": 611,
-        "翻译耗时ms": 2328,
-        "TTS 耗时ms": 10319,
-        "变速超限段数": 1,
-        "最大需求变速": 0.981,
+        "翻译 token": 736,
+        "翻译耗时ms": 1911,
+        "TTS 耗时ms": 13265,
+        "变速超限段数": 0,
+        "最大需求变速": 1.177,
         "变速上限": 1.25,
         "擦除引擎": "opencv_telea"
       },
@@ -580,40 +589,40 @@
           "start": 0.0,
           "end": 4.26,
           "src": "to the People's Republic of China. And this week I'm in San Francisco, California, with",
-          "tgt": "去中国。这周我在旧金山，"
+          "tgt": "来到中华人民共和国。这周我在加州旧金山"
         },
         {
           "index": 2,
           "start": 4.26,
           "end": 9.6,
           "src": "President Biden and Secretary Blinken for their meeting with President Xi Jinping of China.",
-          "tgt": "和拜登总统、布林肯国务卿一起见习近平主席。"
+          "tgt": "拜登总统、布林肯国务卿一起，会见中国习近平主席。"
         },
         {
           "index": 3,
           "start": 9.6,
           "end": 13.84,
           "src": "President Biden and he met for four hours, and it was a really important and consequential",
-          "tgt": "拜登总统和他谈了四小时，这次会晤"
+          "tgt": "拜登总统和他谈了四小时，这次会晤很重要"
         },
         {
           "index": 4,
           "start": 13.84,
           "end": 18.44,
           "src": "meeting. They announced that the United States and China will resume military-to-military",
-          "tgt": "非常重要。他们宣布美中将恢复两军"
+          "tgt": "影响深远。他们宣布美中将恢复各层级两军"
         },
         {
           "index": 5,
           "start": 18.44,
           "end": 25.0,
           "src": "contacts at all levels. That's very important to assure stability in our military relationship.",
-          "tgt": "各层级的沟通。这对稳定两军关系很关键。"
+          "tgt": "之间的沟通。这对确保我们两军关系的稳定非常重要。"
         }
       ],
       "cost": {
-        "usd": 9.165e-05,
-        "note": "翻译 611 token，按非高峰单价折算下界 $0.00009165（上界 $0.00036660）；ASR/TTS 走本地栈，实际 $0"
+        "usd": 0.0001104,
+        "note": "翻译 736 token，按非高峰单价折算下界 $0.00011040（上界 $0.00044160）；ASR/TTS 走本地栈，实际 $0"
       },
       "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
     }

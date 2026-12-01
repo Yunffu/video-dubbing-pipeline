@@ -20,8 +20,10 @@
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -98,12 +100,14 @@ def render(derived: Path, master: Path, out_mp4: Path, band: dict,
     areas = []
     zw = None
     zraw = None
+    zsep_w = 3          # 左右两半之间的白色分隔条宽度（要算进视频宽度！）
+    ztotal_w = zoom_half_w * 2 + zsep_w
     if zoom_mp4 is not None:
         cx0, cy0, cx1, cy1 = _crop_ctx(rect, w, h)
         zh = max(int(zoom_half_w * (cy1 - cy0) / max(cx1 - cx0, 1)), 1)
         zraw = zoom_mp4.with_suffix(".raw.mp4")
         zw = cv2.VideoWriter(str(zraw), cv2.VideoWriter_fourcc(*"mp4v"), fps,
-                             (zoom_half_w * 2, zh))
+                             (ztotal_w, zh))
     while True:
         ok, fr = cap.read()
         if not ok:
@@ -181,80 +185,153 @@ def main():
 
 
 def erase_items(cases: list, outdir: Path, frames: int) -> list:
-    """A 组：字幕擦除片段（无音轨 → 只有「擦除痕迹」一维可评）。"""
+    """A 组：字幕擦除片段（无音轨 → 只有「擦除痕迹」一维可评）。
+
+    **并发**：8 条 case 各自跑自己的「检测 → 指标 → 出片」，串行要 20 分钟+
+    （OpenCV 的 inpaint 是单线程 CPU 密集，机器 24 核只用 1 核）。
+    这里用 ProcessPoolExecutor 并行，每条 case 写进**自己的临时目录**，
+    主进程收齐后把 mp4 搬到 outdir、再合并成一份 items.json。
+
+    为什么每个 case 一个临时目录：多进程共用一个目录时，
+    `xxx.mp4` 与 `xxx.raw.mp4` 的写入顺序没有保证，某个进程读到自己
+    正在写的 raw 文件就会拿到半截视频（之前 zoom 那条就是这么写坏的）。
+    """
+    todo = [c for c in cases
+            if c.get("difficulty_type") in ("hard_sub_bottom", "hard_sub_face")]
+    if not todo:
+        return []
+
+    tmp_root = outdir / "_tmp"
+    tmp_root.mkdir(parents=True, exist_ok=True)
+    workers = min(len(todo), 8)
+    results = {}
+    if workers <= 1:
+        for c in todo:
+            r = _erase_one(c, tmp_root / c["case_id"], frames)
+            if r:
+                results[r["id"]] = r
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futs = {pool.submit(_erase_one, c, tmp_root / c["case_id"], frames): c
+                    for c in todo}
+            for fut in as_completed(futs):
+                c = futs[fut]
+                try:
+                    r = fut.result()
+                except Exception as e:            # 单条炸了不能拖垮整批
+                    print(f"跳过（{type(e).__name__}: {e}）{c['case_id']}")
+                    continue
+                if r:
+                    results[r["id"]] = r
+
+    # 收齐后统一搬进 outdir 并拼条目（顺序按 cases.json 原序，便于对照）
     items = []
-    for c in cases:
-        dt = c.get("difficulty_type")
-        if dt not in ("hard_sub_bottom", "hard_sub_face"):
+    for c in todo:
+        r = results.get(c["case_id"])
+        if not r:
             continue
-        derived = ROOT / c["derived_file"]
-        master = ROOT / c["master"]
-        if not derived.exists() or not master.exists():
-            print(f"跳过（素材缺失）{c['case_id']}")
-            continue
-        is_face = dt == "hard_sub_face"
-        band = se.detect_face_subtitle(derived) if is_face else se.detect_subtitle_band(derived)
-        if not band.get("found"):
-            print(f"跳过（未检出字幕）{c['case_id']}")
-            continue
-        rect = se.region_of(band, int(cv2.VideoCapture(str(derived)).get(cv2.CAP_PROP_FRAME_WIDTH)))
-
-        mm = subtitle_erase_in_memory(derived, master, rect, scheme="opencv_telea",
-                                      n_frames=frames)
-        if "error" in mm:
-            print(f"跳过（{mm['error']}）{c['case_id']}")
-            continue
-
-        vid = outdir / f"{c['case_id']}.mp4"
-        # 压脸条目额外出一条「放大对照片」（左=擦之前，右=擦之后）：
-        # 整帧里那条字幕只有几十像素高，不放大评审根本不知道该看哪儿
-        # （人评第四轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
-        zoom_vid = (outdir / f"{c['case_id']}__zoom.mp4") if is_face else None
-        meta = render(derived, master, vid, band, zoom_mp4=zoom_vid)
-        metrics = {
-            "psnr_in_mask": mm["after"]["psnr_in_mask"]["median"],
-            "psnr_in_mask_p25": mm["after"]["psnr_in_mask"]["p25"],
-            "psnr_in_mask_p75": mm["after"]["psnr_in_mask"]["p75"],
-            "ssim_in_mask": mm["after"]["ssim_in_mask"]["median"],
-            "psnr_baseline": mm["baseline"]["psnr_in_mask"]["median"],
-            "psnr_delta": mm["delta"]["psnr_in_mask"],
-            "untouched_out_mask": mm["untouched_out_mask"],
-            "mask_area_ratio": meta.get("mask_area_ratio"),
-            "mask_fallback_frames": mm.get("mask_fallback_frames", 0),
-        }
-        fp = fingerprint("erase-textmask-v2", c["case_id"], derived.stat().st_size,
-                         str(zoom_vid or ""),
-                         json.dumps(meta, sort_keys=True, ensure_ascii=False),
-                         json.dumps(metrics, sort_keys=True, ensure_ascii=False))
-
-        items.append({
-            "id": c["case_id"],
-            "title": f"{c['case_id']}（{dt}）",
-            "group": "erase",
-            "dims": ["erase"],
-            "difficulty_type": dt,
-            "video": meta["output"],
-            "master": c["master"],
-            # 「擦之前」的那一版（派生件 = 母版 + 烧录的硬字幕）。
-            # 评审页要并排放它，否则只看成片根本不知道该看哪儿
-            # （人评第三轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
-            "derived": c["derived_file"],
-            # 压脸条目的「放大对照片」（左=擦之前，右=擦之后）；没有则为 null
-            "zoom": (str(zoom_vid.relative_to(ROOT)) if zoom_vid else None),
-            "fingerprint": fp,
-            "metrics": metrics,
-            "cost": {"usd": 0.0, "note": "本条为字幕擦除环节，无模型调用；"
-                                         "译制环节成本见 eval/cost.py"},
-            "auto_note": ("指标仅供参考，判定权在人（overall 字段由人填）。"
-                          "本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
-                          + ("本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。"
-                             "请看第三条视频「放大对照（左=擦之前，右=擦之后）」，"
-                             "再看整帧里脸上那块有没有糊、有没有残影。"
-                             if is_face else "")),
-        })
-        print(f"✓ {c['case_id']}  psnr={items[-1]['metrics']['psnr_in_mask']} "
-              f"ssim={items[-1]['metrics']['ssim_in_mask']}  → {vid.name}")
+        vid = outdir / r["vid_name"]
+        zoom_vid = outdir / r["zoom_name"] if r.get("zoom_name") else None
+        for name in [r["vid_name"]] + ([r["zoom_name"]] if r.get("zoom_name") else []):
+            src = tmp_root / c["case_id"] / name
+            if src.exists():
+                src.replace(outdir / name)
+        items.append(_erase_item(c, r, vid, zoom_vid))
+        print(f"✓ {c['case_id']}  psnr={r['metrics']['psnr_in_mask']} "
+              f"ssim={r['metrics']['ssim_in_mask']}  → {vid.name}")
+    # 临时目录清空（只留最终 mp4，避免评审页目录里躺着半截文件）
+    for d in sorted(tmp_root.glob("*")):
+        if d.is_dir():
+            shutil.rmtree(d, ignore_errors=True)
+    try:
+        tmp_root.rmdir()
+    except OSError:
+        pass
     return items
+
+
+def _erase_one(case: dict, tmpdir: Path, frames: int) -> dict | None:
+    """单条 case 的擦除短片（进程内跑）：出片 + 算指标。返回条目素材。"""
+    dt = case.get("difficulty_type")
+    derived = ROOT / case["derived_file"]
+    master = ROOT / case["master"]
+    if not derived.exists() or not master.exists():
+        return None
+    is_face = dt == "hard_sub_face"
+    band = se.detect_face_subtitle(derived) if is_face else se.detect_subtitle_band(derived)
+    if not band.get("found"):
+        return None
+    rect = se.region_of(band, int(cv2.VideoCapture(str(derived)).get(cv2.CAP_PROP_FRAME_WIDTH)))
+
+    mm = subtitle_erase_in_memory(derived, master, rect, scheme="opencv_telea",
+                                  n_frames=frames)
+    if "error" in mm:
+        return None
+
+    tmpdir.mkdir(parents=True, exist_ok=True)
+    vid = tmpdir / f"{case['case_id']}.mp4"
+    # 压脸条目额外出一条「放大对照片」（左=擦之前，右=擦之后）：
+    # 整帧里那条字幕只有几十像素高，不放大评审根本不知道该看哪儿
+    # （人评第四轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
+    zoom_vid = (tmpdir / f"{case['case_id']}__zoom.mp4") if is_face else None
+    meta = render(derived, master, vid, band, zoom_mp4=zoom_vid)
+    metrics = {
+        "psnr_in_mask": mm["after"]["psnr_in_mask"]["median"],
+        "psnr_in_mask_p25": mm["after"]["psnr_in_mask"]["p25"],
+        "psnr_in_mask_p75": mm["after"]["psnr_in_mask"]["p75"],
+        "ssim_in_mask": mm["after"]["ssim_in_mask"]["median"],
+        "psnr_baseline": mm["baseline"]["psnr_in_mask"]["median"],
+        "psnr_delta": mm["delta"]["psnr_in_mask"],
+        "untouched_out_mask": mm["untouched_out_mask"],
+        "mask_area_ratio": meta.get("mask_area_ratio"),
+        "mask_fallback_frames": mm.get("mask_fallback_frames", 0),
+    }
+    return {
+        "id": case["case_id"],
+        "difficulty_type": dt,
+        "is_face": is_face,
+        "vid_name": vid.name,
+        "zoom_name": zoom_vid.name if zoom_vid else None,
+        "derived_size": derived.stat().st_size,
+        "meta": meta,
+        "metrics": metrics,
+    }
+
+
+def _erase_item(c: dict, r: dict, vid: Path, zoom_vid: Path | None) -> dict:
+    """把单条 case 的出片结果拼成一条人评条目（路径已定稿到 outdir）。"""
+    dt = r["difficulty_type"]
+    is_face = r["is_face"]
+    fp = fingerprint("erase-textmask-v3", c["case_id"], r["derived_size"],
+                     r["zoom_name"] or "",
+                     json.dumps({k: v for k, v in r["meta"].items() if k != "output"},
+                                sort_keys=True, ensure_ascii=False),
+                     json.dumps(r["metrics"], sort_keys=True, ensure_ascii=False))
+    return {
+        "id": c["case_id"],
+        "title": f"{c['case_id']}（{dt}）",
+        "group": "erase",
+        "dims": ["erase"],
+        "difficulty_type": dt,
+        "video": str(vid.relative_to(ROOT)),
+        "master": c["master"],
+        # 「擦之前」的那一版（派生件 = 母版 + 烧录的硬字幕）。
+        # 评审页要并排放它，否则只看成片根本不知道该看哪儿
+        # （人评第三轮：四条压脸条目全部留空，备注「这个视频是想擦除哪里的字幕？」）。
+        "derived": c["derived_file"],
+        # 压脸条目的「放大对照片」（左=擦之前，右=擦之后）；没有则为 null
+        "zoom": (str(zoom_vid.relative_to(ROOT)) if zoom_vid else None),
+        "fingerprint": fp,
+        "metrics": r["metrics"],
+        "cost": {"usd": 0.0, "note": "本条为字幕擦除环节，无模型调用；"
+                                     "译制环节成本见 eval/cost.py"},
+        "auto_note": ("指标仅供参考，判定权在人（overall 字段由人填）。"
+                      "本条无音轨 → 只有「擦除痕迹」一维可评，其余维度留空。"
+                      + ("本条是**压在人脸上**的字幕：字幕很小、位置在人脸附近。"
+                         "请看第三条视频「放大对照（左=擦之前，右=擦之后）」，"
+                         "再看整帧里脸上那块有没有糊、有没有残影。"
+                         if is_face else "")),
+    }
 
 
 # B 组：成片条目（有音轨 → 四维可评，但没有 PSNR 这类图像指标）

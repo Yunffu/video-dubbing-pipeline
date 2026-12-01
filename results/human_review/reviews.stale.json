@@ -6,58 +6,58 @@
     "style": null,
     "sub": null,
     "overall": 3,
-    "note": "能看出擦除痕迹，这次相比较上次更换了擦除模糊的方法，相对自然",
-    "_fp": "fae6fa4a2f0bb774"
+    "note": "",
+    "_fp": "6203dbb8688ebbc7"
   },
   "M1_01__hard_sub_face": {
-    "erase": 1,
+    "erase": null,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 1,
-    "note": "这一条在干什么？",
-    "_fp": "2af2a5b5a511802e"
+    "overall": null,
+    "note": "这个视频是想擦除哪里的字幕？",
+    "_fp": "24502b9a64150fff"
   },
   "M1_02__hard_sub_bottom": {
-    "erase": 2,
+    "erase": 3,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 2,
-    "note": "擦除痕迹明显，中间的擦除效果像钻石面一样隐隐透过钻石看到模糊的画面内容，也有点奇怪",
-    "_fp": "03eb80d2728977cb"
+    "overall": 3,
+    "note": "擦除范围太宽，擦除效果还是有些明显",
+    "_fp": "9aa849862853c28c"
   },
   "M1_02__hard_sub_face": {
-    "erase": 1,
+    "erase": null,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 1,
-    "note": "这一条内容是在干什么？",
-    "_fp": "b10577d34528c2b2"
+    "overall": null,
+    "note": "这个视频是想擦除哪里的字幕？",
+    "_fp": "6692cfbb22a2fc1f"
   },
   "M1_04__hard_sub_bottom": {
-    "erase": 2,
+    "erase": 3,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 2,
-    "note": "擦除效果明显",
-    "_fp": "7b116298eba5583f"
+    "overall": 3,
+    "note": "",
+    "_fp": "33697cdde99ad80b"
   },
   "M1_04__hard_sub_face": {
-    "erase": 2,
+    "erase": null,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 2,
-    "note": "这一幕在干什么？是想展示模糊人物嘴型的效果吗？如果是的话还不错",
-    "_fp": "d62107bebd01cc6e"
+    "overall": null,
+    "note": "这个视频是想擦除哪里的字幕？",
+    "_fp": "7ddeb4d2a32dd851"
   },
   "M3_01__hard_sub_bottom": {
     "erase": 3,
@@ -66,57 +66,57 @@
     "style": null,
     "sub": null,
     "overall": 3,
-    "note": "擦除效果明显，但是比未修改之前看着自然",
-    "_fp": "ccddb6af49f94ca7"
+    "note": "",
+    "_fp": "d69767abd98e43bd"
   },
   "M3_01__hard_sub_face": {
-    "erase": 2,
+    "erase": null,
     "break": null,
     "lip": null,
     "style": null,
     "sub": null,
-    "overall": 2,
-    "note": "这个是准备擦除什么字幕？",
-    "_fp": "b96112d96b482501"
+    "overall": null,
+    "note": "这个视频是想擦除哪里的字幕？",
+    "_fp": "4accfdf269e5350a"
   },
   "S1_02": {
-    "erase": 4,
-    "break": 3,
-    "lip": null,
-    "style": 4,
-    "sub": 5,
-    "overall": 4,
-    "note": "10和11序号，“That is to say”的“say”和“I start from this probability”的“I”同时出现，音频打架",
-    "_fp": "b2035b6b69d5995d"
-  },
-  "S1_03": {
-    "erase": 3,
-    "break": 4,
-    "lip": null,
-    "style": 4,
-    "sub": 3,
-    "overall": 4,
-    "note": "整体效果不错，但是相比较第一版的字幕擦除效果不是很好（能隐约看到被擦除的中文字幕），但是擦除效果更自然",
-    "_fp": "4e893fb87eb10c48"
-  },
-  "S2_01": {
     "erase": 4,
     "break": 4,
     "lip": null,
     "style": 3,
     "sub": 5,
     "overall": 4,
-    "note": "这一条整体效果很不错，就是这个翻译腔有点明显",
-    "_fp": "dcfeff58aaf2864a"
+    "note": "",
+    "_fp": "5ef737f2d0840a74"
+  },
+  "S1_03": {
+    "erase": 3,
+    "break": 3,
+    "lip": null,
+    "style": 3,
+    "sub": 3,
+    "overall": 3,
+    "note": "",
+    "_fp": "e16926e7aa64b80b"
+  },
+  "S2_01": {
+    "erase": 2,
+    "break": 4,
+    "lip": null,
+    "style": 4,
+    "sub": 3,
+    "overall": 3,
+    "note": "",
+    "_fp": "f7c1cead250079df"
   },
   "S2_03": {
-    "erase": 1,
-    "break": 1,
+    "erase": 2,
+    "break": 3,
     "lip": null,
-    "style": 2,
+    "style": 3,
     "sub": 3,
-    "overall": 1,
-    "note": "字幕未擦除，竖屏视频的字幕断句有问题（竖屏的通行建议比横屏更保守。综合多个来源的实操经验，单行中文字幕宜控制在 10 至 14 字，部分来源建议更严的 12 字以内），翻译腔比较明显，之前提到的“会晤”等词有拼接感没有改正",
-    "_fp": "fee6b2be1c6e3f19"
+    "overall": 3,
+    "note": "有时候完整擦除了英文字幕，有时候完全没遮住（是遮住原字幕的遮盖位置定位不对）。断句有些还是不自然，对语言的理解断句还存在问题。但是新中文字幕的字数与文字摆放效果很好",
+    "_fp": "554a11db3e8a3a0a"
   }
 }
