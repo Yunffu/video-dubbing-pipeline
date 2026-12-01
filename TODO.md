@@ -144,6 +144,19 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 
 ## 协作约束（明天照样有效）
 
+### 本轮边界（2026-12-01 12:35 用户拍板，对**所有**会话生效，见 `CLAUDE.md`）
+
+- **只做 4 件事**：#5 掩膜参数 sweep 并灌参 / #6 漏擦（已完成）/ #7 字符预算口径 / #8 压脸条目标注不可评。
+- **收尾链路必须走完**：重跑 4 场景 → 重出 8 条短片 + 人评包 → 给人评链接 →
+  **重跑 `eval/auto_label.py` 刷新 VLM 一致率**（旧的 `8/8`、`6/8`、`7/8`、`ρ=−0.54` 是旧片段的 stale 数字）
+  → `summarize` 标 `source=human` → 提交。
+- **不新增原型脚本**（`_work/proto_*.py`）：「时间轴锚定背景估计」只允许作为 sweep 定参后的一次验证，
+  不单独立项、不做独立探索。监工已配了 deny 规则，撞上会被直接拦下。
+- 本轮**不碰**：TODO #5 动画检测 / #6 超分 / #7 引擎对比 / #15 配比实验
+  （#15 已记在 `docs/notes/18-数据分布与效果分析.md`，交付前再补）。
+
+### 老约束（仍然有效）
+
 - 隔壁 agent 正在改：`pipeline/config.py`、`pipeline/translate/openai_compatible.py`、
   `pipeline/compose.py`、`pipeline/asr/service.py`，新建 `pipeline/asr/normalize.py`。
   **这几处我不同时改**，要改先重读文件。
