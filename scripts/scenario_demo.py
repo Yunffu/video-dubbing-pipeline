@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
+from eval import qa_gate as qg  # noqa: E402
 from pipeline import subtitle_erase as se  # noqa: E402
 from pipeline.asr.service import ASRService  # noqa: E402
 from pipeline.compose import build_audio_track, mux  # noqa: E402
@@ -392,6 +393,31 @@ def dub_chain(src_video: Path, work: Path, src_lang: str, tgt_lang: str,
           f"警告={tr.warnings[:1]}")
     if not tr.segments:
         rec["error"] = "翻译无输出"
+        return rec
+
+    # 3b) 翻译保真度守门（TODО #10）：译文静默回退原文的段占比过高 → 必须响。
+    # 为什么在这道闸：R7 实测过一次「13/13 段未翻译，退出码仍是 0，成片看不出异常」。
+    # 光靠下游门禁不够 —— 成片都出来了才发现没翻，代价太大；这里直接不出成片。
+    _pairs = [{"index": s.index,
+               "src": " ".join(a.text for a in asr.segments
+                               if a.end > s.start + 1e-6 and a.start < s.end - 1e-6),
+               "tgt": s.text} for s in tr.segments]
+    n_tot, n_same, fb_ratio = qg.translation_fallback(_pairs)
+    fb_thr = qg.load_spec().threshold("translation_fallback_ratio")
+    fb_verdict = "FAIL" if (n_tot and fb_ratio > fb_thr) else "OK"
+    rec["stages"][-1]["fidelity"] = {
+        "segments": n_tot, "tgt_eq_src": n_same,
+        "ratio": round(fb_ratio, 4), "threshold": fb_thr, "verdict": fb_verdict,
+        "source": "spec/qa.yaml::translation_fallback_ratio"}
+    print(f"[translate] 保真度：{n_same}/{n_tot} 段回退原文"
+          f"（{fb_ratio:.0%}，阈值 {fb_thr:.0%}）→ {fb_verdict}")
+    if fb_verdict == "FAIL":
+        rec["error"] = (f"翻译保真度不达标：{n_same}/{n_tot} 段译文等于原文"
+                        f"（{fb_ratio:.0%} > {fb_thr:.0%}）")
+        rec["fails"] = [{"rule": "translation_fallback_ratio",
+                         "value": round(fb_ratio, 4), "threshold": fb_thr,
+                         "segments": n_same, "total": n_tot,
+                         "message": rec["error"]}]
         return rec
 
     # 4) 画幅信息（字幕排版要用）
@@ -851,21 +877,33 @@ def main():
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    failures = []
     if args.scenario == "s1":
         ids = args.id or ["S1_02"]
         for aid in ids:
             print(f"\n===== 场景一 赛博出海 · {aid} =====")
-            scenario_s1(aid, out_dir)
+            rec = scenario_s1(aid, out_dir)
+            if rec.get("error"):
+                failures.append((aid, rec["error"]))
     elif args.scenario == "s2":
         ids = args.id or ["S2_01"]
         for aid in ids:
             print(f"\n===== 场景二 合法搬运 · {aid} =====")
-            scenario_s2(aid, out_dir)
+            rec = scenario_s2(aid, out_dir)
+            if rec.get("error"):
+                failures.append((aid, rec["error"]))
     elif args.scenario == "s3":
         ids = (args.ids.split(",") if args.ids else ["S1_02", "S2_01"])
         scenario_s3(ids, out_dir / "s3")
     else:
         scenario_s4(out_dir / "s4")
+
+    # 失败必须响：run.json 里带 error 的场景一律非零退出（R7 的教训：
+    # 内容错了但状态说没错 —— 退出码 0 会让人以为这条片子是好的）。
+    if failures:
+        for aid, err in failures:
+            print(f"[FAIL] {aid}：{err}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

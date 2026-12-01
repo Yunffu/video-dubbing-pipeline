@@ -24,7 +24,8 @@ title: 数据集 / 产物质检门禁（准入规则）
 verdict:
   hard_fail_rules: [asset_missing, sha256_mismatch, license_missing, format_not_canonical,
                     duration_too_short, duplicate_exact, subtitle_not_detected,
-                    mask_area_too_large, face_fully_covered]
+                    mask_area_too_large, face_fully_covered,
+                    translation_fallback_ratio]
   hold_rules: [near_duplicate, subtitle_low_hit_ratio, asr_empty_segment,
                short_time_slot, tts_overshoot, max_required_tempo,
                burned_sub_position_mismatch, human_review_not_scored,
@@ -189,7 +190,7 @@ rules:
     threshold: 12
     op: "<="
     unit: px
-    fix: 烧录字幕的 MarginV 对齐到擦除带中心（当前硬编码 32，与擦除带差 100+ px）
+    fix: 烧录字幕的 MarginV 对齐到擦除带中心（已按被擦带中心反推：MarginV = 画面高 − (带中心 + 字号×0.6)）
     note: 取值 = 烧录字幕文本框与擦除带在纵向的间距（不重叠时取间隙，重叠取 0）
 
   # ———————————————————————— 评测层 ————————————————————————
@@ -199,3 +200,18 @@ rules:
     severity: hold
     source: 实测
     fix: 在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json
+
+  - id: translation_fallback_ratio
+    desc: >-
+      译文静默回退成原文的段数占比过高（tgt == src）→ 成片看着正常，内容其实没翻
+    scope: run
+    severity: reject
+    source: 实测
+    threshold: 0.30
+    op: "<="
+    fix: 查翻译层为何返回空内容（模型 token 上限 / 解析失败）——退原文的段由 pipeline/translate/openai_compatible.py 的降级路径兜的，必须改成响的失败
+    note: |-
+      R7 实测：S1_02 一次重跑 13/13 段未翻译，退出码仍是 0，成片看不出异常。
+      口径：run.json 的 segments 里 tgt.strip() == src.strip() 且 src 非空的段数占比。
+      阈值 0.30 = 「整体没翻」与「个别段没翻」的分界：一条成片里超过三成段没翻，
+      就不该让人以为这条片子是翻好的。

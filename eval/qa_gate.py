@@ -92,6 +92,13 @@ class Spec:
     def rule(self, rid: str) -> dict:
         return self.rules[rid]
 
+    def threshold(self, rid: str):
+        """规则的阈值。阈值的单一来源在 spec/*.yaml —— 代码里不写死数字。"""
+        r = self.rule(rid)
+        if "threshold" not in r:
+            raise SpecError(f"{rid} 没有阈值")
+        return r["threshold"]
+
     def passes(self, rid: str, value) -> bool:
         """按 spec 的语义判定：value op threshold 成立才算通过。"""
         r = self.rule(rid)
@@ -522,6 +529,27 @@ def burned_sub_gap(run: dict) -> float | None:
     return 0.0
 
 
+def translation_fallback(segments) -> tuple[int, int, float]:
+    """译文**静默回退原文**的段数占比（口径见 spec/qa.yaml 的 translation_fallback_ratio）。
+
+    为什么单独一条：R7 实测过一次「13/13 段未翻译，退出码仍是 0，成片看不出异常」。
+    单段判据（asr_empty_segment 里那条 `tgt == src`）只会在 run 级报 HOLD，
+    **拦不住「整条片子其实没翻」** → 需要一个占比口径的硬判据。
+
+    返回 (参与统计的段数, 回退段数, 占比)。src 为空的段不计入分母（那是另一个问题）。
+    """
+    tot = same = 0
+    for s in segments or []:
+        src = (s.get("src") or "").strip()
+        tgt = (s.get("tgt") or "").strip()
+        if not src:
+            continue
+        tot += 1
+        if tgt == src:
+            same += 1
+    return tot, same, (same / tot if tot else 0.0)
+
+
 def check_runs(spec: Spec) -> list[Unit]:
     reviews_path = ROOT / "results" / "human_review" / "reviews.json"
     reviews = {}
@@ -556,6 +584,11 @@ def check_runs(spec: Spec) -> list[Unit]:
             elif tgt == src:
                 u.fail(spec, "asr_empty_segment", s.get("index"),
                        f"第 {s.get('index')} 段译文与原文完全相同")
+        # —— 翻译保真度：静默回退原文的段占比（TODО #10）
+        n_tot, n_same, fb_ratio = translation_fallback(segs)
+        if n_tot and not spec.passes("translation_fallback_ratio", fb_ratio):
+            u.fail(spec, "translation_fallback_ratio", round(fb_ratio, 4),
+                   f"译文静默回退原文：{n_same}/{n_tot} 段（{fb_ratio:.0%}）")
         # —— 时间槽
         for s in segs:
             try:

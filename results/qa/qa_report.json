@@ -1,6 +1,6 @@
 {
   "spec": "spec/qa.yaml",
-  "generated_at": "2026-12-01T16:41:19",
+  "generated_at": "2026-12-01T17:47:46",
   "summary": {
     "units": 48,
     "pass": 43,
