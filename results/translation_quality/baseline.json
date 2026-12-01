@@ -1,0 +1,78 @@
+{
+ "rows": [
+  {
+   "scenario": "S1_02",
+   "src_lang": "zh",
+   "tgt_lang": "en",
+   "segments": 12,
+   "words": 69,
+   "passive_hits": 0,
+   "passive_ratio": 0.0,
+   "connective_hits": 0,
+   "connective_per_1k_words": 0.0,
+   "nominalization_hits": 1,
+   "nominalization_per_100_words": 1.45
+  },
+  {
+   "scenario": "S1_03",
+   "src_lang": "zh",
+   "tgt_lang": "en",
+   "segments": 8,
+   "words": 51,
+   "passive_hits": 0,
+   "passive_ratio": 0.0,
+   "connective_hits": 0,
+   "connective_per_1k_words": 0.0,
+   "nominalization_hits": 0,
+   "nominalization_per_100_words": 0.0
+  },
+  {
+   "scenario": "S2_01",
+   "src_lang": "en",
+   "tgt_lang": "zh",
+   "segments": 5,
+   "chars": 55,
+   "passive_hits": 0,
+   "passive_per_100_chars": 0.0,
+   "connective_hits": 0,
+   "connective_per_100_chars": 0.0,
+   "nominalization_hits": 0,
+   "nominalization_per_100_chars": 0.0
+  },
+  {
+   "scenario": "S2_03",
+   "src_lang": "en",
+   "tgt_lang": "zh",
+   "segments": 5,
+   "chars": 97,
+   "passive_hits": 0,
+   "passive_per_100_chars": 0.0,
+   "connective_hits": 1,
+   "connective_per_100_chars": 1.03,
+   "nominalization_hits": 0,
+   "nominalization_per_100_chars": 0.0
+  }
+ ],
+ "terminology": [
+  {
+   "scenario": "S1_02",
+   "term": "表演",
+   "kind": "heuristic",
+   "occurrences": 2,
+   "inconsistent": 2,
+   "items": [
+    {
+     "index": 2,
+     "src": "當晚，都挺好在表演內獎方面收穫頗豐",
+     "tgt": "That night, Dutinghao did well in the awards"
+    },
+    {
+     "index": 12,
+     "src": "當我在表演的時候呢",
+     "tgt": "When I'm performing"
+    }
+   ]
+  }
+ ],
+ "note": "代理指标，不等于人评，也不等于模型效果"
+}
