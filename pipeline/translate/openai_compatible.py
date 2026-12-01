@@ -21,11 +21,11 @@ SYSTEM_PROMPT = (
     "你是视频字幕本地化译者。把字幕逐条翻译成目标语言，要求：\n"
     "1. 一条对应一行，保留行首编号，条数必须与输入一致，不多不少；\n"
     "2. 口语化、简洁，符合说话人口吻，不要书面语、不要解释、不要引号；\n"
-    "3. **每条译文必须落在给它的目标字数附近**（目标字数 = 这条字幕在片子里占的\n"
+    "3. **每条译文的字数不得超过给它的字符上限**（字符上限 = 这条字幕在片子里占的\n"
     "   时长能说多少字）。太长就换更短的表达（用同义词、删修饰语、把长句拆成短句），\n"
     "   **不要靠「变速」解决**——观众听到的是语速，不是长度；\n"
-    "4. 在不超目标字数的前提下，**尽量写满**（贴近目标字数），也不要远短于它 ——\n"
-    "   写得太短会让配音提前结束，画面和声音对不上；\n"
+    "4. 字符上限是**硬线**：宁可少写三五个字，也绝不能超。写得太短会让配音提前结束、\n"
+    "   画面和声音对不上，但**超了会直接串音**——两句话叠在一起；\n"
     "5. 专有名词按给定术语表翻译，**同一概念全程用同一个词**（人评原话：\n"
     "   「'会晤'等词有拼接感」「同一个词前后不一样」）；\n"
     "6. 不要逐词直译。目标语言要说得像人话：把机构化表达改成口语说法。\n"
@@ -90,31 +90,42 @@ def strip_limit_echo(text: str, segment, target_language: str) -> str:
       「There were 20 people」剥掉就变成残句（"There were"），不能剥；
       「At the HK archive 17」剥掉刚好 17 字装得下，才剥。
 
-    **允许 ±1 的偏差**（实测 S1_02 第 1/2 段）：
-      我们给模型的目标字数是 60，它回抄的是 61 —— 差 1 个字符就没剥掉，
-      TTS 把 "61" 念成 "sixty one"，配音凭空多 **1.85 秒**，
-      变速被拉到 1.517 倍（人评「音频打架」的直接原因）。
-      所以判定不能是「恰好等于」，而是「落在目标/上限附近」。
-      ±2 的容差仍远小于正文里合法数字的常见量级，
-      且空格形态还要求「剥掉后正文装得进槽位」，不会误伤 "There were 20 people"。
+    **允许偏差**（实测 S1_02 第 1/2/5 段）：
+      回抄的数字有两个来源，都不是我们给的数：
+        ① 模型**自己数的字数**（正文 61 字 → 回抄 "61"；正文 36 字 → 回抄 "40"）；
+        ② 我们提示里的目标字数（60），但模型会算错一两个。
+      差 1 个字符没剥掉 → TTS 把 "61" 念成 "sixty one"，
+      配音凭空多 **1.85 秒**（实测），变速被拉到 1.517 倍 →
+      人评「音频打架」的直接原因。
+      所以判定是「这个数字像是**这段正文自己的字数**」：
+      与正文字数接近（±3）或与目标/上限接近（±2）才剥。
+      空格形态还要求「剥掉后正文装得进槽位」，不会误伤 "There were 20 people"。
     """
     if not text:
         return text
     budget = char_budget(segment, target_language)
     limit = char_limit(segment, target_language)
-    near = {v for base in (budget, limit)
-            for v in (base - 2, base - 1, base, base + 1, base + 2)}
+    near_limit = {v for base in (budget, limit)
+                   for v in (base - 2, base - 1, base, base + 1, base + 2)}
+
+    def _is_echo(num: int, body: str, allow_selfcount: bool = True) -> bool:
+        if num in near_limit:
+            return True
+        # 模型自报的字数：与正文字数接近就当成回抄
+        return allow_selfcount and abs(num - len(body)) <= 3
+
     m = _ECHO_TAB_RE.match(text)
-    if m and int(m.group("num")) in near:
+    if m and _is_echo(int(m.group("num")), m.group("body")):
         return m.group("body").strip()
     m = _ECHO_SPACE_RE.match(text)
-    if m and int(m.group("num")) in near:
+    # 空格形态更危险（正文里可能有合法数字），只在「数字≈目标/上限」时才剥
+    if m and _is_echo(int(m.group("num")), m.group("body"), allow_selfcount=False):
         body = m.group("body").strip()
         if len(body) <= budget < len(text):
             return body
         return text.strip()
     m = _ECHO_COLON_RE.match(text)
-    if m and int(m.group("num")) in near:
+    if m and _is_echo(int(m.group("num")), m.group("body")):
         return m.group("body").strip()
     return text.strip()
 
@@ -197,6 +208,8 @@ class OpenAICompatibleProvider:
         # 返工是「超预算」的兜底，静默失败会让超长的译文原样进成片 →
         # 配音塞不进槽位 → 变速硬拉 → 音频打架（人评 S1_02 原话）。
         self._repair_errors: list[str] = []
+        # 返工「跑了但没采纳」：不是调用失败，只是模型没压到位 —— 只告警，不降级
+        self._repair_notes: list[str] = []
 
     def available(self) -> bool:
         return bool(self.api_key and self.base_url and self.model)
@@ -216,7 +229,7 @@ class OpenAICompatibleProvider:
         lines.append("输入（每行一条：序号<TAB>原文）：")
         for s in segments:
             lines.append(f"{s.index}\t{s.text}")
-        lines.append("每条译文的目标字数（按序号对应，**尽量贴近这个数**，不要超出太多）：")
+        lines.append("每条译文的字符上限（按序号对应，**不得超过这个数**）：")
         for s in segments:
             lines.append(f"{s.index}: {char_budget(s, target_language)}")
         lines.append("输出（每行一条：序号<TAB>译文，除此之外不要输出任何内容）：")
@@ -318,13 +331,19 @@ class OpenAICompatibleProvider:
                  "请**保持原语言**改写得更短、更口语化，保留原意，"
                  "长度落在给出的上限之内（尽量贴近上限，不要远短于上限）。"
                  "**每一条都要改短**，不要原样照抄。",
-                 "字符数是硬要求：空格也算一个字符。"
+                 "字符数是**硬上限**：空格、标点都算一个字符。"
                  "请在写之前先数一遍 —— 宁可短一点，也不要超。",
+                 "改写要求：**至少删掉「当前字数 − 上限」个字符**，"
+                 "删不动就换更短的说法（省掉修饰词、把从句压成短语）。",
+                 "改写后的句子要**完整**：不要以「和/的/在/了/是」或 'and/of/the/in/to' "
+                 "这类半个词结尾（TTS 会在这半个词上停顿，配音凭空多 0.3 秒）。",
                  "格式：每行一条「序号<TAB>新译文」，不要输出任何其他内容。"]
         for s, text, budget in over:
             # 只给**当前译文**，不给原文：给了原文，模型会把原文当成
             # 「更短的版本」直接抄回来（实测 S1_02：13 段里 10 段变回中文）。
-            lines.append(f"{s.index}\t当前译文（{len(text)} 字符）：{text}\t上限：{budget} 字符")
+            lines.append(
+                f"{s.index}\t当前译文（{len(text)} 字符）：{text}\t"
+                f"上限：{budget} 字符（至少删掉 {max(len(text) - budget, 1)} 个字符）")
         prompt = "\n".join(lines)
         payload = {
             "model": self.model,
@@ -382,7 +401,7 @@ class OpenAICompatibleProvider:
                 rough_out[s.index] = min(usable, key=len)
         # 整批都没被采纳 → 留痕，否则「返工没效果」和「返工没调用」分不清
         if not fit_out and not rough_out:
-            self._repair_errors.append(
+            self._repair_notes.append(
                 f"返工未被采纳（段号 {[s.index for s, _t, _b in over]}）："
                 f"{content.strip()[:200]!r}")
         return fit_out, rough_out
@@ -391,6 +410,7 @@ class OpenAICompatibleProvider:
                   target_language: str) -> TranslationResult:
         started = time.time()
         self._repair_errors = []
+        self._repair_notes = []
         stat = StageStat(name=f"translate:{self.name}", provider=self.name,
                          model=self.model)
         prompt = self._build_prompt(segments, source_language, target_language)
@@ -475,7 +495,11 @@ class OpenAICompatibleProvider:
             t = parsed.get(s.index)
             if t is None:
                 continue
-            b = char_limit(s, target_language)
+            # 返工的触发线 = **提示里给模型的字符上限**（char_budget，
+            # 对应 1.15 倍目标语速），不是物理上限（char_limit）。
+            # 贴着物理上限写的译文，配音时长只要比模型估的多 0.1 秒，
+            # 变速就会顶穿 1.25（实测 S1_02：89/90 字 → 变速 1.258）。
+            b = char_budget(s, target_language)
             if len(t) > b:
                 over_budget.append((s, t, b))
         repaired = 0
@@ -493,6 +517,7 @@ class OpenAICompatibleProvider:
         warnings = []
         missed = []
         over_after = []
+        over_cap = []
         wrong_lang = []
         for s in segments:
             text = parsed.get(s.index)
@@ -506,6 +531,9 @@ class OpenAICompatibleProvider:
             # 判据是「装不装得进槽位」：物理上限 = 槽位×1.25 − 起手开销。
             if len(text) > b:
                 over_after.append((s.index, len(text), b))
+            bb = char_budget(s, target_language)
+            if len(text) > bb:
+                over_cap.append((s.index, len(text), bb))
             out.append(SubtitleSegment(index=s.index, start=s.start, end=s.end,
                                        text=text, speaker=s.speaker))
         if wrong_lang:
@@ -520,11 +548,18 @@ class OpenAICompatibleProvider:
         if over_after:
             warnings.append(f"{len(over_after)}/{len(segments)} 条译文超出字符上限"
                             f"（段号/实际/上限）：{over_after}")
+        if over_cap:
+            warnings.append(f"{len(over_cap)}/{len(segments)} 条译文超出提示里的字符上限"
+                            f"（返工后仍超，段号/实际/上限）：{over_cap}")
         if self._repair_errors:
             # 返工失败的根因要能看到，否则只能靠猜「为什么这段还是超长」
             warnings.append(f"长度返工失败 {len(self._repair_errors)} 次："
                             + "；".join(self._repair_errors))
             stat.degraded = True
+        if self._repair_notes:
+            # 跑了但没采纳（模型没压到位）：告警，但不降级 —— 结果只是偏长，不是失败
+            warnings.append(f"长度返工未采纳 {len(self._repair_notes)} 批："
+                            + "；".join(self._repair_notes))
 
         stat.elapsed_ms = int((time.time() - started) * 1000)
         # 成本口径：token → 美元，单价表的唯一来源是 pipeline/pricing.py
@@ -553,6 +588,7 @@ class OpenAICompatibleProvider:
             "over_budget_repaired": repaired,
             "over_budget_left": len(over_after),
             "repair_errors": list(self._repair_errors),
+            "repair_notes": list(self._repair_notes),
         }
         return TranslationResult(segments=out, source_language=source_language,
                                  target_language=target_language, stat=stat,

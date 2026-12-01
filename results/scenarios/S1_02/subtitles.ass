@@ -11,15 +11,15 @@ Style: Main,Microsoft YaHei,42,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:05.24,Main,,0,0,0,,Zhengyangmen's little woman got five nods\Ntoo, so it's tight. 61
-Dialogue: 0,0:00:05.24,0:00:09.87,Main,,0,0,0,,That night, Dutinghao won a lot of\Nperformance awards. 53
-Dialogue: 0,0:00:09.87,0:00:15.23,Main,,0,0,0,,Su's Ni Dahong and Guo Jinfei won Best\NActor and Supporting Actor.
-Dialogue: 0,0:00:15.23,0:00:17.51,Main,,0,0,0,,Ni Dahong told reporters
-Dialogue: 0,0:00:17.51,0:00:20.67,Main,,0,0,0,,Su Daqiang is a different kind of dad.
-Dialogue: 0,0:00:20.67,0:00:22.67,Main,,0,0,0,,He feels so real.
-Dialogue: 0,0:00:22.67,0:00:25.70,Main,,0,0,0,,He's real, so real.
-Dialogue: 0,0:00:25.72,0:00:28.12,Main,,0,0,0,,Over ninety percent say
-Dialogue: 0,0:00:28.12,0:00:30.56,Main,,0,0,0,,Our family's like that too.
-Dialogue: 0,0:00:30.56,0:00:32.77,Main,,0,0,0,,So I start from a probability
-Dialogue: 0,0:00:32.77,0:00:35.35,Main,,0,0,0,,When I'm performing
-Dialogue: 0,0:00:35.36,0:00:37.76,Main,,0,0,0,,Never thought about acting
+Dialogue: 0,0:00:00.00,0:00:04.32,Main,,0,0,0,,Five nods for Zhengyangmen's little woman,\Ntough race
+Dialogue: 0,0:00:04.32,0:00:08.20,Main,,0,0,0,,That night, Du Tinghao shone at the awards
+Dialogue: 0,0:00:08.20,0:00:13.56,Main,,0,0,0,,The Su family's Ni Dahong and Guo Jinfei\Ntook Best Actor and Supporting Actor
+Dialogue: 0,0:00:13.56,0:00:15.84,Main,,0,0,0,,Ni Dahong said
+Dialogue: 0,0:00:15.84,0:00:19.00,Main,,0,0,0,,Su Daqiang isn't a typical dad
+Dialogue: 0,0:00:19.00,0:00:21.00,Main,,0,0,0,,He's so real
+Dialogue: 0,0:00:21.00,0:00:24.03,Main,,0,0,0,,He's real, so real
+Dialogue: 0,0:00:25.72,0:00:28.12,Main,,0,0,0,,Over 90% of people say
+Dialogue: 0,0:00:28.12,0:00:30.56,Main,,0,0,0,,Our family has this too
+Dialogue: 0,0:00:30.56,0:00:32.60,Main,,0,0,0,,That chance got me
+Dialogue: 0,0:00:32.60,0:00:35.18,Main,,0,0,0,,When I'm performing
+Dialogue: 0,0:00:35.36,0:00:37.76,Main,,0,0,0,,I didn't act on purpose

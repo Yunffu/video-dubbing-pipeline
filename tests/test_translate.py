@@ -245,11 +245,27 @@ def test_dangling_tail_stripped():
           repr(res.segments[0].text))
 
 
+def test_self_count_echo_stripped():
+    """模型回抄**自己数的字数**（不是我们给的数）→ 也要剥。
+
+    实测 S1_02 第 1/5 段：正文 61 字，模型回抄 "61"；正文 36 字，回抄 "40"。
+    差一两个字符剥不掉 → TTS 把它念出来，配音凭空多 1.85 秒 → 变速顶穿 1.25。
+    """
+    print("[10] 模型自报字数回抄 → 剥掉")
+    cfg = TranslateConfig(provider="offline")
+    segs = [SubtitleSegment(index=0, start=0.0, end=4.3, text="x" * 61)]
+    body = "Zhengyangmen's little woman got five nods too, so it's tight."
+    p = fake_provider(cfg, "deepseek", f"0\t{body}\t{len(body)}")
+    res = p.translate(segs, "zh", "en")
+    check("自报字数被剥掉", res.segments[0].text == body, repr(res.segments[0].text))
+
+
 if __name__ == "__main__":
     for fn in (test_parsing, test_missing_line, test_fallback_chain,
                test_glossary_and_strict, test_empty_content_fails_loudly,
                test_thinking_toggle_and_budget, test_partial_parse_marked_degraded,
-               test_limit_echo_stripped, test_dangling_tail_stripped):
+               test_limit_echo_stripped, test_dangling_tail_stripped,
+               test_self_count_echo_stripped):
         fn()
     print()
     if FAILURES:
