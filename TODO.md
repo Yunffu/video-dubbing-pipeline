@@ -22,28 +22,20 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
        --reviews results/human_review/reviews.json --out results/human_review/thresholds.json
 ```
 
-- **为什么必须人做**：现在阈值来源是「实测/初版」，不是「人评」。评审方问「你的阈值哪来的」，
+- **为什么必须人做**：现在阈值来源是「实测/初版」，不是「人评」。别人问「你的阈值哪来的」，
   答「我猜的」和答「我看了 8 条片子定的」是两回事。
 - **验收判据**：`results/human_review/reviews.json` 里 ≥8 条真实打分；✅
   `thresholds.json` 生成且每条阈值带 `source=human` 标记；✅ `docs/notes/05-业务标准与阈值.md` 的阈值来源改成「人评」
-  （2026-12-01 17:5x 已同步：§2 来源表改成四类并标「人评 / 实测 / 人眼标定 / 需求 与硬约束」，
+  （2026-12-01 17:5x 已同步：§2 来源表改成四类并标「人评 / 实测 / 人眼标定 / 上游与硬约束」，
   §3 补了「已升级为人评来源」的 4 条阈值表，§6 补了「0 条负样本 → 阈值定不了」的诚实边界）。
 
-### ☐ 2. 项目材料（**时间窗只剩几天**）
+### ☑ 2. 样片包发布（Release v1.0.0，2026-12-01 17:56 已重打）
 
-- 该方向需求主体 = 某内容平台，**11-30 停止受理**。
-- 要有：单岗定制项目说明（复用 需求 原文词）/ 作战计划里的材料清单 / 项目链接（GitHub 仓库 + Release 样片）。
-- **验收判据**：项目说明里每条项目描述都能对上 `docs/notes/15-技术报告.md` 的实测数字；
-  项目链接 = 仓库首页 + `releases/tag/v1.0.0` 样片。
-- **进展（2026-12-01 17:40）**：材料已定稿 → `docs/notes/21-项目材料.md`
-  （项目说明单岗定制 + 材料清单 + 项目链接 + 讲解必答三题，每条数字都标了出处文件）。
-  ⚠ **窗口提醒**：主岗「11-30 停止受理」**已过期**；备选岗
-  「视频译制与本地化评测方向」窗口 **12-02 → 需尽快处理**。
-  ⬜ 还需你补：联系信息 / 就读阶段 / 入职时间；
-  ✅ Release 样片包已重打（2026-12-01 17:56）：12 个 mp4 全部 `--clobber` 覆盖为
+- ✅ Release 样片包已重打：12 个 mp4 全部 `--clobber` 覆盖为
   12-01 重跑后的成片（掩膜口径 `text-hysteresis-v3`），Release 说明同步更新
   （含掩膜面积占比、字边残留 −17.6%、变速 ≤1.25、门禁 43/1/4 等可核对数字），
   说明副本存 `docs/notes/22-样片包与发布说明.md`。
+- 视频体积大不入 git → 只作为 Release 附件，不进版本历史。
 
 ### ☐ 3. 长片端到端（**需要用户提供素材**）
 
@@ -179,9 +171,9 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   中文侧被字句 **0.0/百字**、公文腔连接词 **0~1.03/百字**、抽象名词 **0.0/百字**。
 - ⬜ 还没做：**不设阈值**（样本只有 4 个场景，阈值会把自己骗了）→ 先当「改提示词前后看有没有漂」的回归信号。
 
-### ☑ 15. 数据分布 × 效果的分层分析（对应 需求 第 3、4 条，**2026-12-01 已做**）
+### ☑ 15. 数据分布 × 效果的分层分析（**2026-12-01 已做**）
 
-- 现象：需求 要「分析数据分布对模型效果的影响」「根据训练反馈优化数据配比与筛选策略」，
+- 现象：需求要「分析数据分布对模型效果的影响」「根据训练反馈优化数据配比与筛选策略」，
   而本项目**这两块是空的**（全库 grep「配比/消融/数据分布」= 0 命中，无训练代码）。
   已有的 R3/R14 对照实验都属于「构造方式」维度，不是「分布」维度。
 - 补法：**不训练也能做实**——把「效果」定义成代理指标（区内 PSNR/SSIM + 区外误伤硬约束 +
@@ -190,7 +182,7 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - **验收判据**：产出 `results/dist_effect/{table.md,buckets.csv,conclusion.md}`，
   能回答「该补哪类样本 / 扩到百条按什么比例采」，且结论里明写
   「这是代理指标，不等于人评、不等于训练收益」。
-- 完整设计（自变量/因变量/统计口径/产出物/验收/讲解话术）：
+- 完整设计（自变量/因变量/统计口径/产出物/验收）：
   **`docs/notes/18-数据分布与效果分析.md`**。
 - **进展（2026-12-01 17:50）**：**已做**（不再是「待补做」）→ `scripts/dist_effect.py` 真跑：
   64 个 (masked, mask, GT) 三元组 × 2 引擎（opencv_telea / lama_onnx），
@@ -238,7 +230,7 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - **不新增原型脚本**（`_work/proto_*.py`）：「时间轴锚定背景估计」只允许作为 sweep 定参后的一次验证，
   不单独立项、不做独立探索。监工已配了 deny 规则，撞上会被直接拦下。
 - 本轮**不碰**：TODO #5 动画检测 / #6 超分 / #7 引擎对比 / #15 配比实验
-  （#15 已记在 `docs/notes/18-数据分布与效果分析.md`，交付前再补）。
+  （#15 已记在 `docs/notes/18-数据分布与效果分析.md`，已补完）。
 
 ### 老约束（仍然有效）
 
@@ -246,7 +238,7 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   `pipeline/compose.py`、`pipeline/asr/service.py`，新建 `pipeline/asr/normalize.py`。
   **这几处我不同时改**，要改先重读文件。
 - **收手边界（2026-11-25 晚拍板）**：他做完上述修复 + 重跑验证 + 提交 + 补 R7/R8 后，
-  **不再开新战场**，转做项目材料定稿；不再碰 `pipeline/asr/`、`pipeline/inpaint/`。
+  **不再开新战场**，转做文档与证据链收口；不再碰 `pipeline/asr/`、`pipeline/inpaint/`。
   我这边等他提交后再动 `pipeline/translate/`（长度控制）与 `pipeline/inpaint/`（动画字幕检测）。
 - 提交一律用 `git commit -- <paths>` 限定路径，别裸 `git commit`（会把他暂存的文件一起带走）。
 - 成片 mp4 不入库（.gitignore），证据链入库；样片走 Release 附件。

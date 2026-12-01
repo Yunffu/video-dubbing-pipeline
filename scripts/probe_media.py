@@ -4,7 +4,7 @@
 用法:
     python scripts/probe_media.py <file> [<file> ...] [--json out.json] [--md out.md]
 
-判定规则见 外部资料/作战计划.md §3。
+判定规则见本脚本下方的实现说明。
 """
 import argparse
 import json

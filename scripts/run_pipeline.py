@@ -5,7 +5,7 @@
     python scripts/run_pipeline.py --video <in.mp4> --tgt-lang en --out-dir _work/runs
     python scripts/run_pipeline.py --video <in.mp4> --tgt-lang en --no-tts   # 只到字幕（离线可跑）
 
-设计原则（对齐 需求 职责 3「评估效果、耗时、成本及稳定性」）：
+设计原则（对齐「评估效果、耗时、成本及稳定性」这一类要求）：
   - 每一步都记 耗时 / 方案 / 是否降级 / 失败原因；
   - 任何一步失败都**降级而不是崩**，降级会写进 run.json；
   - 成片 + 外挂字幕 + 逐段音频 + run.json 全部落盘 → 可复现、可回归。

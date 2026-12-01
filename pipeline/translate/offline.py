@@ -5,7 +5,7 @@
 2. **术语表替换**（按 glossary 做词条替换，其余原样保留）
 3. **原句透传**（offline_strict=False 时；标记 degraded=True，让下游知道译文不可用）
 
-降级结果一定会在 stat.degraded / warnings 里留痕——对应 需求 职责 3 的稳定性评估。
+降级结果一定会在 stat.degraded / warnings 里留痕——对应稳定性评估这一类要求。
 """
 import time
 

@@ -2,7 +2,7 @@
 
 为什么自己实现而不是装库：
   - skimage / Levenshtein / rapidfuzz 本机都没有，装库对离线复现有额外风险；
-  - 讲解时能说清「SSIM 的公式、CER 的 DP」比说「我 import 了 sklearn」值钱；
+  - 能说清「SSIM 的公式、CER 的 DP」比说「我 import 了 sklearn」值钱；
   - 口径必须唯一且可复跑 —— 自己实现最容易锁死口径。
 
 口径纪律（重要）：

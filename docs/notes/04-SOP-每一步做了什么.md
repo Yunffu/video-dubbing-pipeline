@@ -113,7 +113,7 @@ python scripts/probe_media.py assets/raw/M1_04.mp4 --md /tmp/m.md && cat /tmp/m.
 ## 步骤 5 · 人脸校验：把「像不像正脸」从主观变客观（`check_face.py`）
 
 **干了什么**
-- **这是整个素材线的转折点**。之前的判断（"这条是单人正脸"）是我看帧图看的——讲解时这句话不可证。
+- **这是整个素材线的转折点**。之前的判断（"这条是单人正脸"）是我看帧图看的——只看帧图这句话不可证。
 
 **改了什么**：新增 `scripts/check_face.py`
 - 用 **YuNet ONNX**（OpenCV 官方 `opencv_zoo`）检测人脸
@@ -182,7 +182,7 @@ python scripts/probe_media.py assets/derived/M1_04_noisy.mp4 --md /tmp/n.md && c
 **踩坑（补记，写这份 SOP 时才发现）**
 - **`audit_assets.py` 原来用 `--frames 16`，而 `check_face.py` 默认 `--frames 24`** →
   同一个文件在审计表和命令行下算出**不同的正脸占比**（M1_04：94% vs 96%；M1_01：19% vs 8%）。
-  这种"文档和命令对不上"在讲解现场是致命的 → 已统一为 24，并写进 SOURCES.md 和审计表脚注。
+  这种"文档和命令对不上"对外不可复核 → 已统一为 24，并写进 SOURCES.md 和审计表脚注。
   **教训：任何出现在报告里的数字，必须能指向一条可复跑的命令。**
 
 ---
@@ -279,11 +279,8 @@ grep -in "deepseek\|moonshot\|qwen\|glm" pipeline/translate/openai_compatible.py
 |---|---|
 | `docs/notes/00-ffprobe自检.md` | 怎么给媒体文件做体检 |
 | `docs/notes/02-素材审计表.md` | 4 条母版的全部客观判定 |
-| `docs/notes/03-业务场景映射.md` | 业务场景是什么、棘手情况清单、素材逐条对应哪个问题、**诚实缺口** |
 | `docs/notes/04-SOP-每一步做了什么.md` | **本文件**：每步干了什么 / 改了什么 / 效果 / 你该检查什么 |
 | `assets/SOURCES.md` | 素材来源、许可、待补清单、环境约束 |
-| `外部资料/B站视频译制岗-需求原文与语种场景.md` | 需求 原文 + 语种场景推测（带证据等级） |
-| `外部资料/作战计划.md` | 6 天冲刺排期 + 每日进展日志 |
 
 ---
 
@@ -313,8 +310,6 @@ grep -in "deepseek\|moonshot\|qwen\|glm" pipeline/translate/openai_compatible.py
 | D3 | 合成（FFmpeg 封装） | ⬜ 待你写 |
 | D3 | 端到端跑通 1 条 → 出对比表 | ⬜ 依赖上面 5 步 |
 | D4 | 三方向方案对比 + Dockerfile | ⬜ |
-| D5 | 项目说明 + 评测报告 + badcase 清单 | ⬜ |
-| D6 | 交付（**11-30 截止**） | ⬜ |
 
 **我这边等你两件事**：
 1. `video-dubbing-pipeline/.env` 里写好 `DEEPSEEK_API_KEY=sk-...`（你写，我不经手）
