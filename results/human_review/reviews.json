@@ -1,1 +1,122 @@
-{}
+{
+  "M1_01__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "bd90ae258d046bd6"
+  },
+  "M1_01__hard_sub_face": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "还有一点字幕没有擦除干净，但整体效果不错。但是因为字幕本身就在人脸上，不好规避遮挡人脸",
+    "_fp": "ae269d305735ed4c"
+  },
+  "M1_02__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 3,
+    "note": "",
+    "_fp": "b6d63931a8457298"
+  },
+  "M1_02__hard_sub_face": {
+    "erase": 4,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "f68d5141eb298bab"
+  },
+  "M1_04__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "c2dca97d1aba366b"
+  },
+  "M1_04__hard_sub_face": {
+    "erase": 4,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "ef1900439d906f90"
+  },
+  "M3_01__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "faea98b34458084e"
+  },
+  "M3_01__hard_sub_face": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 4,
+    "note": "",
+    "_fp": "2a8cc43817656cc3"
+  },
+  "S1_02": {
+    "erase": 5,
+    "break": 4,
+    "lip": null,
+    "style": 5,
+    "sub": 5,
+    "overall": 5,
+    "note": "",
+    "_fp": "71fabd50ef757748"
+  },
+  "S1_03": {
+    "erase": 4,
+    "break": 4,
+    "lip": null,
+    "style": 4,
+    "sub": 3,
+    "overall": 4,
+    "note": "",
+    "_fp": "7e7e5c994740819e"
+  },
+  "S2_01": {
+    "erase": 3,
+    "break": 4,
+    "lip": null,
+    "style": 4,
+    "sub": 4,
+    "overall": 4,
+    "note": "",
+    "_fp": "0de147c1d573edd3"
+  },
+  "S2_03": {
+    "erase": 3,
+    "break": 3,
+    "lip": null,
+    "style": 3,
+    "sub": 4,
+    "overall": 4,
+    "note": "整体还不错，就是断句有些处理还不是很自然。且画面说话人物为男性，但是音频生成为女性",
+    "_fp": "a85a8ad12ac133ad"
+  }
+}

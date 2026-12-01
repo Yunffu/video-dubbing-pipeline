@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T00:38:35",
+  "generated_at": "2026-12-01T16:49:50",
   "model": "deepseek-flash",
   "offline": false,
   "labels": {
@@ -553,7 +553,7 @@
             "patch_artifact": "no",
             "erase_region_too_wide": "no",
             "deliverable": "yes",
-            "reason": "画面为纯黑，无任何字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
+            "reason": "画面整体为纯黑，未见字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
           }
         },
         {
@@ -563,7 +563,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部横贯整幅的模糊条带明显是擦除字幕留下的拼接贴片，且覆盖范围远超字幕本身，无法直接交付。"
+            "reason": "画面底部存在大面积模糊色块，明显超出字幕范围且严重破坏画面完整性。"
           }
         },
         {
@@ -573,7 +573,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且产生严重涂抹伪影，无法直接交付。"
+            "reason": "画面下方和右侧存在大面积模糊色块与拼接痕迹，擦除范围明显过宽，影响观感。"
           }
         }
       ],
@@ -611,14 +611,14 @@
         }
       },
       "reasons": [
-        "画面为纯黑，无任何字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
-        "画面底部横贯整幅的模糊条带明显是擦除字幕留下的拼接贴片，且覆盖范围远超字幕本身，无法直接交付。",
-        "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且产生严重涂抹伪影，无法直接交付。"
+        "画面整体为纯黑，未见字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
+        "画面底部存在大面积模糊色块，明显超出字幕范围且严重破坏画面完整性。",
+        "画面下方和右侧存在大面积模糊色块与拼接痕迹，擦除范围明显过宽，影响观感。"
       ],
       "human": {
         "erase": 3,
-        "overall": 3,
-        "note": "擦除效果像两块毛玻璃拼接效果，有点宽，有时候影响画面（会拉长画面）"
+        "overall": 4,
+        "note": ""
       }
     },
     "M1_01__hard_sub_face": {
@@ -630,27 +630,27 @@
             "patch_artifact": "no",
             "erase_region_too_wide": "no",
             "deliverable": "yes",
-            "reason": "画面为纯黑背景，仅中央有微小白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
+            "reason": "画面为纯黑背景，仅中央有一个极小的白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。"
           }
         },
         {
           "frame": 1,
           "answer": {
             "residual_subtitle": "no",
-            "patch_artifact": "no",
+            "patch_artifact": "yes",
             "erase_region_too_wide": "no",
-            "deliverable": "yes",
-            "reason": "画面干净，未见字幕残留或明显擦除痕迹，可直接交付。"
+            "deliverable": "no",
+            "reason": "人物面部和身体区域出现明显模糊块状伪影，影响画面自然度。"
           }
         },
         {
           "frame": 2,
           "answer": {
-            "residual_subtitle": "yes",
+            "residual_subtitle": "no",
             "patch_artifact": "yes",
             "erase_region_too_wide": "no",
             "deliverable": "no",
-            "reason": "人物面部及背景处仍可见明显的字幕字形残留和模糊擦除痕迹，画面不干净。"
+            "reason": "人物面部和黑色背景上可见明显的模糊涂抹痕迹，像毛玻璃贴片，影响观感。"
           }
         }
       ],
@@ -658,16 +658,15 @@
         "residual_subtitle": {
           "value": "no",
           "votes": {
-            "no": 2,
-            "yes": 1
+            "no": 3
           },
-          "agreement": 0.667
+          "agreement": 1.0
         },
         "patch_artifact": {
-          "value": "no",
+          "value": "yes",
           "votes": {
-            "no": 2,
-            "yes": 1
+            "no": 1,
+            "yes": 2
           },
           "agreement": 0.667
         },
@@ -679,23 +678,23 @@
           "agreement": 1.0
         },
         "deliverable": {
-          "value": "yes",
+          "value": "no",
           "votes": {
-            "yes": 2,
-            "no": 1
+            "yes": 1,
+            "no": 2
           },
           "agreement": 0.667
         }
       },
       "reasons": [
-        "画面为纯黑背景，仅中央有微小白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
-        "画面干净，未见字幕残留或明显擦除痕迹，可直接交付。",
-        "人物面部及背景处仍可见明显的字幕字形残留和模糊擦除痕迹，画面不干净。"
+        "画面为纯黑背景，仅中央有一个极小的白色噪点，无字幕残留、擦除痕迹或过宽修补区域，可直接交付。",
+        "人物面部和身体区域出现明显模糊块状伪影，影响画面自然度。",
+        "人物面部和黑色背景上可见明显的模糊涂抹痕迹，像毛玻璃贴片，影响观感。"
       ],
       "human": {
         "erase": 3,
-        "overall": 1,
-        "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+        "overall": 4,
+        "note": "还有一点字幕没有擦除干净，但整体效果不错。但是因为字幕本身就在人脸上，不好规避遮挡人脸"
       }
     },
     "M1_02__hard_sub_bottom": {
@@ -707,7 +706,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部存在大面积模糊色块，且擦除范围明显过宽，覆盖了人物腿部及地面区域，无法直接交付。"
+            "reason": "画面下方地面处存在大面积半透明多边形模糊色块，明显是擦除字幕留下的拼接贴片，且范围远超字幕本身，无法直接交付。"
           }
         },
         {
@@ -717,7 +716,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。"
+            "reason": "画面底部存在大面积模糊色块，明显是擦除字幕留下的拼接痕迹，且覆盖范围远超字幕本身，无法直接交付。"
           }
         },
         {
@@ -762,14 +761,14 @@
         }
       },
       "reasons": [
-        "画面底部存在大面积模糊色块，且擦除范围明显过宽，覆盖了人物腿部及地面区域，无法直接交付。",
-        "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。",
+        "画面下方地面处存在大面积半透明多边形模糊色块，明显是擦除字幕留下的拼接贴片，且范围远超字幕本身，无法直接交付。",
+        "画面底部存在大面积模糊色块，明显是擦除字幕留下的拼接痕迹，且覆盖范围远超字幕本身，无法直接交付。",
         "画面底部存在大面积模糊色块，明显是擦除范围过宽且留下严重拼接痕迹，无法直接交付。"
       ],
       "human": {
-        "erase": 2,
-        "overall": 2,
-        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        "erase": 3,
+        "overall": 3,
+        "note": ""
       }
     },
     "M1_02__hard_sub_face": {
@@ -778,10 +777,10 @@
           "frame": 0,
           "answer": {
             "residual_subtitle": "no",
-            "patch_artifact": "yes",
-            "erase_region_too_wide": "yes",
-            "deliverable": "no",
-            "reason": "画面中下部存在明显的横向模糊拼接带，且擦除范围过宽，破坏了人物腿部及地面的自然纹理。"
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面中未见字幕残留或明显擦除痕迹，人物与背景过渡自然，可直接交付。"
           }
         },
         {
@@ -791,7 +790,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+            "reason": "人物面部被大面积模糊色块覆盖，且擦除区域明显过宽，画面无法直接交付。"
           }
         },
         {
@@ -801,7 +800,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "人物面部被大面积模糊处理，且擦除区域明显过宽，产生明显拼接痕迹，无法直接交付。"
+            "reason": "人物面部及周围区域存在明显的模糊涂抹痕迹，且擦除范围过大，破坏了画面完整性。"
           }
         }
       ],
@@ -816,34 +815,37 @@
         "patch_artifact": {
           "value": "yes",
           "votes": {
-            "yes": 3
+            "no": 1,
+            "yes": 2
           },
-          "agreement": 1.0
+          "agreement": 0.667
         },
         "erase_region_too_wide": {
           "value": "yes",
           "votes": {
-            "yes": 3
+            "no": 1,
+            "yes": 2
           },
-          "agreement": 1.0
+          "agreement": 0.667
         },
         "deliverable": {
           "value": "no",
           "votes": {
-            "no": 3
+            "yes": 1,
+            "no": 2
           },
-          "agreement": 1.0
+          "agreement": 0.667
         }
       },
       "reasons": [
-        "画面中下部存在明显的横向模糊拼接带，且擦除范围过宽，破坏了人物腿部及地面的自然纹理。",
-        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
-        "人物面部被大面积模糊处理，且擦除区域明显过宽，产生明显拼接痕迹，无法直接交付。"
+        "画面中未见字幕残留或明显擦除痕迹，人物与背景过渡自然，可直接交付。",
+        "人物面部被大面积模糊色块覆盖，且擦除区域明显过宽，画面无法直接交付。",
+        "人物面部及周围区域存在明显的模糊涂抹痕迹，且擦除范围过大，破坏了画面完整性。"
       ],
       "human": {
-        "erase": 2,
-        "overall": 1,
-        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        "erase": 4,
+        "overall": 4,
+        "note": ""
       }
     },
     "M1_04__hard_sub_bottom": {
@@ -855,7 +857,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕本身，且该区域纹理严重失真，无法直接交付。"
+            "reason": "画面底部存在大面积模糊色块拼接，擦除范围过宽且痕迹明显，无法直接交付。"
           }
         },
         {
@@ -865,7 +867,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部横贯整幅的宽条状区域出现明显模糊与拼接痕迹，擦除范围远超字幕本身，无法直接交付。"
+            "reason": "画面底部存在大面积明显的模糊拼接色块，擦除范围远超字幕区域，严重破坏画面完整性。"
           }
         },
         {
@@ -875,7 +877,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面底部横贯整幅的宽条带被严重模糊涂抹，明显超出字幕范围且呈毛玻璃状拼接痕迹，无法直接交付。"
+            "reason": "画面底部存在大面积模糊色块拼接，擦除范围过宽且痕迹明显，无法直接交付。"
           }
         }
       ],
@@ -910,14 +912,14 @@
         }
       },
       "reasons": [
-        "画面底部存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕本身，且该区域纹理严重失真，无法直接交付。",
-        "画面底部横贯整幅的宽条状区域出现明显模糊与拼接痕迹，擦除范围远超字幕本身，无法直接交付。",
-        "画面底部横贯整幅的宽条带被严重模糊涂抹，明显超出字幕范围且呈毛玻璃状拼接痕迹，无法直接交付。"
+        "画面底部存在大面积模糊色块拼接，擦除范围过宽且痕迹明显，无法直接交付。",
+        "画面底部存在大面积明显的模糊拼接色块，擦除范围远超字幕区域，严重破坏画面完整性。",
+        "画面底部存在大面积模糊色块拼接，擦除范围过宽且痕迹明显，无法直接交付。"
       ],
       "human": {
         "erase": 3,
-        "overall": 2,
-        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        "overall": 4,
+        "note": ""
       }
     },
     "M1_04__hard_sub_face": {
@@ -927,9 +929,9 @@
           "answer": {
             "residual_subtitle": "no",
             "patch_artifact": "yes",
-            "erase_region_too_wide": "yes",
+            "erase_region_too_wide": "no",
             "deliverable": "no",
-            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+            "reason": "人物面部被大面积模糊色块覆盖，擦除区域明显异常，无法直接交付。"
           }
         },
         {
@@ -939,7 +941,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+            "reason": "人物面部被大面积模糊色块覆盖，擦除区域远超字幕范围且存在明显拼接痕迹，无法直接交付。"
           }
         },
         {
@@ -947,9 +949,9 @@
           "answer": {
             "residual_subtitle": "no",
             "patch_artifact": "yes",
-            "erase_region_too_wide": "yes",
+            "erase_region_too_wide": "no",
             "deliverable": "no",
-            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+            "reason": "人物面部区域存在明显的模糊马赛克块，属于典型的擦除贴片伪影，画面无法直接交付。"
           }
         }
       ],
@@ -969,11 +971,12 @@
           "agreement": 1.0
         },
         "erase_region_too_wide": {
-          "value": "yes",
+          "value": "no",
           "votes": {
-            "yes": 3
+            "no": 2,
+            "yes": 1
           },
-          "agreement": 1.0
+          "agreement": 0.667
         },
         "deliverable": {
           "value": "no",
@@ -984,14 +987,14 @@
         }
       },
       "reasons": [
-        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
-        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
-        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
+        "人物面部被大面积模糊色块覆盖，擦除区域明显异常，无法直接交付。",
+        "人物面部被大面积模糊色块覆盖，擦除区域远超字幕范围且存在明显拼接痕迹，无法直接交付。",
+        "人物面部区域存在明显的模糊马赛克块，属于典型的擦除贴片伪影，画面无法直接交付。"
       ],
       "human": {
-        "erase": 2,
-        "overall": 1,
-        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        "erase": 4,
+        "overall": 4,
+        "note": ""
       }
     },
     "M3_01__hard_sub_bottom": {
@@ -1000,10 +1003,10 @@
           "frame": 0,
           "answer": {
             "residual_subtitle": "no",
-            "patch_artifact": "yes",
-            "erase_region_too_wide": "yes",
-            "deliverable": "no",
-            "reason": "画面下方存在大面积横向模糊拼接块，擦除范围远超字幕区域且明显破坏背景，无法直接交付。"
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面中未见字幕残留或明显擦除痕迹，人物与背景过渡自然，可直接交付。"
           }
         },
         {
@@ -1013,17 +1016,17 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面下方存在大面积模糊色块，明显是擦除范围过宽且修复算法留下的拼接痕迹，无法直接交付。"
+            "reason": "画面下方存在大面积模糊色块，擦除范围过宽且拼接痕迹明显，无法直接交付。"
           }
         },
         {
           "frame": 2,
           "answer": {
             "residual_subtitle": "no",
-            "patch_artifact": "yes",
-            "erase_region_too_wide": "yes",
-            "deliverable": "no",
-            "reason": "画面下方存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且处理痕迹严重，无法直接交付。"
+            "patch_artifact": "no",
+            "erase_region_too_wide": "no",
+            "deliverable": "yes",
+            "reason": "画面中未见字幕残留或明显擦除痕迹，整体自然，可直接交付。"
           }
         }
       ],
@@ -1036,36 +1039,39 @@
           "agreement": 1.0
         },
         "patch_artifact": {
-          "value": "yes",
-          "votes": {
-            "yes": 3
-          },
-          "agreement": 1.0
-        },
-        "erase_region_too_wide": {
-          "value": "yes",
-          "votes": {
-            "yes": 3
-          },
-          "agreement": 1.0
-        },
-        "deliverable": {
           "value": "no",
           "votes": {
-            "no": 3
+            "no": 2,
+            "yes": 1
           },
-          "agreement": 1.0
+          "agreement": 0.667
+        },
+        "erase_region_too_wide": {
+          "value": "no",
+          "votes": {
+            "no": 2,
+            "yes": 1
+          },
+          "agreement": 0.667
+        },
+        "deliverable": {
+          "value": "yes",
+          "votes": {
+            "yes": 2,
+            "no": 1
+          },
+          "agreement": 0.667
         }
       },
       "reasons": [
-        "画面下方存在大面积横向模糊拼接块，擦除范围远超字幕区域且明显破坏背景，无法直接交付。",
-        "画面下方存在大面积模糊色块，明显是擦除范围过宽且修复算法留下的拼接痕迹，无法直接交付。",
-        "画面下方存在一条横贯全宽的明显模糊拼接带，擦除范围远超字幕区域，且处理痕迹严重，无法直接交付。"
+        "画面中未见字幕残留或明显擦除痕迹，人物与背景过渡自然，可直接交付。",
+        "画面下方存在大面积模糊色块，擦除范围过宽且拼接痕迹明显，无法直接交付。",
+        "画面中未见字幕残留或明显擦除痕迹，整体自然，可直接交付。"
       ],
       "human": {
         "erase": 3,
-        "overall": 2,
-        "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+        "overall": 4,
+        "note": ""
       }
     },
     "M3_01__hard_sub_face": {
@@ -1077,7 +1083,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "人物胸前有一块横跨整个画面的明显矩形模糊拼接块，擦除范围远大于字幕区域，且存在严重色块与拼接缝，无法直接交付。"
+            "reason": "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。"
           }
         },
         {
@@ -1087,7 +1093,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "画面中部横贯一条宽大的模糊拼接带，明显宽于原字幕区域，且存在严重涂抹痕迹，无法直接交付。"
+            "reason": "人物胸前及周围存在大面积模糊色块，擦除范围明显过宽且留下明显拼接痕迹，无法直接交付。"
           }
         },
         {
@@ -1097,7 +1103,7 @@
             "patch_artifact": "yes",
             "erase_region_too_wide": "yes",
             "deliverable": "no",
-            "reason": "人物头部和肩部区域出现大面积模糊矩形拼接块，擦除范围远超字幕区域，画面严重失真无法交付。"
+            "reason": "人物面部及周围出现大面积模糊色块，擦除范围过宽且拼接痕迹明显，无法直接交付。"
           }
         }
       ],
@@ -1132,14 +1138,14 @@
         }
       },
       "reasons": [
-        "人物胸前有一块横跨整个画面的明显矩形模糊拼接块，擦除范围远大于字幕区域，且存在严重色块与拼接缝，无法直接交付。",
-        "画面中部横贯一条宽大的模糊拼接带，明显宽于原字幕区域，且存在严重涂抹痕迹，无法直接交付。",
-        "人物头部和肩部区域出现大面积模糊矩形拼接块，擦除范围远超字幕区域，画面严重失真无法交付。"
+        "人物面部被大面积模糊色块覆盖，擦除范围远超字幕区域且存在明显拼接痕迹，无法直接交付。",
+        "人物胸前及周围存在大面积模糊色块，擦除范围明显过宽且留下明显拼接痕迹，无法直接交付。",
+        "人物面部及周围出现大面积模糊色块，擦除范围过宽且拼接痕迹明显，无法直接交付。"
       ],
       "human": {
-        "erase": 2,
-        "overall": 1,
-        "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+        "erase": 3,
+        "overall": 4,
+        "note": ""
       }
     }
   },
@@ -1152,21 +1158,21 @@
             "faithful": 4.0,
             "natural": 4.0,
             "subtitle_fit": 4.0,
-            "note": "译文准确，表达自然"
+            "note": "基本准确，略欠流畅"
           },
           {
             "index": 2,
-            "faithful": 4.0,
-            "natural": 4.0,
-            "subtitle_fit": 4.0,
-            "note": "剧名处理可，语句通顺"
-          },
-          {
-            "index": 3,
             "faithful": 3.0,
             "natural": 3.0,
             "subtitle_fit": 3.0,
-            "note": "“试验”疑为“饰演”误译"
+            "note": "“表演内奖”漏译"
+          },
+          {
+            "index": 3,
+            "faithful": 2.0,
+            "natural": 2.0,
+            "subtitle_fit": 2.0,
+            "note": "人名与奖项错译"
           },
           {
             "index": 4,
@@ -1177,52 +1183,45 @@
           },
           {
             "index": 5,
-            "faithful": 5.0,
-            "natural": 5.0,
-            "subtitle_fit": 5.0,
-            "note": "自然流畅"
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "意思对，稍简化"
           },
           {
             "index": 6,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "口语化贴切"
+            "note": "自然"
           },
           {
             "index": 7,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "简洁自然"
+            "note": "自然"
           },
           {
             "index": 8,
             "faithful": 4.0,
             "natural": 4.0,
             "subtitle_fit": 4.0,
-            "note": "“百分之九十多”略冗余"
+            "note": "可接受"
           },
           {
             "index": 9,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "准确自然"
+            "note": "自然"
           },
           {
             "index": 10,
-            "faithful": 4.0,
-            "natural": 4.0,
-            "subtitle_fit": 4.0,
-            "note": "口语填充词处理可"
-          },
-          {
-            "index": 11,
-            "faithful": 3.0,
-            "natural": 3.0,
-            "subtitle_fit": 3.0,
-            "note": "“機率”译法生硬费解"
+            "faithful": 2.0,
+            "natural": 2.0,
+            "subtitle_fit": 2.0,
+            "note": "语义严重偏离"
           },
           {
             "index": 12,
@@ -1233,20 +1232,20 @@
           },
           {
             "index": 13,
-            "faithful": 5.0,
-            "natural": 5.0,
-            "subtitle_fit": 5.0,
-            "note": "准确流畅"
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "基本达意"
           }
         ],
         "overall": 4.0,
-        "segment_mean": 4.385,
-        "note": "整体质量良好，个别处需润色",
-        "parsed_segments": 13
+        "segment_mean": 4.0,
+        "note": "整体尚可，个别错译需修正",
+        "parsed_segments": 12
       },
       "usage": {
-        "prompt": 558,
-        "completion": 191
+        "prompt": 516,
+        "completion": 159
       }
     },
     "S1_03": {
@@ -1257,73 +1256,66 @@
             "faithful": 4.0,
             "natural": 4.0,
             "subtitle_fit": 4.0,
-            "note": "问句通顺，忠实"
-          },
-          {
-            "index": 2,
-            "faithful": 4.0,
-            "natural": 4.0,
-            "subtitle_fit": 4.0,
-            "note": "语义准确，略生硬"
+            "note": "反问语气基本保留"
           },
           {
             "index": 3,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "自然准确"
+            "note": "简洁准确"
           },
           {
             "index": 4,
-            "faithful": 3.0,
-            "natural": 3.0,
-            "subtitle_fit": 3.0,
-            "note": "“年仅”疑为错字，译文尚可"
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 4.0,
+            "note": "“讲述的历史”略欠通顺"
           },
           {
             "index": 5,
             "faithful": 3.0,
             "natural": 3.0,
             "subtitle_fit": 3.0,
-            "note": "中文原句不完整，译文直译"
+            "note": "句子被截断，语义不完整"
           },
           {
             "index": 6,
             "faithful": 4.0,
             "natural": 4.0,
             "subtitle_fit": 4.0,
-            "note": "人名译法可，基本忠实"
+            "note": "衔接尚可，略生硬"
           },
           {
             "index": 7,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "自然通顺"
+            "note": "自然流畅"
           },
           {
             "index": 8,
-            "faithful": 3.0,
-            "natural": 3.0,
-            "subtitle_fit": 3.0,
-            "note": "“中心中心”重复，译文照译"
+            "faithful": 2.0,
+            "natural": 2.0,
+            "subtitle_fit": 2.0,
+            "note": "译文残缺，语义不明"
           },
           {
             "index": 9,
             "faithful": 2.0,
             "natural": 2.0,
             "subtitle_fit": 2.0,
-            "note": "原句疑有误，译文难懂"
+            "note": "译文残缺，语义不明"
           }
         ],
         "overall": 3.0,
-        "segment_mean": 3.667,
-        "note": "部分原句有误，译文需校订",
-        "parsed_segments": 9
+        "segment_mean": 3.625,
+        "note": "部分字幕截断严重，整体尚可",
+        "parsed_segments": 8
       },
       "usage": {
-        "prompt": 396,
-        "completion": 158
+        "prompt": 374,
+        "completion": 127
       }
     },
     "S2_01": {
@@ -1341,38 +1333,38 @@
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "自然"
+            "note": "自然准确"
           },
           {
             "index": 3,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "简洁准确"
+            "note": "简洁通顺"
           },
           {
             "index": 4,
             "faithful": 5.0,
-            "natural": 4.0,
+            "natural": 5.0,
             "subtitle_fit": 4.0,
-            "note": "“相继增设”略增义"
+            "note": "准确稍长"
           },
           {
             "index": 5,
             "faithful": 5.0,
             "natural": 5.0,
             "subtitle_fit": 5.0,
-            "note": "准确"
+            "note": "准确简洁"
           }
         ],
         "overall": 5.0,
-        "segment_mean": 4.867,
-        "note": "整体翻译准确流畅，字幕适配良好",
+        "segment_mean": 4.933,
+        "note": "整体翻译质量优秀",
         "parsed_segments": 5
       },
       "usage": {
-        "prompt": 331,
-        "completion": 72
+        "prompt": 328,
+        "completion": 67
       }
     },
     "S2_03": {
@@ -1389,22 +1381,22 @@
             "index": 2,
             "faithful": 5.0,
             "natural": 5.0,
-            "subtitle_fit": 4.0,
-            "note": "自然，略长"
+            "subtitle_fit": 5.0,
+            "note": "自然"
           },
           {
             "index": 3,
-            "faithful": 5.0,
+            "faithful": 4.0,
             "natural": 4.0,
             "subtitle_fit": 4.0,
-            "note": "忠实，稍生硬"
+            "note": "略口语但可"
           },
           {
             "index": 4,
-            "faithful": 5.0,
-            "natural": 5.0,
-            "subtitle_fit": 4.0,
-            "note": "准确，断句可"
+            "faithful": 4.0,
+            "natural": 4.0,
+            "subtitle_fit": 3.0,
+            "note": "断句稍突兀"
           },
           {
             "index": 5,
@@ -1414,31 +1406,31 @@
             "note": "流畅准确"
           }
         ],
-        "overall": 5.0,
-        "segment_mean": 4.733,
-        "note": "整体质量高，个别断句可优化",
+        "overall": 4.0,
+        "segment_mean": 4.533,
+        "note": "整体质量良好，个别断句可优化",
         "parsed_segments": 5
       },
       "usage": {
-        "prompt": 379,
-        "completion": 78
+        "prompt": 371,
+        "completion": 73
       }
     }
   },
   "cost_by_task": {
     "all": {
       "calls": 52,
-      "prompt_tokens": 18224,
-      "completion_tokens": 2863
+      "prompt_tokens": 18149,
+      "completion_tokens": 2707
     }
   },
   "cost": {
     "calls": 52,
-    "prompt_tokens": 18224,
-    "completion_tokens": 2863,
-    "usd": 0.0044514,
+    "prompt_tokens": 18149,
+    "completion_tokens": 2707,
+    "usd": 0.0086931,
     "basis": "api-docs.deepseek.com/quick_start/pricing（2026-11-25 核实）",
-    "peak": false
+    "peak": true
   },
   "agreement": {
     "label_vs_rule": {
@@ -1605,97 +1597,97 @@
           "vlm_too_wide": "yes",
           "vlm_deliverable": "no",
           "human_erase": 3,
-          "human_overall": 3,
-          "agree": false,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "擦除效果像两块毛玻璃拼接效果，有点宽，有时候影响画面（会拉长画面）"
-        },
-        "M1_01__hard_sub_face": {
-          "vlm_patch_artifact": "no",
-          "vlm_too_wide": "no",
-          "vlm_deliverable": "yes",
-          "human_erase": 3,
-          "human_overall": 1,
+          "human_overall": 4,
           "agree": false,
           "agree_artifact": false,
-          "human_says_artifact": true,
-          "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+          "human_says_artifact": false,
+          "note": ""
+        },
+        "M1_01__hard_sub_face": {
+          "vlm_patch_artifact": "yes",
+          "vlm_too_wide": "no",
+          "vlm_deliverable": "no",
+          "human_erase": 3,
+          "human_overall": 4,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": "还有一点字幕没有擦除干净，但整体效果不错。但是因为字幕本身就在人脸上，不好规避遮挡人脸"
         },
         "M1_02__hard_sub_bottom": {
           "vlm_patch_artifact": "yes",
           "vlm_too_wide": "yes",
           "vlm_deliverable": "no",
-          "human_erase": 2,
-          "human_overall": 2,
-          "agree": true,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "human_erase": 3,
+          "human_overall": 3,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": ""
         },
         "M1_02__hard_sub_face": {
           "vlm_patch_artifact": "yes",
           "vlm_too_wide": "yes",
           "vlm_deliverable": "no",
-          "human_erase": 2,
-          "human_overall": 1,
-          "agree": true,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+          "human_erase": 4,
+          "human_overall": 4,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": ""
         },
         "M1_04__hard_sub_bottom": {
           "vlm_patch_artifact": "yes",
           "vlm_too_wide": "yes",
           "vlm_deliverable": "no",
           "human_erase": 3,
-          "human_overall": 2,
-          "agree": true,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "human_overall": 4,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": ""
         },
         "M1_04__hard_sub_face": {
           "vlm_patch_artifact": "yes",
-          "vlm_too_wide": "yes",
+          "vlm_too_wide": "no",
           "vlm_deliverable": "no",
-          "human_erase": 2,
-          "human_overall": 1,
-          "agree": true,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+          "human_erase": 4,
+          "human_overall": 4,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": ""
         },
         "M3_01__hard_sub_bottom": {
-          "vlm_patch_artifact": "yes",
-          "vlm_too_wide": "yes",
-          "vlm_deliverable": "no",
+          "vlm_patch_artifact": "no",
+          "vlm_too_wide": "no",
+          "vlm_deliverable": "yes",
           "human_erase": 3,
-          "human_overall": 2,
+          "human_overall": 4,
           "agree": true,
           "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+          "human_says_artifact": false,
+          "note": ""
         },
         "M3_01__hard_sub_face": {
           "vlm_patch_artifact": "yes",
           "vlm_too_wide": "yes",
           "vlm_deliverable": "no",
-          "human_erase": 2,
-          "human_overall": 1,
-          "agree": true,
-          "agree_artifact": true,
-          "human_says_artifact": true,
-          "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+          "human_erase": 3,
+          "human_overall": 4,
+          "agree": false,
+          "agree_artifact": false,
+          "human_says_artifact": false,
+          "note": ""
         }
       },
       "summary": {
         "n": 8,
-        "agree": 6,
-        "rate": 0.75,
+        "agree": 1,
+        "rate": 0.125,
         "artifact_n": 8,
-        "artifact_agree": 7,
-        "artifact_rate": 0.875,
+        "artifact_agree": 1,
+        "artifact_rate": 0.125,
         "criteria": {
           "C1 可交付性": "人评 overall ≤2  vs  VLM deliverable=no",
           "C2 修补痕迹": "人评原话含「毛玻璃/太宽/挡住/拼接」 vs  VLM patch_artifact=yes"
@@ -1706,32 +1698,33 @@
       "rows": {
         "S1_02": {
           "judge_overall": 4.0,
-          "human_style": 4,
-          "human_overall": 4,
-          "reasons": "整体质量良好，个别处需润色"
+          "human_style": 5,
+          "human_overall": 5,
+          "reasons": "整体尚可，个别错译需修正"
         },
         "S1_03": {
           "judge_overall": 3.0,
           "human_style": 4,
-          "human_overall": 3,
-          "reasons": "部分原句有误，译文需校订"
+          "human_overall": 4,
+          "reasons": "部分字幕截断严重，整体尚可"
         },
         "S2_01": {
           "judge_overall": 5.0,
           "human_style": 4,
-          "human_overall": 3,
-          "reasons": "整体翻译准确流畅，字幕适配良好"
+          "human_overall": 4,
+          "reasons": "整体翻译质量优秀"
         },
         "S2_03": {
-          "judge_overall": 5.0,
-          "human_style": 2,
-          "human_overall": 1,
-          "reasons": "整体质量高，个别断句可优化"
+          "judge_overall": 4.0,
+          "human_style": 3,
+          "human_overall": 4,
+          "reasons": "整体质量良好，个别断句可优化"
         }
       },
       "n": 4,
-      "spearman": -0.544,
+      "spearman": 0.0,
       "note": "n 很小（4 条），秩相关只看方向，不作统计结论"
     }
-  }
+  },
+  "measured_at": "2026-12-01T16:43:54"
 }

@@ -1,0 +1,165 @@
+{
+  "reviewed": 12,
+  "unreviewed": [],
+  "stale_reviews": [],
+  "source": "human",
+  "bad_samples": [],
+  "good_samples": [
+    "M1_01__hard_sub_bottom",
+    "M1_01__hard_sub_face",
+    "M1_02__hard_sub_face",
+    "M1_04__hard_sub_bottom",
+    "M1_04__hard_sub_face",
+    "M3_01__hard_sub_bottom",
+    "M3_01__hard_sub_face",
+    "S1_02",
+    "S1_03",
+    "S2_01",
+    "S2_03"
+  ],
+  "metric_thresholds": {
+    "mask_area_ratio": {
+      "bad_max": null,
+      "good_min": 0.1987,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    },
+    "mask_fallback_frames": {
+      "bad_max": null,
+      "good_min": 0,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    },
+    "psnr_in_mask": {
+      "bad_max": null,
+      "good_min": 24.81,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    },
+    "psnr_in_mask_p25": {
+      "bad_max": null,
+      "good_min": 23.888,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    },
+    "psnr_in_mask_p75": {
+      "bad_max": null,
+      "good_min": 25.095,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    },
+    "ssim_in_mask": {
+      "bad_max": null,
+      "good_min": 0.413,
+      "candidate": null,
+      "separable": false,
+      "source": "human"
+    }
+  },
+  "cost": {
+    "good_usd": 0.0005,
+    "bad_usd": 0.0,
+    "all_usd": 0.0005
+  },
+  "groups": {
+    "erase": {
+      "reviewed": 8,
+      "bad_samples": [],
+      "good_samples": [
+        "M1_01__hard_sub_bottom",
+        "M1_01__hard_sub_face",
+        "M1_02__hard_sub_face",
+        "M1_04__hard_sub_bottom",
+        "M1_04__hard_sub_face",
+        "M3_01__hard_sub_bottom",
+        "M3_01__hard_sub_face"
+      ],
+      "unreviewed": [],
+      "dimension_scores": {
+        "erase": {
+          "label": "字幕擦除痕迹是否明显",
+          "scored": 8,
+          "mean": 3.25,
+          "good_mean": 3.29,
+          "bad_mean": null,
+          "min": 3
+        }
+      },
+      "badcases": [],
+      "cost": {
+        "good_usd": 0.0,
+        "bad_usd": 0.0,
+        "all_usd": 0.0
+      }
+    },
+    "scenario": {
+      "reviewed": 4,
+      "bad_samples": [],
+      "good_samples": [
+        "S1_02",
+        "S1_03",
+        "S2_01",
+        "S2_03"
+      ],
+      "unreviewed": [],
+      "dimension_scores": {
+        "erase": {
+          "label": "字幕擦除痕迹是否明显",
+          "scored": 4,
+          "mean": 3.75,
+          "good_mean": 3.75,
+          "bad_mean": null,
+          "min": 3
+        },
+        "break": {
+          "label": "断句是否自然",
+          "scored": 4,
+          "mean": 3.75,
+          "good_mean": 3.75,
+          "bad_mean": null,
+          "min": 3
+        },
+        "style": {
+          "label": "翻译腔是否可接受",
+          "scored": 4,
+          "mean": 4.0,
+          "good_mean": 4.0,
+          "bad_mean": null,
+          "min": 3
+        },
+        "sub": {
+          "label": "字幕是否遮挡画面",
+          "scored": 4,
+          "mean": 4.0,
+          "good_mean": 4.0,
+          "bad_mean": null,
+          "min": 3
+        }
+      },
+      "badcases": [],
+      "cost": {
+        "good_usd": 0.0005,
+        "bad_usd": 0.0,
+        "all_usd": 0.0005
+      }
+    }
+  },
+  "caveats": [
+    "本轮**没有负样本**（整体 ≤2 分）：12 条里最低 overall=3 → 阈值反推**只有正样本侧**。metric_thresholds 里只有 good_min、candidate 全为 null、separable 全为 false —— 那些数字是「达标样本的最低水平」，**不是「卡在好样本与坏样本之间的判据」**，不能直接当门禁阈值用。要拿到可用的阈值候选，必须先评出整体不可接受（≤2 分）的样本。"
+  ],
+  "overall_distribution": {
+    "min": 3.0,
+    "max": 5.0,
+    "mean": 4.0,
+    "hist": {
+      "3.0": 1,
+      "4.0": 10,
+      "5.0": 1
+    }
+  }
+}
