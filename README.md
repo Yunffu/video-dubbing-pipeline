@@ -66,22 +66,68 @@
 - [ ] 人评对新版片段重新打分（≥4 条达标样本后，阈值才能叫「人眼标定值」）
       （旧片段的 12 条分数已按指纹判 stale，不参与反推；打分台会提示重评）
 
-## Layout
+## 项目结构
 
-- `docs/notes/`   学习笔记与调研（含自检表、帧图、选型结论、复盘记录）
-- `pipeline/`     各环节实现（`contracts.py` 定义统一数据契约；`translate/` 是翻译层；
-                  `gateway/` 是接入层；`inpaint/` 是字幕擦除引擎）
-- `scripts/`      可执行脚本（自检 / 统一 / 选段 / 派生 / 取素材 / 装 case 集 / 翻译 / 跑分 / 场景）
-- `eval/`         `runner.py`（跑分+回归）、`metrics.py`（指标口径）、`cost.py`（成本账单）、
-                  `qa_gate.py`（准入门禁）、`auto_label.py`（VLM 自动打标/质检）、
-                  `human_review/`（人评工作台）
-- `pipeline/inpaint/` 字幕擦除引擎（`lama_onnx.py`）+ **训练对读取器**（`dataset.py`）
-- `spec/`         六环节标准 + `qa.yaml`（准入规则）+ `_fault.yaml`（每条阈值注明来源）
-- `tests/`        不联网的自测（`python tests/test_translate.py` / `python tests/test_pricing.py` /
-                  `python tests/test_review_ui.py` / `python tests/test_qa_gate.py` /
-                  `python tests/test_auto_label.py`）
-- `assets/`       `manifest.json`（来源+许可+SHA256）、`cases.json`（case 集）、`glossary.json`（术语表）、`SOURCES.md`（登记表）
-- `assets/raw/`   母版（不入库，由脚本重建）/ `assets/derived/` 派生难例（不入库）
+| 目录 | 职责 | 关键文件 |
+|---|---|---|
+| `pipeline/` | **被测对象**：每个环节一个实现 | `contracts.py`（统一数据契约）、`subtitle_erase.py`（字幕擦除）、`asr/`（识别）、`translate/`（翻译层）、`tts/`（配音）、`compose.py`（合成）、`gateway/`（接入层）、`inpaint/`（修补引擎 + 训练对读取器） |
+| `eval/` | **评测层**：跑分、指标、门禁、人评 | `metrics.py`（**指标口径单一来源**）、`runner.py`（跑分+回归）、`qa_gate.py`（准入门禁）、`auto_label.py`（VLM 打标/质检）、`cost.py`（成本账单）、`human_review/`（人评工作台） |
+| `scripts/` | **可执行入口**：从素材到成片的每一步 | `fetch_assets.py`（取素材+校验 SHA256）、`make_derived.py`（派生难例）、`export_train_pairs.py`（训练对导出）、`scenario_demo.py`（场景成片）、`mask_params_sweep.py`（掩膜参数扫描） |
+| `spec/` | **标准层**：契约、阈值、准入规则 | `asr.yaml` `translate.yaml` `tts.yaml` `subtitle_erase.yaml` `compose.yaml` `lipsync.yaml` + `qa.yaml`（18 条准入规则）+ `_fault.yaml`；**每条阈值标来源**（实测 / 人评 / 初版） |
+| `assets/` | **素材与 case 描述** | `manifest.json`（来源+许可+SHA256）、`cases.json`（case 集 = 配置）、`glossary.json`（术语表）、`raw/`（母版，不入库）/ `derived/`（派生难例，不入库） |
+| `models/` | 随仓库走的模型权重 | `face_detection_yunet_2023mar.onnx`（人脸检测，用于压脸字幕定位） |
+| `results/` | **证据链**（mp4 不入库，指标/报告入库） | `scenarios/*/run.json`（成片各阶段耗时与变速）、`train_pairs/dataset.json`、`qa/qa_report.json`、`auto_label/auto_label.json`、`mask_params_sweep.json`、`human_review/`（人评包） |
+| `docs/notes/` | 学习笔记与调研 | 见下方「文档索引」 |
+| `tests/` | 不联网的自测 | `test_translate.py` / `test_pricing.py` / `test_review_ui.py` / `test_qa_gate.py` / `test_auto_label.py` / `test_train_pairs.py` |
+
+### 数据流向
+
+```
+母版 assets/raw/*.mp4
+   │  scripts/make_derived.py（烧录硬字幕）
+   ▼
+派生难例 assets/derived/*_hard_sub_{bottom,face}.mp4 ──┐
+   │  母版 = GT，两者相减 = oracle mask              │
+   ▼                                                  │
+① 字幕擦除  pipeline/subtitle_erase.py                │
+   （背景差分 → 逐文字像素掩膜 → 膨胀封顶 → inpaint）  │
+   ▼                                                  │
+② ASR        pipeline/asr（faster-whisper int8 CPU）   │
+   ▼                                                  │
+③ 翻译       pipeline/translate（硬字符上限 + 长度返工轮）
+   ▼                                                  │
+④ TTS        pipeline/tts（edge-tts）                 │
+   ▼                                                  │
+⑤ 合成       pipeline/compose.py（时间轴回贴 + 变速钳位 + 烧 ASS 字幕）
+   ▼
+成片 results/scenarios/<id>/final.mp4  +  run.json（各阶段耗时/变速/漂移）
+   │
+   ├─→ ⑥ 质检  eval/qa_gate.py  → PASS / HOLD / REJECT + 打回清单
+   ├─→ ⑦ VLM   eval/auto_label.py → 打标 + 与规则/人评的一致率
+   └─→ ⑧ 人评  eval/human_review/ → 看片打分 → 反推阈值（source=human）
+                    │
+                    ▼
+              训练对 results/train_pairs/（masked / mask / GT 三元组 + 膨胀版）
+```
+
+> 一句话：**前五步造产物，后三步验产物**；产物与验收分开，是这个项目能做「回归」的前提。
+
+## 扩展点
+
+以下 5 个口子**只改配置/数据，不用改代码**——每条给出「改哪个文件、加什么、代价多少」。
+
+| # | 想做什么 | 改哪个文件 | 加什么 | 代价 |
+|---|---|---|---|---|
+| ① | **加一个新场景 / 新难例** | `assets/cases.json` + `scripts/scenario_demo.py` | `cases.json` 加一条 case 描述（`case_id` / `master` / `derived_file` / `difficulty_type` / `license`）；场景成片跑 `python scripts/scenario_demo.py s1 --id <新ID>` | **分钟级**：case 描述即配置，无需改代码；新母版还要先 `scripts/fetch_assets.py` 拉素材并校验 SHA256 |
+| ② | **加一条标注/准入规则** | `spec/qa.yaml` | 一条 rule（`id` / `severity`: reject\|hold / `op` / `threshold` / **`source`: 实测\|人评\|初版** / `fix` 修复指引）；`eval/qa_gate.py` 自动读，不用改代码 | **分钟级**；但 `threshold` 必须先有出处——没实测过就标「初版」，不许冒充「实测」 |
+| ③ | **换字幕修补引擎** | `pipeline/subtitle_erase.py`（`scheme`：`opencv_telea` / `opencv_ns`）+ `pipeline/inpaint/lama_onnx.py`（方案 B，生成式内容感知，ONNX CPU 可跑） | `scheme` 已是参数；接生成式引擎时按 `LamaOnnx.inpaint(img, mask)` 的签名包一层即可 | `telea` 零依赖可当基线；LaMa 实测**人脸框内 PSNR 互有胜负**、CPU **1.5–10 s/帧** → 只适合当「可选高质量档」，不能当默认 |
+| ④ | **换指标口径** | `eval/metrics.py`（**全链路唯一口径来源**） | 改 `subtitle_erase_in_memory` 等函数；注意**口径指纹**（`metric_profile`）跨 run 比较时会校验，不一致会提示「两轮口径不同 → pass/fail 不可直接比」 | 改一处全链路生效，但**历史结论会失效**（R1 就是口径错导致整轮作废）→ 改完必须重跑并写复盘 |
+| ⑤ | **扩数据集 / 按分布采样** | `scripts/export_train_pairs.py` + `pipeline/inpaint/dataset.py::area_buckets()` | `export_train_pairs.py` 导出 `(masked, mask, GT)` 三元组（按**母版**划分防泄漏，附确定性膨胀版 mask）；`area_buckets()` 按 mask 面积占比分 tiny/small/medium/large 四桶，`TrainPairDataset(area_bucket=...)` 按桶采样 | 导出是**分钟级**；但当前只有 8 case / 64 帧，medium/large 各 1 条 → **按桶采样的结论会是小样本噪声**，扩到百条才谈得上配比 |
+
+> **已知边界（选之前先看）**：动画字幕检测 hit_ratio **0.08**（未覆盖）；
+> 压脸难例 4 条门禁 **REJECT**（字块横跨人脸，需人工重绘或生成式引擎）；
+> 数据量小（8 case / 64 帧）；掩膜面积只覆盖**细长笔画**（0.52%~12.11%），
+> 没有大块遮挡样本。详见 `docs/notes/19-职责对照表.md` §6。
 
 ## 文档索引
 
@@ -97,6 +143,8 @@
 | `docs/notes/15-技术报告.md` | 作品本体（项目说明/讲解用） |
 | `docs/notes/16-数据集卡.md` | 评测集的数据集卡（来源/许可/字段/清洗规则/使用限制） |
 | `docs/notes/17-视频编辑模型的数据需求.md` | 训练对构造：修补模型要什么数据、我们造了什么、差在哪 |
+| `docs/notes/18-数据分布与效果分析.md` | 分布分层实验的设计（自变量/因变量/口径/产出物）——**设计已写，尚未执行** |
+| `docs/notes/19-职责对照表.md` | 评审方视角：5 条职责逐条对应实测数字与证据路径（含未做项） |
 | `docs/notes/技术选型检索台账.md` | 每条技术主张 × 结论 × 证据 URL × 是否采用 |
 
 ## How to run
