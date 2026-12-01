@@ -7,7 +7,13 @@
 
 ## P0 · 明天（2026-11-26）必须清掉
 
-### ☐ 1. 人评打分（**只能人做**，工具已就绪）
+### ☑ 1. 人评打分（**只能人做**，工具已就绪）—— **2026-12-01 已完成**
+
+> 第四轮 12 条已由用户打完 → `thresholds.json` `source=human`、已评 12 / 未评 0 / stale 0，
+> 整体分 3 分 1 条 / 4 分 10 条 / 5 分 1 条。
+> ⚠ 但本轮 **0 条负样本** → 阈值只有正样本侧（`candidate` 全 `null`、`separable` 全 `false`），
+> 限制由 `build_packet.py` 自动写进产物的 `caveats`（见 TODO #12）。
+
 
 ```bash
 python eval/human_review/make_items.py --cases all
@@ -18,8 +24,10 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 
 - **为什么必须人做**：现在阈值来源是「实测/初版」，不是「人评」。评审方问「你的阈值哪来的」，
   答「我猜的」和答「我看了 8 条片子定的」是两回事。
-- **验收判据**：`results/human_review/reviews.json` 里 ≥8 条真实打分；
-  `thresholds.json` 生成且每条阈值带 `source=human` 标记；`docs/notes/05-业务标准与阈值.md` 的阈值来源改成「人评」。
+- **验收判据**：`results/human_review/reviews.json` 里 ≥8 条真实打分；✅
+  `thresholds.json` 生成且每条阈值带 `source=human` 标记；✅ `docs/notes/05-业务标准与阈值.md` 的阈值来源改成「人评」
+  （2026-12-01 17:5x 已同步：§2 来源表改成四类并标「人评 / 实测 / 人眼标定 / 需求 与硬约束」，
+  §3 补了「已升级为人评来源」的 4 条阈值表，§6 补了「0 条负样本 → 阈值定不了」的诚实边界）。
 
 ### ☐ 2. 项目材料（**时间窗只剩几天**）
 
@@ -27,6 +35,11 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - 要有：单岗定制项目说明（复用 需求 原文词）/ 作战计划里的材料清单 / 项目链接（GitHub 仓库 + Release 样片）。
 - **验收判据**：项目说明里每条项目描述都能对上 `docs/notes/15-技术报告.md` 的实测数字；
   项目链接 = 仓库首页 + `releases/tag/v1.0.0` 样片。
+- **进展（2026-12-01 17:40）**：材料已定稿 → `docs/notes/21-项目材料.md`
+  （项目说明单岗定制 + 材料清单 + 项目链接 + 讲解必答三题，每条数字都标了出处文件）。
+  ⚠ **窗口提醒**：主岗「11-30 停止受理」**已过期**；备选岗
+  「视频译制与本地化评测方向」窗口 **12-02 → 需尽快处理**。
+  ⬜ 还需你补：联系信息 / 就读阶段 / 入职时间；⬜ Release 样片包是 11-25 的旧版，重跑后需重新打包。
 
 ### ☐ 3. 长片端到端（**需要用户提供素材**）
 
@@ -51,8 +64,9 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - **R17 复修**（2026-12-01）：这一版又顶穿了（1.517× / 漂移 9.435s），根因是
   ① 模型把**自己数的字数**回抄进译文（"…it's tight.\t61"）→ TTS 念出来多 1.85 秒；
   ② 提示只写「目标字数/尽量写满」，模型贴着物理上限写（89/90 字），误差一顶就穿。
-  改成硬上限 + 剥掉回抄字数后，四个场景全部 ≤1.25、总漂移全 0：
-  S1_02 **1.210** / S1_03 **1.104** / S2_01 0.972 / S2_03 **1.166**。
+  改成硬上限 + 剥掉回抄字数后，四个场景全部 ≤1.25、总漂移全 0
+  （掩膜参数灌参后最新一次重跑，2026-12-01 14:53~15:17，口径 = `run.json::compose_audio.stats`）：
+  S1_02 **1.129** / S1_03 **1.212** / S2_01 0.984 / S2_03 **1.177**（上一版 1.210 / 1.104 / 0.972 / 1.166）。
 
 ### ☐ 5. 动画字幕检测分支（S2_02 卡在这）
 
@@ -98,7 +112,7 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 - **已复核**：从 GitHub Release 下载 `S1_02_2_final.mp4` 跑 faster-whisper → `lang=en, prob=0.99`，
   **已发布的样片是真英文，没翻车**（这条结论记在 `学习计划书.md` §八 晚间增量）。
 
-### ☐ 12. 人评再打一轮（新片段的新分数）
+### ☑ 12. 人评再打一轮（新片段的新分数）—— **2026-12-01 已完成**
 
 - 现象：12-01 这轮改了**擦除掩膜、翻译长度、断句**三处，
   旧分数按片段指纹已判 stale（`results/human_review/reviews.stale.json`）——
@@ -134,22 +148,34 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   QA 门禁重跑：PASS 40/HOLD 4/REJECT 4 → **PASS 43 / HOLD 1 / REJECT 4**。
   旧数字（8/8、6/8、7/8、ρ=−0.54）已在文档里标 **stale，已重测**。
 
-### ☐ 13. 术语一致性硬校验（人评「会晤」拼接感）
+### ◐ 13. 术语一致性硬校验（人评「会晤」拼接感）—— **本轮已补代理口径，等样本攒够再定阈值**
 
 - 现象：术语表在提示里给了，但模型前后用词不一致（人评：「同一个词前后不一样」）。
 - 补法：`eval/auto_label.py` 里加一条「同一术语在全文出现多个译法」的检查项，
   命中就报出来（先统计，不直接 FAIL）。
-- **验收判据**：`results/auto_label/` 里能列出术语不一致的段号与两种译法。
+- **本轮做法（偏离原方案，理由记在这）**：这项检查**纯文本、不需要看画面**，
+  放进 `eval/auto_label.py` 会让每跑一次就多花一次 VLM 调用的钱 → 单独做成
+  `scripts/translation_quality.py`（读各场景 `run.json` 的 `segments`，零 API 成本）。
+  两套口径：**严格**（en→zh，有 `assets/glossary.json` → 术语表给了标准译法，
+  译文没用就是不一致）+ **启发式**（zh→en，无术语表 → 同一中文术语的各次英文译法
+  若不共享任何实词，判为「疑似多种译法」，只报疑似不当结论）。
+- **验收判据**：`results/translation_quality/terminology.md` 能列出术语不一致的段号与两种译法 ✅
+  （本轮命中 1 组：S1_02「表演」→ 段 2 "did well in the awards" / 段 12 "When I'm performing"）。
+- ⬜ 还没做：**硬校验**（进 QA 门禁）—— 需先攒够人评样本 + 拿人评分校准阈值。
 
-### ☐ 14. 翻译腔的可量化口径（人评两次都提到）
+### ◐ 14. 翻译腔的可量化口径（人评两次都提到）—— **本轮已出基线**
 
 - 现象：「翻译腔明显」被提了两次（S2_01、S2_03），但现在只有人评能说。
 - 补法：先做**可测的代理指标**（被动语态占比、直译连接词占比、
   机构化名词密度），先用 4 条场景跑出基线，再决定要不要进 QA 门禁。
-- **验收判据**：`results/` 下有一份基线表 + `docs/notes/05-业务标准与阈值.md` 里
-  写清「这是代理指标，不等于人评」。
+- **验收判据**：`results/` 下有一份基线表 ✅（`results/translation_quality/baseline.md`）
+  + `docs/notes/05-业务标准与阈值.md` 里写清「这是代理指标，不等于人评」✅（2026-12-01 已同步，
+  在 05 号文 §2 的「代理指标 ≠ 人评」提示块里，与 `results/dist_effect/` 一并声明）。
+- 本轮基线（4 场景）：英文侧被动语态占比 **0.00%**、直译连接词 **0~0.0/千词**、机构化名词 **0~1.45/百词**；
+  中文侧被字句 **0.0/百字**、公文腔连接词 **0~1.03/百字**、抽象名词 **0.0/百字**。
+- ⬜ 还没做：**不设阈值**（样本只有 4 个场景，阈值会把自己骗了）→ 先当「改提示词前后看有没有漂」的回归信号。
 
-### ☐ 15. 数据分布 × 效果的分层分析（对应 需求 第 3、4 条，**交付前必做**）
+### ☑ 15. 数据分布 × 效果的分层分析（对应 需求 第 3、4 条，**2026-12-01 已做**）
 
 - 现象：需求 要「分析数据分布对模型效果的影响」「根据训练反馈优化数据配比与筛选策略」，
   而本项目**这两块是空的**（全库 grep「配比/消融/数据分布」= 0 命中，无训练代码）。
@@ -162,16 +188,34 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
   「这是代理指标，不等于人评、不等于训练收益」。
 - 完整设计（自变量/因变量/统计口径/产出物/验收/讲解话术）：
   **`docs/notes/18-数据分布与效果分析.md`**。
+- **进展（2026-12-01 17:50）**：**已做**（不再是「待补做」）→ `scripts/dist_effect.py` 真跑：
+  64 个 (masked, mask, GT) 三元组 × 2 引擎（opencv_telea / lama_onnx），
+  按**掩膜面积桶 × 难度类型 × 引擎**分层 → `results/dist_effect/{table.md,buckets.csv,conclusion.md,summary.json}`。
+  三问的答（详见 `docs/notes/20-交付说明与缺口清单.md` §1.8.1 与 `results/dist_effect/conclusion.md`）：
+  ① 最差的桶 = **medium**（LaMa ONNX 区内 PSNR **19.17 dB** / SSIM **0.5102**，全桶最低；
+  Telea 下 medium 的 SSIM 0.8113、环带残留 **0.1433** 也是最高）；
+  ② 最敏感的格 = **small×hard_sub_bottom**（同格内帧间 PSNR 跨度 Telea **17.08~41.68 dB**、
+  LaMa 12.48~32.09 dB → **帧级抽检会误判**，筛选要按 case/格聚合）；
+  ③ 扩到 100 条怎么采 = 现状 train tiny 3 / small 2 / medium 0 / large 1（面积分布偏细长笔画，
+  缺大块遮挡）；压脸 4/8 case、**可交付率 0%** → **别再补压脸**。
+  建议配比（工程建议，非统计结论）：**medium 35 / large 30 / small 25 / tiny 10**（tiny 里压脸 ≤10，只进评测集）。
+- ⚠ 口径：n=64 → **只做定性分层，不做显著性检验**，报告里禁止写「显著优于」；
+  面积分布仍只有细长笔画（无大块遮挡样本）→ 结论不可外推。
 
-### ☐ 10. 翻译保真度守门（**目前无人做，等他提交后我来**）
+### ☑ 10. 翻译保真度守门（**2026-12-01 已补并实测通过**）
 
 - 现象：`tgt == src`（翻译静默回退原文）**不触发任何失败**，退出码 0，成片看不出异常。
   真案例：21:39 的 S1_02 跑出 13/13 段未翻译，流程仍报"成功"。
 - 补法：成片阶段加硬校验——`tgt == src` 占比 > 30% 判 FAIL，写进 `run.json`。
-- 验收判据：人为把翻译层打坏 → 重跑 → `run.json` 出现 FAIL 标记且流程非零退出；
-  正常跑 → 占比为 0。
+- **本轮做法**：① `spec/qa.yaml` 新增硬失败规则 `translation_fallback_ratio`（阈值 0.30，来源「实测」，R7 案例）；
+  ② `eval/qa_gate.py` 新增 `translation_fallback()` 聚合函数 + run 级判定；
+  ③ `scripts/scenario_demo.py` 在**翻译后、成片前**拦：占比超标 → 写 `run.json` 的
+  `error`/`fails`/`translate.fidelity` **且不出成片**，进程**非零退出**。
+- **验收判据（实测通过）**：人为把翻译层打坏（`TRANSLATE_PROVIDER=offline` → 退化为原文透传）
+  → 重跑 S1_02 → `run.json` 出现 FAIL 标记（`error` + `fails` + `fidelity.verdict=FAIL`）、
+  **退出码 1**、`final=null`；正常跑 → 4 个场景占比均为 **0.0** ✅
 
-### ☐ 11. 两次真故障补进复盘记录 R7/R8（**隔壁 agent 做**）
+### ☑ 11. 两次真故障补进复盘记录 R7/R8（**已完成**）
 
 - R7：推理模型吃满 token → 空响应 → 静默降级中文
 - R8：`apad` 无 `whole_dur` → ffmpeg 无限空转（实测烧 1100s CPU）

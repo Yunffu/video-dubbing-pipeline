@@ -80,4 +80,4 @@ implementation:
   service: pipeline/translate/registry.py（deepseek → openai_compatible → offline 自动降级）
   offline: pipeline/translate/offline.py
   config: TRANSLATE_PROVIDER / DEEPSEEK_* / OPENAI_* / TRANSLATE_TIMEOUT / TRANSLATE_MAX_RETRIES / TRANSLATE_GLOSSARY / TRANSLATE_OFFLINE_STRICT
-  tests: tests/test_translate.py（19 条离线断言，含降级与漏行回退）
+  tests: tests/test_translate.py（32 条离线断言，含降级、漏行回退与字数回抄剥离）

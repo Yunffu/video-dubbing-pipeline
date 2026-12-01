@@ -49,7 +49,7 @@
 - [x] 端到端跑通（`results/scenarios/*/final.mp4`，4 次真实 DeepSeek 调用）
 - [x] 字幕擦除：OpenCV inpaint（方案 A）落地 + LaMa ONNX（方案 B）对照
 - [x] 评测层（`eval/runner.py` 跑分 + 回归 diff + 人评工作台 + 成本账单）
-- [x] **QA 门禁**（`spec/qa.yaml` 18 条准入规则 + `eval/qa_gate.py`：48 个主体 → PASS 43 / HOLD 1 / REJECT 4）
+- [x] **QA 门禁**（`spec/qa.yaml` 19 条准入规则 + `eval/qa_gate.py`：48 个主体 → PASS 43 / HOLD 1 / REJECT 4）
 - [x] **VLM 自动打标 / 自动质检**（`eval/auto_label.py`：画面打标 vs 规则标签 8/8；擦除质检 vs 人评 C1 1/8、C2 1/8
       —— **旧数字 6/8、7/8 已 stale（11-30 旧片段），本轮 0 条负样本 → 判据侧为空，不是模型退化**）
 - [x] **训练对导出**（`scripts/export_train_pairs.py` + `pipeline/inpaint/dataset.py`：
@@ -80,8 +80,8 @@
 |---|---|---|
 | `pipeline/` | **被测对象**：每个环节一个实现 | `contracts.py`（统一数据契约）、`subtitle_erase.py`（字幕擦除）、`asr/`（识别）、`translate/`（翻译层）、`tts/`（配音）、`compose.py`（合成）、`gateway/`（接入层）、`inpaint/`（修补引擎 + 训练对读取器） |
 | `eval/` | **评测层**：跑分、指标、门禁、人评 | `metrics.py`（**指标口径单一来源**）、`runner.py`（跑分+回归）、`qa_gate.py`（准入门禁）、`auto_label.py`（VLM 打标/质检）、`cost.py`（成本账单）、`human_review/`（人评工作台） |
-| `scripts/` | **可执行入口**：从素材到成片的每一步 | `fetch_assets.py`（取素材+校验 SHA256）、`make_derived.py`（派生难例）、`export_train_pairs.py`（训练对导出）、`scenario_demo.py`（场景成片）、`mask_params_sweep.py`（掩膜参数扫描） |
-| `spec/` | **标准层**：契约、阈值、准入规则 | `asr.yaml` `translate.yaml` `tts.yaml` `subtitle_erase.yaml` `compose.yaml` `lipsync.yaml` + `qa.yaml`（18 条准入规则）+ `_fault.yaml`；**每条阈值标来源**（实测 / 人评 / 初版） |
+| `scripts/` | **可执行入口**：从素材到成片的每一步 | `fetch_assets.py`（取素材+校验 SHA256）、`make_derived.py`（派生难例）、`export_train_pairs.py`（训练对导出）、`scenario_demo.py`（场景成片）、`mask_params_sweep.py`（掩膜参数扫描）、`dist_effect.py`（数据分布×效果分层）、`translation_quality.py`（术语一致性 / 翻译腔代理指标） |
+| `spec/` | **标准层**：契约、阈值、准入规则 | `asr.yaml` `translate.yaml` `tts.yaml` `subtitle_erase.yaml` `compose.yaml` `lipsync.yaml` + `qa.yaml`（19 条准入规则）+ `_fault.yaml`；**每条阈值标来源**（实测 / 人评 / 初版） |
 | `assets/` | **素材与 case 描述** | `manifest.json`（来源+许可+SHA256）、`cases.json`（case 集 = 配置）、`glossary.json`（术语表）、`raw/`（母版，不入库）/ `derived/`（派生难例，不入库） |
 | `models/` | 随仓库走的模型权重 | `face_detection_yunet_2023mar.onnx`（人脸检测，用于压脸字幕定位） |
 | `results/` | **证据链**（mp4 不入库，指标/报告入库） | `scenarios/*/run.json`（成片各阶段耗时与变速）、`train_pairs/dataset.json`、`qa/qa_report.json`、`auto_label/auto_label.json`、`mask_params_sweep.json`、`human_review/`（人评包） |
@@ -151,8 +151,10 @@
 | `docs/notes/15-技术报告.md` | 作品本体（项目说明/讲解用） |
 | `docs/notes/16-数据集卡.md` | 评测集的数据集卡（来源/许可/字段/清洗规则/使用限制） |
 | `docs/notes/17-视频编辑模型的数据需求.md` | 训练对构造：修补模型要什么数据、我们造了什么、差在哪 |
-| `docs/notes/18-数据分布与效果分析.md` | 分布分层实验的设计（自变量/因变量/口径/产出物）——**设计已写，尚未执行** |
+| `docs/notes/18-数据分布与效果分析.md` | 分布分层实验：设计 + **已执行**（128 行实测，结论见 `results/dist_effect/conclusion.md`） |
 | `docs/notes/19-职责对照表.md` | 评审方视角：5 条职责逐条对应实测数字与证据路径（含未做项） |
+| `docs/notes/20-交付说明与缺口清单.md` | **做了什么 / 没做什么 / 缺口清单与判据**（交付与讲解的第一份自述） |
+| `docs/notes/21-项目材料.md` | 项目说明文案（可直接粘贴）+ 材料清单 + 讲解必答三题 |
 | `docs/notes/技术选型检索台账.md` | 每条技术主张 × 结论 × 证据 URL × 是否采用 |
 
 ## How to run
