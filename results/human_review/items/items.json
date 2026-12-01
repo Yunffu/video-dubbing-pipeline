@@ -9,16 +9,16 @@
     "difficulty_type": "hard_sub_bottom",
     "video": "results\\human_review\\items\\M1_01__hard_sub_bottom.mp4",
     "master": "assets/raw/M1_01.mp4",
-    "fingerprint": "fae6fa4a2f0bb774",
+    "fingerprint": "6203dbb8688ebbc7",
     "metrics": {
-      "psnr_in_mask": 16.71,
-      "psnr_in_mask_p25": 16.0,
-      "psnr_in_mask_p75": 17.86,
-      "ssim_in_mask": 0.822,
+      "psnr_in_mask": 17.41,
+      "psnr_in_mask_p25": 15.395,
+      "psnr_in_mask_p75": 18.43,
+      "ssim_in_mask": 0.806,
       "psnr_baseline": 10.38,
-      "psnr_delta": 6.33,
+      "psnr_delta": 7.03,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.11,
+      "mask_area_ratio": 0.1342,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -37,16 +37,16 @@
     "difficulty_type": "hard_sub_face",
     "video": "results\\human_review\\items\\M1_01__hard_sub_face.mp4",
     "master": "assets/raw/M1_01.mp4",
-    "fingerprint": "2af2a5b5a511802e",
+    "fingerprint": "24502b9a64150fff",
     "metrics": {
-      "psnr_in_mask": 17.02,
-      "psnr_in_mask_p25": 15.73,
-      "psnr_in_mask_p75": 19.985,
-      "ssim_in_mask": 0.633,
+      "psnr_in_mask": 17.15,
+      "psnr_in_mask_p25": 15.565,
+      "psnr_in_mask_p75": 20.395,
+      "ssim_in_mask": 0.621,
       "psnr_baseline": 7.95,
-      "psnr_delta": 9.07,
+      "psnr_delta": 9.2,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.0071,
+      "mask_area_ratio": 0.0076,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -65,16 +65,16 @@
     "difficulty_type": "hard_sub_bottom",
     "video": "results\\human_review\\items\\M1_02__hard_sub_bottom.mp4",
     "master": "assets/raw/M1_02.mp4",
-    "fingerprint": "03eb80d2728977cb",
+    "fingerprint": "9aa849862853c28c",
     "metrics": {
-      "psnr_in_mask": 22.975,
-      "psnr_in_mask_p25": 22.81,
-      "psnr_in_mask_p75": 23.15,
-      "ssim_in_mask": 0.813,
+      "psnr_in_mask": 22.75,
+      "psnr_in_mask_p25": 22.422,
+      "psnr_in_mask_p75": 23.005,
+      "ssim_in_mask": 0.795,
       "psnr_baseline": 7.24,
-      "psnr_delta": 15.735,
+      "psnr_delta": 15.51,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.1635,
+      "mask_area_ratio": 0.1814,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -93,16 +93,16 @@
     "difficulty_type": "hard_sub_face",
     "video": "results\\human_review\\items\\M1_02__hard_sub_face.mp4",
     "master": "assets/raw/M1_02.mp4",
-    "fingerprint": "b10577d34528c2b2",
+    "fingerprint": "6692cfbb22a2fc1f",
     "metrics": {
-      "psnr_in_mask": 23.36,
-      "psnr_in_mask_p25": 22.565,
-      "psnr_in_mask_p75": 23.968,
-      "ssim_in_mask": 0.716,
+      "psnr_in_mask": 22.355,
+      "psnr_in_mask_p25": 21.415,
+      "psnr_in_mask_p75": 22.81,
+      "ssim_in_mask": 0.669,
       "psnr_baseline": 7.455,
-      "psnr_delta": 15.905,
+      "psnr_delta": 14.9,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.0098,
+      "mask_area_ratio": 0.0109,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -121,16 +121,16 @@
     "difficulty_type": "hard_sub_bottom",
     "video": "results\\human_review\\items\\M1_04__hard_sub_bottom.mp4",
     "master": "assets/raw/M1_04.mp4",
-    "fingerprint": "7b116298eba5583f",
+    "fingerprint": "33697cdde99ad80b",
     "metrics": {
-      "psnr_in_mask": 17.02,
-      "psnr_in_mask_p25": 16.953,
-      "psnr_in_mask_p75": 17.138,
-      "ssim_in_mask": 0.487,
+      "psnr_in_mask": 16.23,
+      "psnr_in_mask_p25": 16.203,
+      "psnr_in_mask_p75": 16.342,
+      "ssim_in_mask": 0.41,
       "psnr_baseline": 10.66,
-      "psnr_delta": 6.36,
+      "psnr_delta": 5.57,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.1596,
+      "mask_area_ratio": 0.1982,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -149,16 +149,16 @@
     "difficulty_type": "hard_sub_face",
     "video": "results\\human_review\\items\\M1_04__hard_sub_face.mp4",
     "master": "assets/raw/M1_04.mp4",
-    "fingerprint": "d62107bebd01cc6e",
+    "fingerprint": "7ddeb4d2a32dd851",
     "metrics": {
-      "psnr_in_mask": 19.165,
-      "psnr_in_mask_p25": 19.023,
-      "psnr_in_mask_p75": 19.593,
-      "ssim_in_mask": 0.533,
+      "psnr_in_mask": 17.085,
+      "psnr_in_mask_p25": 16.865,
+      "psnr_in_mask_p75": 17.242,
+      "ssim_in_mask": 0.466,
       "psnr_baseline": 8.14,
-      "psnr_delta": 11.025,
+      "psnr_delta": 8.945,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.0135,
+      "mask_area_ratio": 0.0144,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -177,16 +177,16 @@
     "difficulty_type": "hard_sub_bottom",
     "video": "results\\human_review\\items\\M3_01__hard_sub_bottom.mp4",
     "master": "assets/raw/M3_01.mp4",
-    "fingerprint": "ccddb6af49f94ca7",
+    "fingerprint": "d69767abd98e43bd",
     "metrics": {
-      "psnr_in_mask": 23.11,
-      "psnr_in_mask_p25": 22.33,
-      "psnr_in_mask_p75": 24.212,
-      "ssim_in_mask": 0.868,
+      "psnr_in_mask": 22.32,
+      "psnr_in_mask_p25": 21.292,
+      "psnr_in_mask_p75": 22.895,
+      "ssim_in_mask": 0.852,
       "psnr_baseline": 8.755,
-      "psnr_delta": 14.355,
+      "psnr_delta": 13.565,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.1652,
+      "mask_area_ratio": 0.1915,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -205,16 +205,16 @@
     "difficulty_type": "hard_sub_face",
     "video": "results\\human_review\\items\\M3_01__hard_sub_face.mp4",
     "master": "assets/raw/M3_01.mp4",
-    "fingerprint": "b96112d96b482501",
+    "fingerprint": "4accfdf269e5350a",
     "metrics": {
-      "psnr_in_mask": 25.27,
-      "psnr_in_mask_p25": 24.133,
-      "psnr_in_mask_p75": 25.543,
-      "ssim_in_mask": 0.85,
+      "psnr_in_mask": 24.245,
+      "psnr_in_mask_p25": 23.435,
+      "psnr_in_mask_p75": 24.498,
+      "ssim_in_mask": 0.824,
       "psnr_baseline": 7.745,
-      "psnr_delta": 17.525,
+      "psnr_delta": 16.5,
       "untouched_out_mask": 99.0,
-      "mask_area_ratio": 0.0523,
+      "mask_area_ratio": 0.0551,
       "mask_fallback_frames": 0
     },
     "cost": {
@@ -235,20 +235,20 @@
     ],
     "difficulty_type": "scenario",
     "video": "results\\scenarios\\S1_02\\final.mp4",
-    "fingerprint": "b2035b6b69d5995d",
+    "fingerprint": "5ef737f2d0840a74",
     "metrics": {},
     "reference": {
-      "字幕段数": 13,
+      "字幕段数": 12,
       "成片时长s": 37.76,
       "语向": "zh → en",
       "ASR 段数": 13,
-      "ASR 实时因子 RTF": 0.318,
+      "ASR 实时因子 RTF": 0.116,
       "翻译模型": "deepseek-flash",
-      "翻译 token": 430,
-      "翻译耗时ms": 1249,
-      "TTS 耗时ms": 51451,
-      "变速超限段数": 10,
-      "最大需求变速": 4.25,
+      "翻译 token": 760,
+      "翻译耗时ms": 4450,
+      "TTS 耗时ms": 19667,
+      "变速超限段数": 3,
+      "最大需求变速": 1.21,
       "变速上限": 1.25,
       "擦除引擎": "opencv_telea"
     },
@@ -258,96 +258,89 @@
         "start": 0.0,
         "end": 4.32,
         "src": "正陽門外小女人也獲得了五項提名，競爭相當激烈",
-        "tgt": "The little woman from Zhengyangmen also got five nominations, and the competition was fierce"
+        "tgt": "Five nods for Little Woman, tough field"
       },
       {
         "index": 2,
         "start": 4.32,
         "end": 8.2,
         "src": "當晚，都挺好在表演內獎方面收穫頗豐",
-        "tgt": "That night, All Is Well did very well in the performance awards"
+        "tgt": "That night, All Is Well swept awards"
       },
       {
         "index": 3,
         "start": 8.2,
         "end": 13.56,
         "src": "試驗蘇家負責的尼大紅和郭金飛分別奪得最佳男主角和最佳男配角",
-        "tgt": "The show's Su family members Ni Dahong and Guo Jingfei won Best Actor and Best Supporting Actor respectively"
+        "tgt": "Su family's Ni Dahong, Guo Jinfei took top acting honors"
       },
       {
         "index": 4,
         "start": 13.56,
         "end": 15.84,
         "src": "尼大紅在接受採訪時表示",
-        "tgt": "Ni Dahong said in an interview"
+        "tgt": "Ni Dahong told us"
       },
       {
         "index": 5,
         "start": 15.84,
         "end": 19.0,
         "src": "蘇大強這一父親形象與以往的都不太一樣",
-        "tgt": "The father figure Su Daqiang is quite different from those in the past"
+        "tgt": "Su Daqiang: a dad like no other"
       },
       {
         "index": 6,
         "start": 19.0,
         "end": 21.0,
         "src": "這個父親太真實了",
-        "tgt": "This father is too real"
+        "tgt": "So real a dad"
       },
       {
         "index": 7,
         "start": 21.0,
         "end": 25.72,
         "src": "他真實，太真實",
-        "tgt": "He's real, too real"
+        "tgt": "He's real, so real"
       },
       {
         "index": 8,
         "start": 25.72,
         "end": 28.12,
         "src": "大部分百分之九十多的人都說",
-        "tgt": "Most people, over ninety percent, say"
+        "tgt": "Over 90% of people say"
       },
       {
         "index": 9,
         "start": 28.12,
         "end": 30.56,
         "src": "我們家也有這種情況",
-        "tgt": "Our family has this situation too"
+        "tgt": "We've got one too"
       },
       {
         "index": 10,
         "start": 30.56,
-        "end": 31.04,
-        "src": "就是說",
-        "tgt": "That is to say"
-      },
-      {
-        "index": 11,
-        "start": 31.04,
         "end": 32.6,
-        "src": "我從這樣的機率開始",
-        "tgt": "I start from this probability"
+        "src": "就是說 我從這樣的機率開始",
+        "tgt": "That's my start"
       },
       {
         "index": 12,
         "start": 32.6,
         "end": 35.36,
         "src": "當我在表演的時候呢",
-        "tgt": "When I was performing"
+        "tgt": "When I'm performing"
       },
       {
         "index": 13,
         "start": 35.36,
         "end": 37.76,
         "src": "我就沒想刻意的去演什麼",
-        "tgt": "I didn't think about deliberately acting anything"
+        "tgt": "I don't act"
       }
     ],
     "cost": {
-      "usd": 6.45e-05,
-      "note": "翻译 430 token，按非高峰单价折算下界 $0.00006450（上界 $0.00025800）；ASR/TTS 走本地栈，实际 $0"
+      "usd": 0.000114,
+      "note": "翻译 760 token，按非高峰单价折算下界 $0.00011400（上界 $0.00045600）；ASR/TTS 走本地栈，实际 $0"
     },
     "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
   },
@@ -363,20 +356,20 @@
     ],
     "difficulty_type": "scenario",
     "video": "results\\scenarios\\S1_03\\final.mp4",
-    "fingerprint": "4e893fb87eb10c48",
+    "fingerprint": "e16926e7aa64b80b",
     "metrics": {},
     "reference": {
       "字幕段数": 9,
       "成片时长s": 25.84,
       "语向": "zh → en",
       "ASR 段数": 9,
-      "ASR 实时因子 RTF": 0.084,
-      "翻译模型": "deepseek-chat",
-      "翻译 token": 291,
-      "翻译耗时ms": 883,
-      "TTS 耗时ms": 41969,
-      "变速超限段数": 4,
-      "最大需求变速": 1.692,
+      "ASR 实时因子 RTF": 0.09,
+      "翻译模型": "deepseek-flash",
+      "翻译 token": 616,
+      "翻译耗时ms": 2825,
+      "TTS 耗时ms": 16975,
+      "变速超限段数": 1,
+      "最大需求变速": 1.245,
       "变速上限": 1.25,
       "擦除引擎": "opencv_telea"
     },
@@ -386,68 +379,68 @@
         "start": 0.43,
         "end": 2.03,
         "src": "但是我想请问你",
-        "tgt": "But I'd like to ask you"
+        "tgt": "I must ask"
       },
       {
         "index": 2,
         "start": 2.03,
         "end": 5.43,
         "src": "君主立宪便不会流血了",
-        "tgt": "Constitutional monarchy wouldn't shed blood"
+        "tgt": "Constitutional monarchy avoids bloodshed"
       },
       {
         "index": 3,
         "start": 5.43,
         "end": 8.43,
         "src": "觉醒年代是一部优秀的作品",
-        "tgt": "The Awakening Age is an excellent work"
+        "tgt": "Awakening Age is a great show"
       },
       {
         "index": 4,
         "start": 8.43,
         "end": 11.43,
-        "src": "它年仅真实的讲述的历史",
-        "tgt": "It tells history truly and vividly"
+        "src": "它形象真实的讲述的历史",
+        "tgt": "It tells history vividly, truly"
       },
       {
         "index": 5,
         "start": 11.43,
         "end": 14.43,
         "src": "很荣幸能够出演中国共产党",
-        "tgt": "It's an honor to play the Communist Party of China"
+        "tgt": "I'm honored to be Chen Duxiu"
       },
       {
         "index": 6,
         "start": 14.43,
         "end": 17.43,
-        "src": "主要创始人之一陈督秀先生",
-        "tgt": "one of the main founders, Mr. Chen Duxiu"
+        "src": "主要创始人之一陈独秀先生",
+        "tgt": "Communist Party founder"
       },
       {
         "index": 7,
         "start": 17.43,
         "end": 21.84,
         "src": "请支持收看觉醒年代",
-        "tgt": "Please support and watch The Awakening Age"
+        "tgt": "Please watch Awakening Age"
       },
       {
         "index": 8,
         "start": 21.84,
         "end": 23.84,
         "src": "在香港的文献中心中心",
-        "tgt": "At the Documentation Center in Hong Kong"
+        "tgt": "at HK center"
       },
       {
         "index": 9,
         "start": 23.84,
         "end": 25.84,
         "src": "综合的一段台中心",
-        "tgt": "A comprehensive segment at the center"
+        "tgt": "the center"
       }
     ],
     "cost": {
-      "usd": 4.365e-05,
-      "note": "翻译 291 token，按非高峰单价折算下界 $0.00004365（上界 $0.00017460）；ASR/TTS 走本地栈，实际 $0"
+      "usd": 9.24e-05,
+      "note": "翻译 616 token，按非高峰单价折算下界 $0.00009240（上界 $0.00036960）；ASR/TTS 走本地栈，实际 $0"
     },
     "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
   },
@@ -463,20 +456,20 @@
     ],
     "difficulty_type": "scenario",
     "video": "results\\scenarios\\S2_01\\final.mp4",
-    "fingerprint": "dcfeff58aaf2864a",
+    "fingerprint": "f7c1cead250079df",
     "metrics": {},
     "reference": {
       "字幕段数": 5,
       "成片时长s": 30.0,
       "语向": "en → zh",
       "ASR 段数": 5,
-      "ASR 实时因子 RTF": 0.113,
-      "翻译模型": "deepseek-chat",
-      "翻译 token": 252,
-      "翻译耗时ms": 1046,
-      "TTS 耗时ms": 14592,
+      "ASR 实时因子 RTF": 0.098,
+      "翻译模型": "deepseek-flash",
+      "翻译 token": 572,
+      "翻译耗时ms": 1933,
+      "TTS 耗时ms": 9844,
       "变速超限段数": 4,
-      "最大需求变速": 0.972,
+      "最大需求变速": 0.984,
       "变速上限": 1.25,
       "擦除引擎": "opencv_telea"
     },
@@ -486,40 +479,40 @@
         "start": 0.0,
         "end": 6.0,
         "src": "the Faculty of Engineering and soon after the Graduate School of Engineering.",
-        "tgt": "工学部，以及随后的工学研究科。"
+        "tgt": "工学部，随后是工学研究科。"
       },
       {
         "index": 2,
         "start": 6.0,
         "end": 14.0,
         "src": "In the year 2000, the institute's name was changed to Sojo University.",
-        "tgt": "2000年，该校更名为崇城大学。"
+        "tgt": "2000年，学校更名为崇城大学。"
       },
       {
         "index": 3,
         "start": 14.0,
         "end": 18.0,
         "src": "With it, the Faculty of Art was established.",
-        "tgt": "随之设立了艺术学部。"
+        "tgt": "同时设立了艺术学部。"
       },
       {
         "index": 4,
         "start": 18.0,
         "end": 28.0,
         "src": "Since 2004, Sojo University has expanded to include the Faculty of Computer and Information Sciences,",
-        "tgt": "自2004年起，崇城大学相继增设了计算机与信息科学学部、"
+        "tgt": "2004年起，崇城大学扩展出计算机与信息科学学部、"
       },
       {
         "index": 5,
         "start": 28.0,
         "end": 30.0,
         "src": "the Faculty of Biotechnology.",
-        "tgt": "生物技术学部。"
+        "tgt": "生物工程学部"
       }
     ],
     "cost": {
-      "usd": 3.78e-05,
-      "note": "翻译 252 token，按非高峰单价折算下界 $0.00003780（上界 $0.00015120）；ASR/TTS 走本地栈，实际 $0"
+      "usd": 8.58e-05,
+      "note": "翻译 572 token，按非高峰单价折算下界 $0.00008580（上界 $0.00034320）；ASR/TTS 走本地栈，实际 $0"
     },
     "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
   },
@@ -535,20 +528,20 @@
     ],
     "difficulty_type": "scenario",
     "video": "results\\scenarios\\S2_03\\final.mp4",
-    "fingerprint": "fee6b2be1c6e3f19",
+    "fingerprint": "554a11db3e8a3a0a",
     "metrics": {},
     "reference": {
       "字幕段数": 5,
       "成片时长s": 25.0,
       "语向": "en → zh",
       "ASR 段数": 5,
-      "ASR 实时因子 RTF": 0.097,
-      "翻译模型": "deepseek-chat",
-      "翻译 token": 300,
-      "翻译耗时ms": 1143,
-      "TTS 耗时ms": 14447,
-      "变速超限段数": 4,
-      "最大需求变速": 1.528,
+      "ASR 实时因子 RTF": 0.08,
+      "翻译模型": "deepseek-flash",
+      "翻译 token": 611,
+      "翻译耗时ms": 2328,
+      "TTS 耗时ms": 10319,
+      "变速超限段数": 1,
+      "最大需求变速": 0.981,
       "变速上限": 1.25,
       "擦除引擎": "opencv_telea"
     },
@@ -558,40 +551,40 @@
         "start": 0.0,
         "end": 4.26,
         "src": "to the People's Republic of China. And this week I'm in San Francisco, California, with",
-        "tgt": "来到中华人民共和国。本周我在加州旧金山，与"
+        "tgt": "去中国。这周我在旧金山，"
       },
       {
         "index": 2,
         "start": 4.26,
         "end": 9.6,
         "src": "President Biden and Secretary Blinken for their meeting with President Xi Jinping of China.",
-        "tgt": "拜登总统和布林肯国务卿一同参加他们与中国习近平主席的会晤。"
+        "tgt": "和拜登总统、布林肯国务卿一起见习近平主席。"
       },
       {
         "index": 3,
         "start": 9.6,
         "end": 13.84,
         "src": "President Biden and he met for four hours, and it was a really important and consequential",
-        "tgt": "拜登总统和他会晤了四个小时，这是一次非常重要且具有重大影响的"
+        "tgt": "拜登总统和他谈了四小时，这次会晤"
       },
       {
         "index": 4,
         "start": 13.84,
         "end": 18.44,
         "src": "meeting. They announced that the United States and China will resume military-to-military",
-        "tgt": "会晤。他们宣布美国和中国将恢复各级军事对军事"
+        "tgt": "非常重要。他们宣布美中将恢复两军"
       },
       {
         "index": 5,
         "start": 18.44,
         "end": 25.0,
         "src": "contacts at all levels. That's very important to assure stability in our military relationship.",
-        "tgt": "接触。这对确保我们军事关系的稳定非常重要。"
+        "tgt": "各层级的沟通。这对稳定两军关系很关键。"
       }
     ],
     "cost": {
-      "usd": 4.5e-05,
-      "note": "翻译 300 token，按非高峰单价折算下界 $0.00004500（上界 $0.00018000）；ASR/TTS 走本地栈，实际 $0"
+      "usd": 9.165e-05,
+      "note": "翻译 611 token，按非高峰单价折算下界 $0.00009165（上界 $0.00036660）；ASR/TTS 走本地栈，实际 $0"
     },
     "auto_note": "本条有英文配音 + 烧录字幕，可评四维；口型未做（本项目不做唇同步），故无 lip 维度。参考列是流水线自身的数字，不是画面质量指标；判定权在 overall。"
   }
