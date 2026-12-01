@@ -19,8 +19,8 @@
 | 结论 | 数字 |
 |---|---|
 | 字幕擦除**不误伤画面**（区外硬约束） | mask 外恒 **99.0 dB**（8 case × 3 引擎） |
-| 内容感知模型（LaMa）在**人脸字幕**上占优 | PSNR in **+1 ~ +3 dB**，但 CPU 上慢 **8~31 倍** |
-| 收紧字幕 mask **是负收益**（已推翻的假设） | 面积省 25%，文字行召回掉到 0.928 → 3/4 case PSNR 反降 |
+| 内容感知模型（LaMa）**不是决定性修复** | 人脸框内 PSNR 与 Telea **互有胜负**（16.3→23.2 但 30.2→25.5），CPU 上慢 **8~31 倍** → 只做可选高质量档 |
+| 掩膜粒度是**主要矛盾**（R3 早期结论 + R14 复核） | 整块矩形 → **逐文字像素**：8/8 case 面积·PSNR·SSIM 同时变好（面积 0.21→0.11，PSNR +0.8~+3.6 dB）；注意早期「收紧到文字行」是负收益，两者是不同干预 |
 | 端到端成本 | 40s 成片 **4 次 DeepSeek 调用**，翻译层可离线三级降级 |
 | 抗压 | 故障注入 **7/7 PASS**（断网 / 401 / 429 / 5xx / 媒体损坏） |
 
@@ -29,8 +29,16 @@
 
 ## Purpose
 
-多语言视频译制 Pipeline：串联 ASR → 翻译 → TTS → 字幕处理 → LipSync → 视频合成，
-并对各环节的方案做横向对比与量化评估（效果 / 耗时 / 显存 / 成本 / 失败率）。
+**视频字幕擦除（视频编辑）的评测与数据基线**；多语言译制流水线是它的真实下游场景。
+
+- **数据侧**：用「合成 GT 法」造训练/评测对 —— 母版 = GT，母版 + 烧录字幕 = 派生件，
+  两者相减即字幕像素的**精确位置**（oracle mask）。这与视频修补模型（LaMa / STTN / ProPainter）
+  构造训练对的方式**同构**，但我们用它来**构造评测集**：4 母版 → 20 条可确定性重建的 case，
+  每条带许可、SHA256、难度标签与清洗规则（见 [`docs/notes/16-数据集卡.md`](docs/notes/16-数据集卡.md)）。
+- **评测侧**：把 Pipeline 当被测对象 —— 指标口径、阈值来源、人评校准、成本账单；
+  评分标准由**人**定，自动指标只作参考列。
+- **应用侧**：ASR → 翻译 → TTS → 字幕处理 → 合成，用来验证「修好的画面能不能真的上生产」，
+  并在效果可控时压低 API 账单。
 
 ## Status
 
@@ -41,11 +49,22 @@
 - [x] 端到端跑通（`results/scenarios/*/final.mp4`，4 次真实 DeepSeek 调用）
 - [x] 字幕擦除：OpenCV inpaint（方案 A）落地 + LaMa ONNX（方案 B）对照
 - [x] 评测层（`eval/runner.py` 跑分 + 回归 diff + 人评工作台 + 成本账单）
+- [x] **QA 门禁**（`spec/qa.yaml` 18 条准入规则 + `eval/qa_gate.py`：48 个主体 → PASS 40 / HOLD 4 / REJECT 4）
+- [x] **VLM 自动打标 / 自动质检**（`eval/auto_label.py`：画面打标 vs 规则标签 8/8；擦除质检 vs 人评 C1 6/8、C2 7/8）
+- [x] **训练对导出**（`scripts/export_train_pairs.py` + `pipeline/inpaint/dataset.py`：
+      8 case → 64 个 `(masked, mask, GT)` 三元组，按**母版**划分、附膨胀版 mask）
 - [x] 抗压与降级（7/7 故障注入 PASS：断网 / 401 / 429 / 5xx / 媒体损坏）
 - [x] 接入层（凭据治理 / 白名单 / 限流 / 退避 / 熔断 / 审计日志）
 - [x] 四条真实片源业务链（出海 / 合法搬运 / 内部工具对比 / 选型探路），见 `results/scenarios/README.md`
 - [ ] LipSync（**明确不做**，见 `docs/notes/15-技术报告.md` 的能力边界声明）
-- [ ] 人评打分（工具已就绪，**等人打分**）
+- [x] 人评打分（12 条已打分：8 条擦除片段 + 4 条成片；结论见技术报告 §9.1）
+      ⚠ R14 换掩膜后片段重画 → 这 12 个**分数**已按「片段指纹」判为 stale（留痕在
+      `results/human_review/reviews.stale.json`），**结论**（掩膜太宽、遮脸）仍然成立
+- [x] 修人评暴露的擦除缺陷（掩膜粒度 / 烧录位置）：逐文字像素掩膜 **8/8 case 面积·PSNR·SSIM 同时变好**，
+      新字幕 MarginV 对齐被擦带；门禁 REJECT 8 → 4（剩下 4 条是压脸难例，**改规则口径而不是掩盖**）
+- [ ] 压脸字幕的人脸重建：字块横跨人脸，经典 inpainting 必然挖掉人脸 → 需人工重绘或生成式引擎（LaMa 实测互有胜负）
+- [ ] 人评对新版片段重新打分（≥4 条达标样本后，阈值才能叫「人眼标定值」）
+      （旧片段的 12 条分数已按指纹判 stale，不参与反推；打分台会提示重评）
 
 ## Layout
 
@@ -54,10 +73,13 @@
                   `gateway/` 是接入层；`inpaint/` 是字幕擦除引擎）
 - `scripts/`      可执行脚本（自检 / 统一 / 选段 / 派生 / 取素材 / 装 case 集 / 翻译 / 跑分 / 场景）
 - `eval/`         `runner.py`（跑分+回归）、`metrics.py`（指标口径）、`cost.py`（成本账单）、
+                  `qa_gate.py`（准入门禁）、`auto_label.py`（VLM 自动打标/质检）、
                   `human_review/`（人评工作台）
-- `spec/`         六环节标准 + `_fault.yaml`（每条阈值注明来源）
+- `pipeline/inpaint/` 字幕擦除引擎（`lama_onnx.py`）+ **训练对读取器**（`dataset.py`）
+- `spec/`         六环节标准 + `qa.yaml`（准入规则）+ `_fault.yaml`（每条阈值注明来源）
 - `tests/`        不联网的自测（`python tests/test_translate.py` / `python tests/test_pricing.py` /
-                  `python tests/test_review_ui.py`）
+                  `python tests/test_review_ui.py` / `python tests/test_qa_gate.py` /
+                  `python tests/test_auto_label.py`）
 - `assets/`       `manifest.json`（来源+许可+SHA256）、`cases.json`（case 集）、`glossary.json`（术语表）、`SOURCES.md`（登记表）
 - `assets/raw/`   母版（不入库，由脚本重建）/ `assets/derived/` 派生难例（不入库）
 
@@ -73,6 +95,8 @@
 | `docs/notes/13-接入层与网关实践.md` | 网关五职责 + 实测延迟 + 熔断语义 |
 | `docs/notes/14-成本口径与账单.md` | token→美元 口径 + 账单 + 降本该往哪儿使劲 |
 | `docs/notes/15-技术报告.md` | 作品本体（项目说明/讲解用） |
+| `docs/notes/16-数据集卡.md` | 评测集的数据集卡（来源/许可/字段/清洗规则/使用限制） |
+| `docs/notes/17-视频编辑模型的数据需求.md` | 训练对构造：修补模型要什么数据、我们造了什么、差在哪 |
 | `docs/notes/技术选型检索台账.md` | 每条技术主张 × 结论 × 证据 URL × 是否采用 |
 
 ## How to run
@@ -124,6 +148,21 @@ python eval/human_review/build_packet.py summarize --packet results/human_review
 
 # 13) 抗压：故障注入（断网 / 401 / 429 / 5xx / 媒体损坏）
 python scripts/fault_test.py --json results/fault.json   # 7 条用例全跑
+
+# 14) QA 门禁：数据/产物能不能进下游（PASS / HOLD / REJECT + 打回清单）
+python eval/qa_gate.py                 # 报告 results/qa/qa_report.json + results/qa/rejected.md
+python tests/test_qa_gate.py           # 门禁的离线断言（38 条）
+
+# 15) VLM 自动打标 / 擦除质检 / 译文预评分（要密钥；--offline 用本地桩不花钱）
+python eval/auto_label.py --task all   # 52 次调用 ≈ $0.0045
+python tests/test_auto_label.py        # 解析层与一致率口径的离线断言（23 条）
+
+# 16) 训练对导出（masked / mask / GT 三元组，按母版划分）
+python scripts/export_train_pairs.py   # 8 case × 8 帧 → results/train_pairs/
+python tests/test_train_pairs.py       # 导出结构 + 划分不泄漏 + 读取器（32 条）
+
+# 17) 掩膜参数扫描（逐文字像素掩膜的 ds/thr/dil 是怎么定的）
+python scripts/mask_params_sweep.py    # → results/mask_params_sweep.json
 ```
 
 > FFmpeg 需在 PATH 中（本机路径：`D:\tools\ffmpeg\ffmpeg-9.1-essentials_build\bin`）。

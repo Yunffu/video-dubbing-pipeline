@@ -89,7 +89,8 @@ v1 用「采样帧均值」。同一条 case M1_04 换采样帧数：
 
 修正（v2 口径，已落到代码）：① 近黑帧（母版帧均亮度 < 8）单独计数、不进主指标；
 ② 主指标用**中位数**；③ 同时报 p25/p75/样本数。
-`eval/metrics.py` 的 `metric_profile = median_v2_blackskipped` 就是这个口径的指纹，
+`eval/metrics.py` 的 `metric_profile` 就是这个口径的指纹（v2 = `median_v2_blackskipped`；
+R14 换成逐文字像素掩膜后指纹为 `median_v3_textmask`），
 `eval/runner.py` 还会检查两轮口径是否一致（口径不同 → pass/fail 不可直接比）。
 
 ### 2.3 坑三：口径一换，**结论会反过来**

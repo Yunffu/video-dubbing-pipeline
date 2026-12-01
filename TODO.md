@@ -1,0 +1,112 @@
+# 待办清单
+
+> 建立于 2026-11-25（作品发到 GitHub 之后）。每条都带**验收判据**——做完能拿出来给人看才算完成。
+> 状态：`☐` 未做 · `◐` 在做 · `☑` 完成
+
+---
+
+## P0 · 明天（2026-11-26）必须清掉
+
+### ☐ 1. 人评打分（**只能人做**，工具已就绪）
+
+```bash
+python eval/human_review/make_items.py --cases all
+python eval/human_review/review_ui.py          # 浏览器里看片点分，保存写回 reviews.json
+python eval/human_review/build_packet.py summarize --packet results/human_review/packet.json \
+       --reviews results/human_review/reviews.json --out results/human_review/thresholds.json
+```
+
+- **为什么必须人做**：现在阈值来源是「实测/初版」，不是「人评」。评审方问「你的阈值哪来的」，
+  答「我猜的」和答「我看了 8 条片子定的」是两回事。
+- **验收判据**：`results/human_review/reviews.json` 里 ≥8 条真实打分；
+  `thresholds.json` 生成且每条阈值带 `source=human` 标记；`docs/notes/05-业务标准与阈值.md` 的阈值来源改成「人评」。
+
+### ☐ 2. 项目材料（**时间窗只剩几天**）
+
+- 该方向需求主体 = 某内容平台，**11-30 停止受理**。
+- 要有：单岗定制项目说明（复用 需求 原文词）/ 作战计划里的材料清单 / 项目链接（GitHub 仓库 + Release 样片）。
+- **验收判据**：项目说明里每条项目描述都能对上 `docs/notes/15-技术报告.md` 的实测数字；
+  项目链接 = 仓库首页 + `releases/tag/v1.0.0` 样片。
+
+### ☐ 3. 长片端到端（**需要用户提供素材**）
+
+- 现在只跑到 40 秒级片段。需要一条 30 分钟以上的真实长片。
+- **验收判据**：`results/scenarios/<新ID>/` 下产出 `final.mp4` + `run.json`，
+  且 `run.json` 里各阶段耗时可读、变速超长段比例 < 20%（现在 S1_02 是 9/13 = 69%）。
+
+---
+
+## P1 · 下一轮（我可以直接干，等用户点头）
+
+### ☐ 4. 译文长度控制（**当前最大的未解问题**）
+
+- 现象：中→英译文天然更长，靠 atempo 变速硬拉，上限 1.25×；
+  S1_02 最大需求变速 **4.25×**、13 段里 9 段超长。
+- 补法：翻译 Prompt 里约束长度 + 长句分句（不是变速，是改写）。
+- **验收判据**：重跑 S1_02，`run.json` 的 `max_required_tempo` ≤ 1.25、overshoot 段数 ≤ 2。
+
+### ☐ 5. 动画字幕检测分支（S2_02 卡在这）
+
+- 现象：全局字幕带检测在动画上 hit_ratio 0.08，字幕只在 290–380 帧出现。
+- 补法：动画帧间差大 → 用「局部文字行检测 + 时间维投票」代替全局带。
+- **验收判据**：`assets/raw/S2_02.mp4` 能自动定位到字幕带，且擦除后亮像素残留 < 5%。
+
+### ☐ 6. 超分（Real-ESRGAN-ncnn-vulkan）
+
+- 本机 torch 是 CPU 版 → 走 Vulkan 路线绕开；预计能跑。
+- **验收判据**：低清片（654×480 / 480p）出 2× 对比表，含 PSNR / 耗时 / 是否掉帧三列。
+
+### ☐ 7. 三方引擎对比（补全方案A/B/C）
+
+- STTN / ProPainter 的代码在 `_work/vsr/`（video-subtitle-remover 后端），权重未下。
+- **验收判据**：`results/scenarios/s3/compare_table.md` 从两方变三方，且用同一 mask、同一帧序列。
+
+---
+
+## P2 · 文档/一致性
+
+### ☑ 8. 技术报告 §12 缺口清单 #2 已过时（2026-12-01 已闭合）
+
+- 原文写「底部字幕 mask 太宽 → 初步实验在途」。
+- 实际已经做完并**是负结论**（`results/mask_tighten_eval.json`：面积省 25%，文字行召回掉到 0.928，3/4 case PSNR 反降）——
+  但这只否定「收紧到**文字行**」这一个干预。
+- R14 换的另一个干预「整块矩形 → **逐文字像素**」在**同一批 8 条 case、同一引擎**上 A/B：**8/8 面积·PSNR·SSIM 同时变好**
+  （面积 0.21→0.11，PSNR +0.8~+3.6 dB）→ 生产默认掩膜现已是逐文字像素。
+- 结论已写进技术报告 §9.5、数据集卡 §4.1、场景 README §五，并各自标注了口径边界。
+
+### ☐ 9. Release 样片与仓库状态漂移
+
+- 隔壁 agent 正在重跑 `scripts/scenario_demo.py s1 --id S1_02`（改翻译层 token 参数后复验），
+  会覆盖 `results/scenarios/S1_02/{final.mp4,subtitles.*,tts/}`。
+- 待办：他跑完后，重打包 Release 样片附件（`gh release upload --clobber`）。
+- **已知状态（22:05）**：仓库内 S1_02 目前**半更新**——`subtitles.srt`（21:44）已是新英文版，
+  `run.json`/`final.mp4`/`dub.mp4`（21:39）仍是**中文降级版**。重跑成功并自洽后才重打包。
+- **已复核**：从 GitHub Release 下载 `S1_02_2_final.mp4` 跑 faster-whisper → `lang=en, prob=0.99`，
+  **已发布的样片是真英文，没翻车**（这条结论记在 `学习计划书.md` §八 晚间增量）。
+
+### ☐ 10. 翻译保真度守门（**目前无人做，等他提交后我来**）
+
+- 现象：`tgt == src`（翻译静默回退原文）**不触发任何失败**，退出码 0，成片看不出异常。
+  真案例：21:39 的 S1_02 跑出 13/13 段未翻译，流程仍报"成功"。
+- 补法：成片阶段加硬校验——`tgt == src` 占比 > 30% 判 FAIL，写进 `run.json`。
+- 验收判据：人为把翻译层打坏 → 重跑 → `run.json` 出现 FAIL 标记且流程非零退出；
+  正常跑 → 占比为 0。
+
+### ☐ 11. 两次真故障补进复盘记录 R7/R8（**隔壁 agent 做**）
+
+- R7：推理模型吃满 token → 空响应 → 静默降级中文
+- R8：`apad` 无 `whole_dur` → ffmpeg 无限空转（实测烧 1100s CPU）
+- 验收判据：`docs/notes/12-复盘与迭代记录.md` 有 R7/R8，每条含「现象→定位→根因→修法→复验」。
+
+---
+
+## 协作约束（明天照样有效）
+
+- 隔壁 agent 正在改：`pipeline/config.py`、`pipeline/translate/openai_compatible.py`、
+  `pipeline/compose.py`、`pipeline/asr/service.py`，新建 `pipeline/asr/normalize.py`。
+  **这几处我不同时改**，要改先重读文件。
+- **收手边界（2026-11-25 晚拍板）**：他做完上述修复 + 重跑验证 + 提交 + 补 R7/R8 后，
+  **不再开新战场**，转做项目材料定稿；不再碰 `pipeline/asr/`、`pipeline/inpaint/`。
+  我这边等他提交后再动 `pipeline/translate/`（长度控制）与 `pipeline/inpaint/`（动画字幕检测）。
+- 提交一律用 `git commit -- <paths>` 限定路径，别裸 `git commit`（会把他暂存的文件一起带走）。
+- 成片 mp4 不入库（.gitignore），证据链入库；样片走 Release 附件。
