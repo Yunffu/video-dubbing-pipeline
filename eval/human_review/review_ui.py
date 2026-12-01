@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import tempfile
+import time
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,9 +27,12 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.human_review.build_packet import DIMENSIONS, OVERALL_KEY  # noqa: E402
+from eval.human_review.build_packet import (  # noqa: E402
+    DIMENSIONS, OVERALL_KEY, split_stale_reviews,
+)
 
 ITEMS_DIR = ROOT / "results" / "human_review" / "items"
+SCEN_DIR = ROOT / "results" / "scenarios"
 REVIEWS_PATH = ROOT / "results" / "human_review" / "reviews.json"
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -87,6 +91,15 @@ HTML = r"""<!DOCTYPE html>
            padding:10px 18px; border-radius:8px; opacity:0; transition:.25s; pointer-events:none; z-index:99; }
   #toast.on { opacity:1; }
   .tag { font-size:12px; padding:1px 7px; border-radius:4px; background:#f2f3f5; color:#4e5969; margin-left:6px; }
+  details.segs { margin-top:10px; }
+  details.guide { margin:14px 20px 0; background:#fff; border:1px solid #e3e5e8; border-radius:10px; padding:10px 16px; }
+  details.guide summary { cursor:pointer; font-size:14px; font-weight:600; color:#165dff; }
+  details.guide .gbody { font-size:13px; margin-top:8px; }
+  details.guide table { margin:6px 0 10px; }
+
+  details.segs summary { cursor:pointer; font-size:13px; color:#165dff; }
+  details.segs table { margin-top:8px; }
+  details.segs td:nth-child(3), details.segs td:nth-child(4) { max-width:360px; }
 </style></head><body>
 <header>
   <h1>人评打分台</h1>
@@ -97,6 +110,30 @@ HTML = r"""<!DOCTYPE html>
   <button id="copy">复制 JSON</button>
   <button class="primary" id="save">保存到 reviews.json</button>
 </header>
+<details class="guide" id="guide">
+  <summary>怎么打分？（先看这段，30 秒）</summary>
+  <div class="gbody">
+    <p><b>顺序：</b>先把一条片子<b>看完</b>，再回头打分（第一直觉最准）；每条先填
+       <b>整体分（overall）</b>，再补各维度分——各维度只解释「为什么是这个整体分」。</p>
+    <p><b>整体分（唯一的判定权，决定阈值反推）：</b>
+       5 = 能直接交付 ｜ 4 = 交付前小修即可 ｜ 3 = 能交付但瑕疵明显 ｜
+       2 = 不可交付（要返工）｜ 1 = 严重不可用。
+       <b>整体 ≤2 的会被当成负样本</b>，用来反推自动指标的阈值 —— 所以遇到真的看不下去的，别手软。</p>
+    <table>
+      <tr><th>维度</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr>
+      <tr><td>字幕擦除痕迹</td><td>完全看不出擦过</td><td>细看有轻微修补纹理，不影响看</td>
+          <td>能看出涂抹/模糊块</td><td>明显脏污、拖影、闪烁</td><td>比不擦还丑（画面被弄坏）</td></tr>
+      <tr><td>断句是否自然</td><td>像人说话，按语义断</td><td>基本自然</td><td>有几处断得奇怪</td>
+          <td>断得很碎或整句连读</td><td>字幕和语音完全对不上</td></tr>
+      <tr><td>翻译腔</td><td>地道，像母语</td><td>可接受的直译味</td><td>生硬但意思对</td>
+          <td>明显别扭/有歧义</td><td>翻错了（对照原文）</td></tr>
+      <tr><td>字幕遮挡</td><td>不挡关键信息</td><td>轻微压到边缘物</td><td>压住一部分画面</td>
+          <td>压住关键信息</td><td>完全没法看</td></tr>
+    </table>
+    <p class="hint">口型本项目不做（无唇同步），故没有该维度；
+       A 组片段无音轨，只有「字幕擦除痕迹」一维可评 —— 其余维度留空是<b>不适用</b>，不是 0 分。</p>
+  </div>
+</details>
 <div id="list"></div>
 <div id="toast"></div>
 <script>
@@ -118,31 +155,53 @@ function opts(cur){
   return s;
 }
 
+function dimsOf(it){
+  var k=it.dims;
+  if(!k||!k.length) return DIMS;
+  return DIMS.filter(function(d){ return k.indexOf(d.key)>=0; });
+}
 function render(){
   var list=document.getElementById('list'); list.innerHTML='';
   DATA.items.forEach(function(it){
     if(!reviews[it.id]) reviews[it.id]={erase:null,break:null,lip:null,style:null,sub:null,overall:null,note:""};
-    var r=reviews[it.id], m=it.metrics||{}, c=it.cost||{};
+    var r=reviews[it.id], m=it.metrics||{}, c=it.cost||{}, ref=it.reference||{};
     var rows='';
     Object.keys(m).forEach(function(k){ rows += '<tr><th>'+k+'</th><td>'+fmt(m[k])+'</td></tr>'; });
+    var refRows='';
+    Object.keys(ref).forEach(function(k){ refRows += '<tr><th>'+k+'</th><td>'+fmt(ref[k])+'</td></tr>'; });
+    var segs=it.segments||[];
+    var segHtml='';
+    if(segs.length){
+      segHtml='<details class="segs"><summary>逐段原文 / 译文（'+segs.length+' 段）</summary>'+
+        '<table><tr><th>#</th><th>时间</th><th>原文</th><th>译文</th></tr>'+
+        segs.map(function(s){
+          return '<tr><td>'+fmt(s.index)+'</td><td>'+fmt(s.start)+'–'+fmt(s.end)+'</td>'+
+                 '<td>'+(s.src||'')+'</td><td>'+(s.tgt||'')+'</td></tr>';
+        }).join('')+'</table></details>';
+    }
     var scoreHtml='';
-    DIMS.forEach(function(d){
+    dimsOf(it).forEach(function(d){
       scoreHtml += '<div><label title="'+d.hint+'">'+d.label+'</label>'+
         '<select data-id="'+it.id+'" data-key="'+d.key+'" class="'+(r[d.key]!=null?'filled':'')+'">'+
         opts(r[d.key])+'</select></div>';
     });
     scoreHtml += '<div><label title="整体分决定这条算达标还是不可接受，阈值由它反推">整体（判定权）</label>'+
-      '<select data-id="'+it.id+'" data-key="overall" class="'+(r.overall!=null?'filled':'')+'">'+
-      opts(r.overall)+'</select></div>';
+      '<select data-id="'+it.id+'" data-key="'+OVERALL_KEY+'" class="'+(r[OVERALL_KEY]!=null?'filled':'')+'">'+
+      opts(r[OVERALL_KEY])+'</select></div>';
     var title = (it.title && it.title!==it.id) ? '<span class="hint"> · '+it.title+'</span>' : '';
+    var groupTag = it.group ? '<span class="tag">'+it.group+'</span>' : '';
+    var mediaUrl = '/media/' + encodeURIComponent(it.id) + '.mp4?v=' + DATA.ver;
     var card=document.createElement('div'); card.className='card';
-    card.innerHTML='<h2>'+it.id+'<span class="tag">'+(it.difficulty_type||'')+'</span>'+title+'</h2>'+
+    card.innerHTML='<h2>'+it.id+groupTag+'<span class="tag">'+(it.difficulty_type||'')+'</span>'+title+'</h2>'+
       '<div class="grid">'+
-      '<video controls preload="metadata" src="/media/'+encodeURIComponent(it.id)+'.mp4"></video>'+
+      '<video controls preload="metadata" src="'+mediaUrl+'"></video>'+
       '<div class="meta">'+
       '<div class="hint">'+(it.auto_note||"自动指标只作参考列，判定权在 overall。")+'</div>'+
-      '<table>'+rows+'<tr><th>成本 USD</th><td>'+fmt(c.usd)+'</td></tr></table>'+
+      (refRows? '<table>'+refRows+'</table>':'')+
+      (rows? '<table>'+rows+'</table>':'')+
+      '<table><tr><th>成本 USD</th><td>'+fmt(c.usd)+'</td></tr></table>'+
       '<div class="scores">'+scoreHtml+'</div>'+
+      segHtml+
       '<textarea data-id="'+it.id+'" data-key="note" placeholder="备注（可选）"></textarea>'+
       '</div></div>';
     list.appendChild(card);
@@ -173,11 +232,12 @@ function progress(){
 function payload(){
   var out={};
   DATA.items.forEach(function(it){
-    var r=reviews[it.id]||{};
-    out[it.id]={erase:r.erase==null?null:r.erase, break:r.break==null?null:r.break,
-                lip:r.lip==null?null:r.lip, style:r.style==null?null:r.style,
-                sub:r.sub==null?null:r.sub, overall:r.overall==null?null:r.overall,
-                note:r.note||""};
+    var r=reviews[it.id]||{}, o={};
+    DIMS.forEach(function(d){ o[d.key]=(r[d.key]==null?null:r[d.key]); });
+    o[OVERALL_KEY]=(r[OVERALL_KEY]==null?null:r[OVERALL_KEY]);
+    o.note=r.note||"";
+    o._fp=it.fingerprint||"";      // 这条分是对哪一版片段打的
+    out[it.id]=o;
   });
   return out;
 }
@@ -203,8 +263,11 @@ render();
 
 def build_html(items: list, reviews: dict) -> str:
     payload = {
+        "ver": int(time.time()),   # 换过片源时用版本号破浏览器缓存
         "items": [
-            {k: it.get(k) for k in ("id", "title", "difficulty_type", "metrics", "cost", "auto_note")}
+            {k: it.get(k) for k in ("id", "title", "group", "dims", "difficulty_type",
+                                    "metrics", "reference", "segments", "cost", "auto_note",
+                                    "fingerprint")}
             for it in items
         ],
         "reviews": reviews,
@@ -224,7 +287,14 @@ class Handler(SimpleHTTPRequestHandler):
     def send_head(self):
         path = self.path.split("?")[0]
         if path.startswith("/media/"):
-            fp = ITEMS_DIR / os.path.basename(path)
+            name = os.path.basename(path)
+            fp = ITEMS_DIR / name
+            if not fp.is_file():
+                # B 组成片直接引用 results/scenarios/<id>/final.mp4（不复制大文件）
+                sid = name[:-4] if name.endswith(".mp4") else name
+                cand = SCEN_DIR / sid / "final.mp4"
+                if cand.is_file():
+                    fp = cand
             if fp.is_file():
                 return self._serve_media(fp)
         return super().send_head()
@@ -266,12 +336,15 @@ class Handler(SimpleHTTPRequestHandler):
         left = getattr(self, "_range_left", None)
         if left is None:
             return super().copyfile(source, outputfile)
-        while left > 0:
-            chunk = source.read(min(64 * 1024, left))
-            if not chunk:
-                break
-            outputfile.write(chunk)
-            left -= len(chunk)
+        try:
+            while left > 0:
+                chunk = source.read(min(64 * 1024, left))
+                if not chunk:
+                    break
+                outputfile.write(chunk)
+                left -= len(chunk)
+        except (ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+            pass   # 浏览器拖进度条时会主动掐断旧连接，不该刷一屏 traceback
         self._range_left = None
 
     # --- 写回：路径固定，不接受请求里带路径 ---
@@ -324,6 +397,20 @@ def main():
     if not items:
         sys.exit(f"没读到条目：{args.items}（先跑 make_items.py）")
     reviews = load_json(REVIEWS_PATH, {})
+    # 片段换过版本 → 旧打分不能继续用（id 不变但画面变了）。
+    # 作废的搬到 reviews.stale.json 留痕，不静默丢。
+    fresh, stale = split_stale_reviews(items, reviews)
+    if stale:
+        stale_path = REVIEWS_PATH.with_name("reviews.stale.json")
+        old = load_json(stale_path, {})
+        old.update(stale)
+        stale_path.write_text(json.dumps(old, ensure_ascii=False, indent=2), encoding="utf-8")
+        REVIEWS_PATH.write_text(json.dumps(fresh, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"⚠ {len(stale)} 条打分对应的是**旧片段**（换算法重生成后画面已变），已作废：")
+        for iid in sorted(stale):
+            print(f"    - {iid}")
+        print(f"  原打分留痕：{stale_path.relative_to(ROOT)}；请重新打分")
+    reviews = fresh
     html = build_html(items, reviews)
 
     class H(Handler):

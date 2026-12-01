@@ -1,0 +1,110 @@
+{
+  "M1_01__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 3,
+    "note": "擦除效果像两块毛玻璃拼接效果，有点宽，有时候影响画面（会拉长画面）"
+  },
+  "M1_01__hard_sub_face": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 1,
+    "note": "擦除内容可能是悬浮的水印（左侧有一点内容露出），不是很宽，但是字幕位置本身就会遮挡画面（包括人脸信息）"
+  },
+  "M1_02__hard_sub_bottom": {
+    "erase": 2,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 2,
+    "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+  },
+  "M1_02__hard_sub_face": {
+    "erase": 2,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 1,
+    "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+  },
+  "M1_04__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 2,
+    "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+  },
+  "M1_04__hard_sub_face": {
+    "erase": 2,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 1,
+    "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+  },
+  "M3_01__hard_sub_bottom": {
+    "erase": 3,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 2,
+    "note": "擦除效果像两块毛玻璃拼接效果，很宽，会影响画面观看效果（会拉长画面）"
+  },
+  "M3_01__hard_sub_face": {
+    "erase": 2,
+    "break": null,
+    "lip": null,
+    "style": null,
+    "sub": null,
+    "overall": 1,
+    "note": "这个位置是准备擦除人脸吗？完全挡住了人脸（但有的帧又没有挡住人脸）"
+  },
+  "S1_02": {
+    "erase": 4,
+    "break": 3,
+    "lip": null,
+    "style": 4,
+    "sub": 4,
+    "overall": 4,
+    "note": "编号10和11出现了音轨重叠，这里语音打架了所以扣分。整体语速偏快，但是断句还有音画同步很不错。"
+  },
+  "S1_03": {
+    "erase": 3,
+    "break": 4,
+    "lip": null,
+    "style": 4,
+    "sub": 3,
+    "overall": 3,
+    "note": "字幕遮挡有点宽，有点模糊拉长了画面有效内容。其他的部分都很不错"
+  },
+  "S2_01": {
+    "erase": 3,
+    "break": 4,
+    "lip": null,
+    "style": 4,
+    "sub": 3,
+    "overall": 3,
+    "note": "字幕遮挡有点宽，有点模糊拉长了画面有效内容。中文字幕字体有点小，我认为擦除字幕的模块定位和生成字幕的定位位置没有做好，中文字幕可以稍微抬高一点，这样就在擦除模块的中心呈现字幕。"
+  },
+  "S2_03": {
+    "erase": 1,
+    "break": 2,
+    "lip": null,
+    "style": 2,
+    "sub": 2,
+    "overall": 1,
+    "note": "首先字幕擦除没有擦除掉原本的字幕，且擦除效果太宽，模糊拉长了有效画面。其次中文字幕太靠下，没有在原本擦除字幕的位置。最后，中文字幕的断句很奇怪（断行应依据语义完整性与自然停顿，而非机械地按字符数截断。避免将词组、短语或紧密修饰关系拆散到两行。若一条字幕过长需要分为多条，应优先在句号、问号等完整句末处分条，而不是在句中强行切开）。“会晤”和“接触”两个词说的很突兀（强烈拼接感），“接触”之后突然放慢语速也很奇怪。"
+  }
+}

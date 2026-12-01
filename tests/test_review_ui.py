@@ -10,14 +10,20 @@
 跑法：python tests/test_review_ui.py
 """
 import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from eval.human_review.build_packet import DIMENSIONS, OVERALL_KEY  # noqa: E402
+from eval.human_review.build_packet import (  # noqa: E402
+    DIMENSIONS, OVERALL_KEY, split_stale_reviews,
+)
 from eval.human_review.review_ui import build_html, collect_items  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -37,6 +43,8 @@ def check(cond, name, detail=""):
 FAKE_ITEMS = [{
     "id": "M1_01__hard_sub_bottom",
     "title": "样例条目",
+    "group": "erase",
+    "dims": ["erase"],
     "difficulty_type": "hard_sub_bottom",
     "video": "results/human_review/items/M1_01__hard_sub_bottom.mp4",
     "metrics": {"psnr_in_mask": 16.84, "ssim_in_mask": 0.765},
@@ -87,6 +95,68 @@ check(set(reviews["M1_01__hard_sub_bottom"]) == expect,
       "一条打分的 key 集合 = 5 维度 + overall + note",
       f"实际 {sorted(reviews['M1_01__hard_sub_bottom'])}")
 tmp.unlink(missing_ok=True)
+
+print("[6] 两组条目：A 组只评擦除、B 组评四维；不适用维度不得渲染成打分项")
+FAKE_GROUPS = [
+    dict(FAKE_ITEMS[0]),
+    {"id": "S1_02", "title": "样例成片", "group": "scenario",
+     "dims": ["erase", "break", "style", "sub"], "difficulty_type": "scenario",
+     "video": "results/scenarios/S1_02/final.mp4", "metrics": {},
+     "reference": {"字幕段数": 13},
+     "segments": [{"index": 1, "start": 0.0, "end": 4.3, "src": "原文", "tgt": "译文"}],
+     "cost": {"usd": 0.0, "note": "样例"}, "auto_note": "样例"},
+]
+h = build_html(FAKE_GROUPS, {})
+s = h.index("const DATA = ") + len("const DATA = ")
+e = h.index(";\nconst DIMS", s)
+d2 = json.loads(h[s:e])
+check(d2["items"][0].get("dims") == ["erase"], "A 组 dims = 只评擦除")
+check(d2["items"][1].get("dims") == ["erase", "break", "style", "sub"], "B 组 dims = 四维")
+check(d2["items"][1].get("reference", {}).get("字幕段数") == 13, "B 组参考列带过来了")
+check(bool(d2["items"][1].get("segments")), "B 组逐段原文/译文带过来了")
+check("dimsOf" in h, "页面按条目 dims 渲染，而不是给每条都堆 5 个下拉")
+
+print("[7] 页面里的 JS 必须语法正确（字符串拼接最容易在这里悄悄写坏）")
+node = shutil.which("node")
+if not node:
+    print("  SKIP 未装 node，跳过 JS 语法检查")
+else:
+    i = h.index("<script>") + len("<script>")
+    j = h.index("</script>")
+    with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False,
+                                     encoding="utf-8") as f:
+        f.write(h[i:j])
+        tmp_js = f.name
+    r = subprocess.run([node, "--check", tmp_js], capture_output=True, text=True)
+    os.unlink(tmp_js)
+    check(r.returncode == 0, "node --check 通过", r.stderr.strip()[:300])
+
+print("[8] 片段指纹：换版本后旧打分必须作废（不许旧分套到新片段）")
+fp_items = [dict(FAKE_ITEMS[0], fingerprint="aaa1"),
+             {"id": "S1_02", "group": "scenario", "fingerprint": "bbb2"}]
+old_reviews = {
+    # 对应旧片段（没有指纹 / 指纹对不上）→ 应被判 stale
+    "M1_01__hard_sub_bottom": {"erase": 3, "overall": 3, "note": "旧片段"},
+    "S1_02": {"erase": 2, "overall": 2, "note": "旧片段", "_fp": "旧指纹"},
+    # 当前片段打的分 → 应保留
+    "OTHER": {"erase": 5, "overall": 5, "_fp": "aaa1"},
+}
+fresh, stale = split_stale_reviews(fp_items, old_reviews)
+check("M1_01__hard_sub_bottom" in stale, "没记指纹的旧打分判为 stale")
+check("S1_02" in stale, "指纹对不上的打分判为 stale")
+check("OTHER" in fresh, "当前片段的打分保留")
+check(len(fresh) == 1 and len(stale) == 2, "fresh/stale 分堆正确",
+      f"fresh={len(fresh)} stale={len(stale)}")
+# 页面必须把指纹带给前端（保存时写回 _fp）
+h3 = build_html(fp_items, {})
+s3 = h3.index("const DATA = ") + len("const DATA = ")
+e3 = h3.index(";\nconst DIMS", s3)
+d3 = json.loads(h3[s3:e3])
+check(d3["items"][0].get("fingerprint") == "aaa1", "条目指纹带进页面")
+check("o._fp" in h3, "保存时把指纹写回打分记录（_fp）")
+# 没有指纹的条目不做判定（老条目不能被误伤）
+f2, s2 = split_stale_reviews([{"id": "X"}], {"X": {"overall": 4}})
+check("X" in f2, "条目没有指纹时不做 stale 判定")
 
 print()
 if FAILED:
