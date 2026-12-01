@@ -1,0 +1,649 @@
+{
+  "spec": "spec/qa.yaml",
+  "generated_at": "2026-12-01T02:39:19",
+  "summary": {
+    "units": 48,
+    "pass": 40,
+    "hold": 4,
+    "reject": 4,
+    "rules_triggered": 5
+  },
+  "by_rule": {
+    "face_fully_covered": {
+      "severity": "reject",
+      "source": "人评",
+      "threshold": 0.3,
+      "op": "<=",
+      "unit": null,
+      "fix": "三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」",
+      "hits": [
+        {
+          "subject": "M1_01__hard_sub_face",
+          "value": 0.465,
+          "message": "人脸被掩膜盖住 46%（填充率）：M1_01__hard_sub_face"
+        },
+        {
+          "subject": "M1_02__hard_sub_face",
+          "value": 0.312,
+          "message": "人脸被掩膜盖住 31%（填充率）：M1_02__hard_sub_face"
+        },
+        {
+          "subject": "M1_04__hard_sub_face",
+          "value": 0.456,
+          "message": "人脸被掩膜盖住 46%（填充率）：M1_04__hard_sub_face"
+        },
+        {
+          "subject": "M3_01__hard_sub_face",
+          "value": 0.393,
+          "message": "人脸被掩膜盖住 39%（填充率）：M3_01__hard_sub_face"
+        }
+      ]
+    },
+    "short_time_slot": {
+      "severity": "hold",
+      "source": "实测",
+      "threshold": 1.0,
+      "op": ">=",
+      "unit": "s",
+      "fix": "调整 ASR 分段（合并过短段）或改字幕断句",
+      "hits": [
+        {
+          "subject": "S1_02",
+          "value": 0.48,
+          "message": "第 10 段时间槽过短"
+        }
+      ]
+    },
+    "tts_overshoot": {
+      "severity": "hold",
+      "source": "实测",
+      "threshold": 0.333,
+      "op": "<=",
+      "unit": "ratio",
+      "fix": "压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑",
+      "hits": [
+        {
+          "subject": "S1_02",
+          "value": 0.769,
+          "message": "10/13 段变速超限"
+        },
+        {
+          "subject": "S1_03",
+          "value": 0.444,
+          "message": "4/9 段变速超限"
+        },
+        {
+          "subject": "S2_01",
+          "value": 0.8,
+          "message": "4/5 段变速超限"
+        },
+        {
+          "subject": "S2_03",
+          "value": 0.8,
+          "message": "4/5 段变速超限"
+        }
+      ]
+    },
+    "max_required_tempo": {
+      "severity": "hold",
+      "source": "实测",
+      "threshold": 1.25,
+      "op": "<=",
+      "unit": null,
+      "fix": "该段译文改短，或重分配时间槽；引擎上限本身是产物质量红线，不上调",
+      "hits": [
+        {
+          "subject": "S1_02",
+          "value": 4.25,
+          "message": "单段所需变速超过引擎上限"
+        },
+        {
+          "subject": "S1_03",
+          "value": 1.692,
+          "message": "单段所需变速超过引擎上限"
+        },
+        {
+          "subject": "S2_03",
+          "value": 1.528,
+          "message": "单段所需变速超过引擎上限"
+        }
+      ]
+    },
+    "human_review_not_scored": {
+      "severity": "hold",
+      "source": "实测",
+      "threshold": null,
+      "op": null,
+      "unit": null,
+      "fix": "在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json",
+      "hits": [
+        {
+          "subject": "S1_02",
+          "value": null,
+          "message": "成片没有人工整体分"
+        },
+        {
+          "subject": "S1_03",
+          "value": null,
+          "message": "成片没有人工整体分"
+        },
+        {
+          "subject": "S2_01",
+          "value": null,
+          "message": "成片没有人工整体分"
+        },
+        {
+          "subject": "S2_03",
+          "value": null,
+          "message": "成片没有人工整体分"
+        }
+      ]
+    }
+  },
+  "units": [
+    {
+      "scope": "asset",
+      "subject": "M1_01",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_01__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_01__hard_sub_face",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_01__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_01__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_01__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02__hard_sub_face",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_02__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04__hard_sub_face",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M1_04__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01__hard_sub_face",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "asset",
+      "subject": "M3_01__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_01__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_01__hard_sub_face",
+      "verdict": "REJECT",
+      "hits": [
+        {
+          "rule": "face_fully_covered",
+          "severity": "reject",
+          "scope": "case",
+          "subject": "M1_01__hard_sub_face",
+          "value": 0.465,
+          "threshold": 0.3,
+          "op": "<=",
+          "unit": null,
+          "source": "人评",
+          "message": "人脸被掩膜盖住 46%（填充率）：M1_01__hard_sub_face",
+          "fix": "三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」"
+        }
+      ]
+    },
+    {
+      "scope": "case",
+      "subject": "M1_01__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_01__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_01__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_02__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_02__hard_sub_face",
+      "verdict": "REJECT",
+      "hits": [
+        {
+          "rule": "face_fully_covered",
+          "severity": "reject",
+          "scope": "case",
+          "subject": "M1_02__hard_sub_face",
+          "value": 0.312,
+          "threshold": 0.3,
+          "op": "<=",
+          "unit": null,
+          "source": "人评",
+          "message": "人脸被掩膜盖住 31%（填充率）：M1_02__hard_sub_face",
+          "fix": "三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」"
+        }
+      ]
+    },
+    {
+      "scope": "case",
+      "subject": "M1_02__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_02__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_02__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_04__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_04__hard_sub_face",
+      "verdict": "REJECT",
+      "hits": [
+        {
+          "rule": "face_fully_covered",
+          "severity": "reject",
+          "scope": "case",
+          "subject": "M1_04__hard_sub_face",
+          "value": 0.456,
+          "threshold": 0.3,
+          "op": "<=",
+          "unit": null,
+          "source": "人评",
+          "message": "人脸被掩膜盖住 46%（填充率）：M1_04__hard_sub_face",
+          "fix": "三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」"
+        }
+      ]
+    },
+    {
+      "scope": "case",
+      "subject": "M1_04__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_04__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M1_04__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M3_01__hard_sub_bottom",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M3_01__hard_sub_face",
+      "verdict": "REJECT",
+      "hits": [
+        {
+          "rule": "face_fully_covered",
+          "severity": "reject",
+          "scope": "case",
+          "subject": "M3_01__hard_sub_face",
+          "value": 0.393,
+          "threshold": 0.3,
+          "op": "<=",
+          "unit": null,
+          "source": "人评",
+          "message": "人脸被掩膜盖住 39%（填充率）：M3_01__hard_sub_face",
+          "fix": "三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」"
+        }
+      ]
+    },
+    {
+      "scope": "case",
+      "subject": "M3_01__low_bitrate",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M3_01__noisy",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "case",
+      "subject": "M3_01__mouth_occluded",
+      "verdict": "PASS",
+      "hits": []
+    },
+    {
+      "scope": "run",
+      "subject": "S1_02",
+      "verdict": "HOLD",
+      "hits": [
+        {
+          "rule": "short_time_slot",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_02",
+          "value": 0.48,
+          "threshold": 1.0,
+          "op": ">=",
+          "unit": "s",
+          "source": "实测",
+          "message": "第 10 段时间槽过短",
+          "fix": "调整 ASR 分段（合并过短段）或改字幕断句"
+        },
+        {
+          "rule": "tts_overshoot",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_02",
+          "value": 0.769,
+          "threshold": 0.333,
+          "op": "<=",
+          "unit": "ratio",
+          "source": "实测",
+          "message": "10/13 段变速超限",
+          "fix": "压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑"
+        },
+        {
+          "rule": "max_required_tempo",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_02",
+          "value": 4.25,
+          "threshold": 1.25,
+          "op": "<=",
+          "unit": null,
+          "source": "实测",
+          "message": "单段所需变速超过引擎上限",
+          "fix": "该段译文改短，或重分配时间槽；引擎上限本身是产物质量红线，不上调"
+        },
+        {
+          "rule": "human_review_not_scored",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_02",
+          "value": null,
+          "threshold": null,
+          "op": null,
+          "unit": null,
+          "source": "实测",
+          "message": "成片没有人工整体分",
+          "fix": "在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json"
+        }
+      ]
+    },
+    {
+      "scope": "run",
+      "subject": "S1_03",
+      "verdict": "HOLD",
+      "hits": [
+        {
+          "rule": "tts_overshoot",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_03",
+          "value": 0.444,
+          "threshold": 0.333,
+          "op": "<=",
+          "unit": "ratio",
+          "source": "实测",
+          "message": "4/9 段变速超限",
+          "fix": "压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑"
+        },
+        {
+          "rule": "max_required_tempo",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_03",
+          "value": 1.692,
+          "threshold": 1.25,
+          "op": "<=",
+          "unit": null,
+          "source": "实测",
+          "message": "单段所需变速超过引擎上限",
+          "fix": "该段译文改短，或重分配时间槽；引擎上限本身是产物质量红线，不上调"
+        },
+        {
+          "rule": "human_review_not_scored",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S1_03",
+          "value": null,
+          "threshold": null,
+          "op": null,
+          "unit": null,
+          "source": "实测",
+          "message": "成片没有人工整体分",
+          "fix": "在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json"
+        }
+      ]
+    },
+    {
+      "scope": "run",
+      "subject": "S2_01",
+      "verdict": "HOLD",
+      "hits": [
+        {
+          "rule": "tts_overshoot",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S2_01",
+          "value": 0.8,
+          "threshold": 0.333,
+          "op": "<=",
+          "unit": "ratio",
+          "source": "实测",
+          "message": "4/5 段变速超限",
+          "fix": "压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑"
+        },
+        {
+          "rule": "human_review_not_scored",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S2_01",
+          "value": null,
+          "threshold": null,
+          "op": null,
+          "unit": null,
+          "source": "实测",
+          "message": "成片没有人工整体分",
+          "fix": "在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json"
+        }
+      ]
+    },
+    {
+      "scope": "run",
+      "subject": "S2_03",
+      "verdict": "HOLD",
+      "hits": [
+        {
+          "rule": "tts_overshoot",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S2_03",
+          "value": 0.8,
+          "threshold": 0.333,
+          "op": "<=",
+          "unit": "ratio",
+          "source": "实测",
+          "message": "4/5 段变速超限",
+          "fix": "压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑"
+        },
+        {
+          "rule": "max_required_tempo",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S2_03",
+          "value": 1.528,
+          "threshold": 1.25,
+          "op": "<=",
+          "unit": null,
+          "source": "实测",
+          "message": "单段所需变速超过引擎上限",
+          "fix": "该段译文改短，或重分配时间槽；引擎上限本身是产物质量红线，不上调"
+        },
+        {
+          "rule": "human_review_not_scored",
+          "severity": "hold",
+          "scope": "run",
+          "subject": "S2_03",
+          "value": null,
+          "threshold": null,
+          "op": null,
+          "unit": null,
+          "source": "实测",
+          "message": "成片没有人工整体分",
+          "fix": "在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json"
+        }
+      ]
+    }
+  ]
+}

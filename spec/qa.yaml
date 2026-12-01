@@ -1,0 +1,201 @@
+# 数据集与产物的**准入门禁**规格（QA gate）
+#
+# 这份规格回答一个问题：**什么样的数据 / 什么样的产物，才允许进入下游（训练/评测/交付）？**
+# 规则是「准入条件」，不是「打分标准」——打分标准在 eval/thresholds.py（效果），
+# 这里管的是**数据能不能用**。
+#
+# 每个阈值必须注明来源：
+#   实测 = 本机跑出来的客观事实（格式、字段、哈希）
+#   人评 = 2026-11-30 第一次真实人评（12 条）暴露出来的要求，见 docs/notes/15-技术报告.md §9.1
+#   初版 = 行业常识拍的，尚未校准
+#
+# 【op 的语义】（eval/qa_gate.py 唯一读法）
+#   op 描述的是**通过**的比较式：value op threshold 必须成立才算通过。
+#   例：duration_too_short 的 op=">=" → 时长 ≥ 5 s 才通过；
+#       mask_area_too_large 的 op="<=" → 占比 ≤ 0.18 才通过。
+#   severity 决定触发后的判定档位（reject / hold）。
+stage: qa
+title: 数据集 / 产物质检门禁（准入规则）
+
+# 判定分三档，不合并：
+#   PASS  = 全部硬规则通过 → 允许进入下游
+#   HOLD  = 触发「需人工确认」规则 → 不自动放行，也不直接打回（人看一眼再定）
+#   REJECT= 触发硬规则 → 打回，并给出要改什么
+verdict:
+  hard_fail_rules: [asset_missing, sha256_mismatch, license_missing, format_not_canonical,
+                    duration_too_short, duplicate_exact, subtitle_not_detected,
+                    mask_area_too_large, face_fully_covered]
+  hold_rules: [near_duplicate, subtitle_low_hit_ratio, asr_empty_segment,
+               short_time_slot, tts_overshoot, max_required_tempo,
+               burned_sub_position_mismatch, human_review_not_scored,
+               face_fill_not_measured]
+
+rules:
+  # ———————————————————————— 素材层（来源 / 完整性 / 去重） ————————————————————————
+  - id: asset_missing
+    desc: 母版或派生件文件不存在
+    scope: asset
+    severity: reject
+    source: 实测
+    fix: 重新跑 scripts/fetch_assets.py 拉取母版、scripts/make_derived.py 重建派生件
+
+  - id: sha256_mismatch
+    desc: 母版实际哈希与 manifest 登记的不一致（素材被换过 / 下载不完整）
+    scope: asset
+    severity: reject
+    source: 实测
+    fix: 以 manifest 登记的 sha256 为准重下母版，核对字节数后更新 assets/manifest.json
+
+  - id: license_missing
+    desc: case 或母版没有登记许可（无许可 = 不可再分发 = 不能进数据集）
+    scope: asset
+    severity: reject
+    source: 实测
+    fix: 补齐 assets/manifest.json 的 license 字段（name/url/author/credit）并同步 cases.json
+
+  - id: format_not_canonical
+    desc: 视频不是规范 profile（mp4 容器 + h264 视频 + aac 音频 + yuv420p）
+    scope: asset
+    severity: reject
+    source: 实测
+    fix: 用 ffmpeg -c:v libx264 -pix_fmt yuv420p -c:a aac 重转
+    note: 浏览器与训练框架对容器/编码有硬要求；mp4v(MPEG-4 Part 2) Chrome 不解码
+
+  - id: duration_too_short
+    desc: 单条素材时长不足 5 s（太短撑不起时序模型的窗口）
+    scope: asset
+    severity: reject
+    source: 实测
+    threshold: 5.0
+    op: ">="
+    unit: s
+    fix: 重新选段（scripts/scan_segment.py 按音量挑有声段），clip.dur 调到 ≥ 5 s
+
+  - id: duplicate_exact
+    desc: 与另一条素材 SHA256 完全相同（重复入库）
+    scope: asset
+    severity: reject
+    source: 实测
+    fix: 删除重复条目并重新分配 case_id，或换母版
+    note: 母版与派生件分开判：派生件是母版的确定性变体，母版之间才谈「重复入库」
+
+  - id: near_duplicate
+    desc: 与另一条母版的 dHash 汉明距离过小（同一素材的不同切片/不同压制）
+    scope: asset
+    severity: hold
+    source: 实测
+    threshold: 6
+    op: ">="
+    unit: bit
+    fix: 人工确认是同一素材的不同切片则保留（并登记来源），否则换母版
+    note: 取 dHash 汉明距离 ≥ 6 才通过；只在母版之间判（派生件本就是母版变体）
+
+  # ———————————————————————— 内容层（字幕 / mask / 语料） ————————————————————————
+  - id: subtitle_not_detected
+    desc: 字幕带 / 人脸字幕一个都没检出 → 这条 case 不代表它声称的难例
+    scope: case
+    severity: reject
+    source: 实测
+    fix: 检查合成时的烧录参数（字号/位置/描边），或改用 scripts/detect_hardsub.py 标定字幕框
+
+  - id: subtitle_low_hit_ratio
+    desc: 字幕带检出命中率过低（画面上有字幕但只框住一小部分）→ 检测器不可靠
+    scope: case
+    severity: hold
+    source: 实测
+    threshold: 0.30
+    op: ">="
+    fix: 调整字幕带检测的粗粒度阈值后重跑，确认命中率 ≥ 0.30
+
+  - id: mask_area_too_large
+    desc: 擦除区域占画面比例过大 → 人评一致反馈「像毛玻璃拼接、很宽、拉长画面」
+    scope: case
+    severity: reject
+    source: 人评
+    threshold: 0.18
+    op: "<="
+    fix: 用逐文字像素掩膜（pipeline/subtitle_erase.py::build_frame_mask，mode=text），它只在笔画上动手
+    note: 人评 2026-11-30：4 条 hard_sub_bottom 全部反馈「很宽、会拉长画面」，像素级指标却最高；R14 换成逐文字像素掩膜后实测面积 0.007~0.165（见技术报告 §9.5）
+
+  - id: face_fully_covered
+    desc: 压脸字幕的**擦除掩膜把人脸整块盖住** → 人评：「完全挡住了人脸」
+    scope: case
+    severity: reject
+    source: 人评
+    threshold: 0.30
+    op: "<="
+    fix: 三选一 —— ① 人工重绘/裁切该帧；② 改用生成式引擎（LaMa/ProPainter）重建人脸；③ 该难例降级为「只出外挂字幕、不原地擦除」
+    note: |
+      取值 = **掩膜像素在人脸框里的填充率**（face_fill_ratio）。
+      口径在 R14 改过：旧口径是「擦除矩形与人脸框的交集 / 脸框面积」，
+      但压脸字幕本来就压在人脸上 → 重叠必然接近 1，这条规则测错了东西，
+      无论怎么改掩膜都会 REJECT。
+      ⚠️ 这条规则**不是靠改掩膜就能过的**：实测把掩膜从「整块矩形」换成
+      「逐文字像素」再换成「形态学笔画」，填充率只在 0.46→0.44 之间动，
+      因为**压脸字幕的字块本身就横跨人脸** —— 擦掉它必然挖掉人脸那一块。
+      所以规则保持 REJECT（这类 case 不自动交付），由人工/生成式引擎接手。
+      阈值 0.30 是按 8 条字幕难例实测分布定的，**还没拿到 ≥4 条人评达标样本**，
+      暂时不能叫「人眼标定值」。
+
+  - id: face_fill_not_measured
+    desc: 这一轮擦除结果里没有实测的「人脸填充率」→ 压脸规则无法用新口径判定，需重跑 runner
+    scope: case
+    severity: hold
+    source: 实测
+    fix: 用新版 runner 重跑 eval/runner.py --case-set all（指标口径指纹 median_v3_textmask）
+
+  # ———————————————————————— 语料层（ASR / 翻译 / TTS / 合成） ————————————————————————
+  - id: asr_empty_segment
+    desc: ASR 产出空文本或与原文完全相同的段落（疑似静默失败）
+    scope: run
+    severity: hold
+    source: 实测
+    fix: 查该段音频与 ASR 日志；确认是真静默则丢弃该段或改用更大的 VAD 窗口
+
+  - id: short_time_slot
+    desc: 时间槽 < 1 s（塞不下译文 → 必然大幅变速）
+    scope: run
+    severity: hold
+    source: 实测
+    threshold: 1.0
+    op: ">="
+    unit: s
+    fix: 调整 ASR 分段（合并过短段）或改字幕断句
+
+  - id: tts_overshoot
+    desc: 变速超限段数超过总段数的 1/3
+    scope: run
+    severity: hold
+    source: 实测
+    threshold: 0.333
+    op: "<="
+    unit: ratio
+    fix: 压缩译文长度（prompt 里约束字数）或放宽变速上限后重跑
+
+  - id: max_required_tempo
+    desc: 单段所需变速超过引擎上限（该段只能被压成机器音）
+    scope: run
+    severity: hold
+    source: 实测
+    threshold: 1.25
+    op: "<="
+    fix: 该段译文改短，或重分配时间槽；引擎上限本身是产物质量红线，不上调
+
+  - id: burned_sub_position_mismatch
+    desc: 烧录字幕的纵向位置没有落在被擦除的区域里 → 新旧字幕错位
+    scope: run
+    severity: hold
+    source: 人评
+    threshold: 12
+    op: "<="
+    unit: px
+    fix: 烧录字幕的 MarginV 对齐到擦除带中心（当前硬编码 32，与擦除带差 100+ px）
+    note: 取值 = 烧录字幕文本框与擦除带在纵向的间距（不重叠时取间隙，重叠取 0）
+
+  # ———————————————————————— 评测层 ————————————————————————
+  - id: human_review_not_scored
+    desc: 成片没有人工整体分 → 阈值来源不能写「人评」
+    scope: run
+    severity: hold
+    source: 实测
+    fix: 在打分台（eval/human_review/review_ui.py）补打分后写回 reviews.json
