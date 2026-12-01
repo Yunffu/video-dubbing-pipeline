@@ -183,7 +183,29 @@ def summarize(args):
               "source": "simulated" if "simulated" in Path(args.reviews).name else "human",
               "bad_samples": [it.get("id") for it, _ in bad],
               "good_samples": [it.get("id") for it, _ in good],
-              "metric_thresholds": {}, "cost": {}, "groups": {}}
+              "metric_thresholds": {}, "cost": {}, "groups": {},
+              # 口径限制（必须留在产物里，别让下游把「正样本侧」当成阈值）
+              "caveats": [], "overall_distribution": {}}
+
+    # ---- 口径限制：只有正样本时，反推出来的**不是阈值**，只是「达标样本的最低水平」 ----
+    ovs = [float(r.get(OVERALL_KEY, 5)) for _, r in reviewed]
+    report["overall_distribution"] = {
+        "min": min(ovs), "max": max(ovs),
+        "mean": round(sum(ovs) / len(ovs), 3),
+        "hist": {str(v): ovs.count(v) for v in sorted(set(ovs))},
+    }
+    if not bad:
+        report["caveats"].append(
+            f"本轮**没有负样本**（整体 ≤2 分）：{len(reviewed)} 条里最低 overall="
+            f"{min(ovs):g} → 阈值反推**只有正样本侧**。"
+            "metric_thresholds 里只有 good_min、candidate 全为 null、"
+            "separable 全为 false —— 那些数字是「达标样本的最低水平」，"
+            "**不是「卡在好样本与坏样本之间的判据」**，不能直接当门禁阈值用。"
+            "要拿到可用的阈值候选，必须先评出整体不可接受（≤2 分）的样本。")
+    if not good:
+        report["caveats"].append(
+            "本轮**没有达标样本**（整体 ≥4 分）→ 只能得到负样本的指标上界，"
+            "得不出阈值候选（阈值要卡在达标样本的最低水平上）。")
 
     # ---- 分组：A 组有图像指标 → 反推指标阈值；B 组没有 → 反推「哪一维拖后腿」 ----
     for g in ("erase", "scenario"):

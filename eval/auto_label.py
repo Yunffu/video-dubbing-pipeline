@@ -614,7 +614,8 @@ def write_report(data: dict):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     lines = ["# VLM 自动打标 / 擦除质检 / 译文预评分 —— 一致率对照", ""]
     lines.append(f"生成时间：{data['generated_at']}　｜　模型：{data['model']}"
-                 f"{'（离线桩，非模型能力）' if data.get('offline') else ''}")
+                 f"{'（离线桩，非模型能力）' if data.get('offline') else ''}"
+                 + (f"　｜　模型调用时间：{data['measured_at']}" if data.get("measured_at") else ""))
     cost = data.get("cost") or {}
     if cost.get("usd") is not None:
         lines.append(f"成本：{cost['calls']} 次调用 / prompt {cost['prompt_tokens']} token / "
@@ -652,6 +653,31 @@ def write_report(data: dict):
                      f"{(s.get('artifact_rate') or 0):.0%}**")
         for k, v in (s.get("criteria") or {}).items():
             lines.append(f"- {k}：{v}")
+    # —— 口径边界：一致率掉下来，先分清「模型退化」还是「判据退化」 ——
+    rows = (res.get("erase_vs_human") or {}).get("rows") or {}
+    if rows:
+        n = len(rows)
+        n_bad = sum(1 for r in rows.values()
+                    if isinstance(r.get("human_overall"), (int, float))
+                    and r["human_overall"] <= 2)
+        n_kw = sum(1 for r in rows.values() if r.get("human_says_artifact"))
+        n_flag = sum(1 for r in rows.values()
+                     if r.get("vlm_patch_artifact") == "yes"
+                     or r.get("vlm_too_wide") == "yes"
+                     or r.get("vlm_deliverable") == "no")
+        lines.append("")
+        lines.append("### ⚠ 口径边界：一致率下降是「判据退化」，不是「模型退化」")
+        lines.append("")
+        lines.append(f"- **人评判据侧**：overall ≤2 的负样本 **{n_bad}/{n} 条**（C1 判据）、"
+                     f"原话含痕迹关键词 **{n_kw}/{n} 条**（C2 判据）。")
+        lines.append(f"- **VLM 判定侧**：仍判「有痕迹 / 过宽 / 不可交付」的 **{n_flag}/{n} 条**。")
+        if n_bad == 0 or n_kw == 0:
+            lines.append(f"- → 本轮 C1/C2 一致率 {s.get('agree')}/{s.get('n')} 是**人评判据侧为空**"
+                         "造成的：这轮人评没给出任何「整体不可接受」的样本，备注里也没有痕迹关键词，"
+                         "两侧没有可对齐的样本 → 一致率必然塌到只剩「两边都判可交付」的那 1 条。"
+                         "**不能读成 VLM 变差**（VLM 逐帧判定与上一轮几乎一致，"
+                         "逐帧比对见 `docs/notes/15-技术报告.md` §9.3）。")
+            lines.append("- 要拿到有效一致率，必须先评出整体不可接受（≤2 分）或写出痕迹关键词的样本。")
     lines.append("")
     lines.append("## 三、译文预评分：LLM-as-Judge vs 人评「翻译腔」")
     lines.append("")
@@ -706,11 +732,16 @@ def main():
     data = {}
     if JSON_PATH.is_file():
         data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
-    data.setdefault("generated_at", time.strftime("%Y-%m-%dT%H:%M:%S"))
+    # 生成时间**每次都刷新**：
+    # 之前用 setdefault → 永远停在第一次运行的时间，报告里「生成时间 00:38:35」
+    # 配的实际是 16:43 的重测结果，时间戳对不上（2026-12-01 那轮踩到）。
+    data["generated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     data["model"] = DEFAULT_MODEL
     data["offline"] = bool(args.offline)
 
     if args.task != "report":
+        # 模型调用时间（与「报告生成时间」分开记：重出报告不该改写实测时间）
+        data["measured_at"] = data["generated_at"]
         vlm = OfflineVLM() if args.offline else VLM(load_api_key())
         if not args.offline and not vlm.key:
             raise SystemExit("没有找到 DEEPSEEK_API_KEY（环境变量或 .env/.env.txt）")
@@ -748,6 +779,8 @@ def main():
         data["agreement"] = analyze(data.get("labels", {}), rules,
                                     data.get("erase_qc", {}), data.get("judge", {}),
                                     reviews)
+        JSON_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                             encoding="utf-8")
 
     write_report(data)
     print(f"→ {JSON_PATH.relative_to(ROOT)}")

@@ -60,16 +60,22 @@ if hasattr(sys.stdout, "reconfigure"):
 ARMS = [
     # (名称, thr, ds, dil_div, dil_cap, weak, grow_div)
     #   dil_div = 膨胀 = 文字块高 / dil_div；dil_cap = 膨胀的上限（px）
-    #   ds/dil_div=None = 生产自适应口径；weak=None 或 grow_div=0 = 无滞回
-    ("thr40 弱阈8 生长1/6 膨胀1/40 ← 上一版口径(v2)", 40, None, None, None, se.TEXT_DIFF_WEAK, 6),
+    #   ds=None = 生产自适应口径；weak=None 或 grow_div=0 = 无滞回
+    #
+    # ⚠ **dil_cap=None 且 dil_div=None ≠ 上一版口径**：dil 传 None 时
+    #   生产代码走自己的默认分支（**带 4px 封顶**）→ 复现不出上一版。
+    #   所以「上一版口径」必须显式写 dil_div=40（不封顶），
+    #   「生产口径」写 dil_cap=4。同一个坑踩过一次：
+    #   灌参 v3 之后重跑扫描，上一版那条臂的数字悄悄变成了「thr40 + 封顶」。
+    ("thr40 弱阈8 生长1/6 膨胀1/40不封顶 ← 上一版口径(v2)", 40, None, 40, None, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀1/80", 40, None, 80, None, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀封顶4", 40, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/6 膨胀封顶3", 40, None, None, 3, se.TEXT_DIFF_WEAK, 6),
     ("thr40 弱阈8 生长1/12 膨胀封顶4", 40, None, None, 4, se.TEXT_DIFF_WEAK, 12),
-    ("thr40 无滞回 膨胀1/40（对照）", 40, None, None, None, None, 0),
+    ("thr40 无滞回 膨胀同生产（对照）", 40, None, None, None, None, 0),
     ("thr40 无滞回 膨胀封顶3（对照）", 40, None, None, 3, None, 0),
-    # 隔离变量：只把强阈值 40→32，其余（含膨胀的**自适应**口径）与生产一致
-    ("thr32 弱阈8 生长1/6 膨胀自适应", 32, None, None, None, se.TEXT_DIFF_WEAK, 6),
+    # 隔离变量：只把强阈值 40→32，其余（含膨胀的**不封顶**口径）与上一版一致
+    ("thr32 弱阈8 生长1/6 膨胀1/40不封顶", 32, None, 40, None, se.TEXT_DIFF_WEAK, 6),
     ("thr32 弱阈8 生长1/6 膨胀封顶4 ← 生产口径(v3)", 32, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("thr28 弱阈8 生长1/6 膨胀封顶4", 28, None, None, 4, se.TEXT_DIFF_WEAK, 6),
     ("fixed ds8 thr40", 40, 8, None, None, se.TEXT_DIFF_WEAK, 6),
